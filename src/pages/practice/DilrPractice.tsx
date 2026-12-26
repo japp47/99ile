@@ -15,7 +15,8 @@ import { arenaTrend, freshLeft } from "../../practice/arena";
 import { dueRedo, upcomingRedo } from "../../practice/redo";
 import { isDi, LR_TYPE, LR_TYPES, type LrMeta, type LrType } from "../../practice/types";
 import { LrThumb as Thumb } from "../../components/LrThumb";
-import { PaperRow, Row, Rows } from "./rows";
+import { isNewcomer } from "../../practice/streak";
+import { PaperRow, Rest, Row, Rows } from "./rows";
 
 import { LR_ORDER } from "../../practice/lrorder";
 export { LR_ORDER };
@@ -73,7 +74,7 @@ function TypeGroup({ type, sets, last, open, onToggle, children }: { type: LrTyp
 }
 
 /** A small picture of each drill: four cases with one struck out, three bins, bars of different lengths. */
-function DrillGlyph({ kind }: { kind: LrDrillRun["kind"] }) {
+function DrillGlyph({ kind }: { kind: LrDrillRun["kind"] | "arena" }) {
   const c = "fill-secondary transition-[fill] duration-300 motion-reduce:transition-none";
   return (
     <svg viewBox="0 0 48 48" className="size-12 shrink-0" aria-hidden>
@@ -95,6 +96,13 @@ function DrillGlyph({ kind }: { kind: LrDrillRun["kind"] }) {
         <rect x="4" y="28" width="14" height="6" rx="3" className={cn(c, "group-hover:fill-primary/30")} />
         <rect x="4" y="38" width="5" height="6" rx="3" className="fill-success" />
       </>}
+      {kind === "arena" && <>
+        <rect x="4" y="14" width="6" height="20" rx="3" className={c} />
+        <rect x="12.5" y="8" width="6" height="32" rx="3" className="fill-success" />
+        <rect x="21" y="14" width="6" height="20" rx="3" className={c} />
+        <rect x="29.5" y="8" width="6" height="32" rx="3" className={cn(c, "group-hover:fill-primary/30")} />
+        <rect x="38" y="14" width="6" height="20" rx="3" className={c} />
+      </>}
       {kind === "first" && <>
         <rect x="4" y="8" width="12" height="7" rx="3.5" className="fill-success" />
         <rect x="4" y="20.5" width="40" height="7" rx="3.5" className={c} />
@@ -111,24 +119,33 @@ const DRILLS: { kind: LrDrillRun["kind"]; to: string; h: string; p: string; meta
   { kind: "replay", to: "/practice/replay", h: "Replay", p: "Scheduling, grouping and tournament sets on a board you mark. After every step, see how many arrangements are left.", meta: "One set, about 8 minutes" },
 ];
 
-/** The four LR drills, each with how the last run went. */
-function Drills({ runs }: { runs: LrDrillRun[] }) {
+/** Two of the four drills need sets the student has solved, so a first week is offered only Replay, which does not. */
+const FIRST_DRILL = DRILLS.filter((d) => d.kind === "replay"), LATER_DRILLS = DRILLS.filter((d) => d.kind !== "replay");
+
+/** One drill, as a card that is a link. */
+function DrillCard({ kind, to, h, p, foot }: { kind: LrDrillRun["kind"] | "arena"; to: string; h: string; p: string; foot: string }) {
   return (
-    <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-      {DRILLS.map((d) => {
+    <li>
+      <Link to={to} className="group flex h-full flex-col gap-3 rounded-xl bg-card p-5 transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-6">
+        <DrillGlyph kind={kind} />
+        <span className="text-heading font-semibold group-hover:text-primary">{h}</span>
+        <span className="text-base text-muted-foreground">{p}</span>
+        <span className="mt-auto pt-1 text-sm text-muted-foreground">{foot}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** The LR drills, each with how the last run went. */
+function Drills({ runs, list, className, children }: { runs: LrDrillRun[]; list: typeof DRILLS; className?: string; children?: React.ReactNode }) {
+  return (
+    <ul className={cn("grid gap-3 md:grid-cols-2", className)}>
+      {list.map((d) => {
         const mine = runs.filter((r) => r.kind === d.kind), last = mine[mine.length - 1] as LrDrillRun | undefined;
         const c = last?.items.filter((i) => i.ok).length;
-        return (
-          <li key={d.kind}>
-            <Link to={d.to} className="group flex h-full flex-col gap-3 rounded-xl bg-card p-5 transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-6">
-              <DrillGlyph kind={d.kind} />
-              <span className="text-heading font-semibold group-hover:text-primary">{d.h}</span>
-              <span className="text-base text-muted-foreground">{d.p}</span>
-              <span className="mt-auto pt-1 text-sm text-muted-foreground">{last ? `Last time ${c} of ${last.items.length}, ${shortDate(last.d)}` : d.meta}</span>
-            </Link>
-          </li>
-        );
+        return <DrillCard key={d.kind} kind={d.kind} to={d.to} h={d.h} p={d.p} foot={last ? `Last time ${c} of ${last.items.length}, ${shortDate(last.d)}` : d.meta} />;
       })}
+      {children}
     </ul>
   );
 }
@@ -137,6 +154,7 @@ function Drills({ runs }: { runs: LrDrillRun[] }) {
 export default function DilrPractice({ next }: { next: LrMeta | undefined }) {
   const { state } = useStore();
   const [seed] = useState(uid);
+  const fresh = isNewcomer(state);
   const last = new Map<string, LrAttempt>();
   state.lrAttempts.forEach((a) => last.set(a.set, a));
   const types = LR_TYPES.filter((t) => LR_ORDER.some((s) => s.type === t));
@@ -218,8 +236,15 @@ export default function DilrPractice({ next }: { next: LrMeta | undefined }) {
         </Rows>
       </Section>
 
-      <Section title="Drills" description="Short drills for the skills that lose solved sets: reading a clue exactly, telling must from could, choosing where to start, and seeing each deduction cut the arrangements. Every answer is worked out by solving the set in code.">
-        <Drills runs={state.lrDrills} />
+      <Section title={fresh ? "Two to try first" : "Drills"} description={fresh ? undefined : "Short drills for the skills that lose solved sets: reading a clue exactly, telling must from could, choosing where to start, and seeing each deduction cut the arrangements. Every answer is worked out by solving the set in code."}>
+        {fresh
+          ? <>
+              <Drills runs={state.lrDrills} list={FIRST_DRILL}>
+                <DrillCard kind="arena" to="/practice/arena" h="Set Selection Arena" p="Five sets you have not seen, as in the exam. Pick your order, then see where the minutes went and which pick cost you." foot="Five sets, 40 minutes" />
+              </Drills>
+              <Rest fold label="Three more drills"><Drills runs={state.lrDrills} list={LATER_DRILLS} className="xl:grid-cols-3" /></Rest>
+            </>
+          : <Drills runs={state.lrDrills} list={DRILLS} className="xl:grid-cols-4" />}
       </Section>
 
       <Section title="Sets">
@@ -236,7 +261,7 @@ export default function DilrPractice({ next }: { next: LrMeta | undefined }) {
             <p className="measure pt-3 text-base text-muted-foreground">
               {half === "lr"
                 ? `${lrTypes.length} kinds of logical reasoning set are here.`
-                : <>More DI sets arrive through December. Meanwhile, practise <TextLink to="/dilr?tab=practice">past CAT DI sets, easiest first</TextLink>, and read the <TextLink to="/dilr?tab=learn">DI guides</TextLink>.</>}
+                : <>New DI sets are added as each is checked. For more now, practise <TextLink to="/dilr?tab=practice">past CAT DI sets, easiest first</TextLink>, and read the <TextLink to="/dilr?tab=learn">DI guides</TextLink>.</>}
             </p>
           </div>
         </div>
@@ -244,9 +269,9 @@ export default function DilrPractice({ next }: { next: LrMeta | undefined }) {
 
       <Section title="When you have more time">
         <Rows>
-          <Row title="Set Selection Arena" action={<LinkButton to="/practice/arena" variant="secondary">Play a round</LinkButton>}>
+          {!fresh && <Row title="Set Selection Arena" action={<LinkButton to="/practice/arena" variant="secondary">Play a round</LinkButton>}>
             <p>Five sets you have not seen, 40 minutes. Pick your order before solving, then see where the minutes went and which pick cost you.{arena ? ` Your picks were right ${arena.pct}% of the time over ${arena.rounds} rounds.` : ` ${freshLeft(state.lrAttempts, state.arenaRounds)} fresh sets left for rounds.`}</p>
-          </Row>
+          </Row>}
           <PaperRow>
             <p>Sit the DILR section of a past paper alone: 40 minutes, read all the sets first and pick two or three. Papers up to 2020 come with solutions, later ones with answer keys. From <TextLink to={PAPERS_PAGE}>Bodhee Prep</TextLink>; CAT 2024 Slot 3 and CAT 2025 by section <TextLink to={SECTION_PAGES_LIST}>on 2IIM</TextLink>.</p>
           </PaperRow>

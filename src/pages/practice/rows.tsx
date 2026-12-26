@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LinkButton } from "../../components/kit";
 import { NativeSelect } from "../../components/Select";
@@ -7,6 +9,14 @@ import { PAPER_PDFS } from "../../data/papers";
 /** Rows on one sheet, set apart by a hairline of the page's own tone rather than as separate cards. */
 export function Rows({ children }: { children: ReactNode }) {
   return <ul className="flex flex-col gap-px overflow-hidden rounded-xl bg-background">{children}</ul>;
+}
+
+/** The rest of a list, behind one button in a student's first days (practice/streak.ts, isNewcomer); after that, simply there. */
+export function Rest({ fold, label, row, children }: { fold: boolean; label: string; /** Inside Rows: the button is a row of the sheet. */ row?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (!fold || open) return <>{children}</>;
+  const button = <Button variant="ghost" className="-ml-4 self-start" aria-expanded={false} onClick={() => setOpen(true)}>{label}<ChevronDown aria-hidden /></Button>;
+  return row ? <li className="bg-card px-5 py-2.5 sm:px-6">{button}</li> : button;
 }
 
 /**

@@ -21,10 +21,10 @@ export default function Roadmap() {
   return (
     <Page>
       <PageHeader title="What's coming">
-        The site grows one step at a time. VARC and DILR are live; harder DI sets, AI feedback{SIGNIN_ENABLED ? "" : API_ENABLED ? " and optional sign-in" : " and sync between devices"} come next, then Quant {opensIn(SECTION_BY_ID.quant, todayIso())}. Updated {mediumDate(UPDATED)}.
+        The site grows one step at a time. VARC and DILR are live. Next come a drill for the last two options, the new cloze questions{SIGNIN_ENABLED ? "" : API_ENABLED ? ", optional sign-in" : ", sync between devices"} and Quant, which opens {opensIn(SECTION_BY_ID.quant, todayIso())}. Updated {mediumDate(UPDATED)}.
       </PageHeader>
 
-      <Section title="New this month">
+      <Section title={fresh.title}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {fresh.items.map((it) => (
             <li key={it.title} className="flex flex-col gap-2 rounded-xl bg-card p-5 sm:px-7 sm:py-6 sm:last:odd:col-span-2">

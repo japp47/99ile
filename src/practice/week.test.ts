@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { blankState, normalize, type AppState } from "../lib/state";
 import { accuracy } from "./report";
 import { drillForType, focusOptions, focusToday, latestWeek, reviewWeek, weekFacts } from "./week";
+import { reviewReady } from "./weekopen";
 
 const MON = "2026-10-19"; // a Monday
 const row = (st: AppState, d: string, t: string, a: number, c: number) => st.practice.push({ id: d + t + a, d, sec: "VARC", t, a, c, src: "" });
@@ -15,6 +16,21 @@ describe("when the review is open", () => {
     expect(reviewWeek("2026-10-27", 12)).toBeNull();
     expect(latestWeek("2026-10-22", 12)).toBe(MON); // midweek: this week so far
     expect(latestWeek("2026-10-26", 9)).toBe(MON); // Monday: the week that just ended
+  });
+});
+
+describe("when the review is offered", () => {
+  it("waits for a week with practice in it, and goes once it is saved or put aside", () => {
+    const st = blankState();
+    expect(reviewReady(st, "2026-10-25", 9)).toBeNull(); // a first visit on a Sunday has no week to review
+    row(st, "2026-10-14", "RC", 4, 3);
+    expect(reviewReady(st, "2026-10-25", 9)).toBeNull(); // practice the week before is not this week's
+    row(st, "2026-10-21", "RC", 4, 3);
+    expect(reviewReady(st, "2026-10-25", 9)).toBe(MON);
+    expect(reviewReady(st, "2026-10-26", 9)).toBe(MON);
+    expect(reviewReady(st, "2026-10-28", 9)).toBeNull(); // midweek: closed
+    st.weekReviews.push({ id: MON, d: "2026-10-25", updatedAt: 1, days: [], closed: true, skipped: true });
+    expect(reviewReady(st, "2026-10-26", 9)).toBeNull();
   });
 });
 

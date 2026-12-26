@@ -16,6 +16,7 @@ import { SECTION_BY_ID } from "../../sections";
 import { Head } from "./Head";
 import GetExtension from "../../components/GetExtension";
 import { TodaysPassage } from "./Passage";
+import { PROVE } from "./prove";
 
 /**
  * The home page below the hero (D42): the practice shown working as a bento, the library in big numbers, the statement,
@@ -66,6 +67,54 @@ function useLoop(ref: React.RefObject<HTMLElement | null>, n: number, ms: number
     return () => window.clearTimeout(t);
   }, [seen, n, ms]);
   return [i, arrived];
+}
+
+/**
+ * One real question to try, as a set asks it: keep one of two tempting options, then see the line that settles it and
+ * why the other is wrong. It answers the headline, so it is the first thing under it for a new visitor. Nothing plays
+ * on its own here: the page moves only when the visitor picks.
+ */
+function ProveDemo() {
+  const [pick, setPick] = useState<number | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const done = pick !== null, right = done && !PROVE.options[pick].trap;
+  useGsap(box, (gsap, el) => {
+    if (!done) return;
+    gsap.fromTo(el.querySelector("[data-line]"), { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: 0.7, ease: "power2.out", clearProps: "backgroundSize" });
+    gsap.from(el.querySelectorAll("[data-why]"), { opacity: 0, y: 6, duration: 0.35, delay: 0.25, ease: "power2.out" });
+  }, [done]);
+  return (
+    <div ref={box} className="flex flex-1 flex-col gap-6">
+      <p className="measure text-reading">
+        {PROVE.before} <span data-line className={cn("rounded-[3px] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]", done && "bg-[linear-gradient(var(--highlight-soft),var(--highlight-soft))] bg-no-repeat [background-size:100%_100%]")}>{PROVE.line}</span>
+      </p>
+      <div className="flex flex-col gap-2.5" role="group" aria-labelledby="prove-q">
+        <p id="prove-q" className="text-base font-semibold">{PROVE.stem}</p>
+        {PROVE.options.map((o, i) => {
+          const wrong = done && !!o.trap, ok = done && !o.trap;
+          return (
+            <button key={i} type="button" onClick={() => setPick(i)} disabled={done} aria-pressed={pick === i}
+              className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 gap-y-1 rounded-lg px-4 py-3.5 text-left text-base text-foreground transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none",
+                !done && "bg-secondary hover:bg-accent", wrong && "bg-danger-soft", ok && "bg-success-soft")}>
+              <span className={cn("grid size-6 place-items-center rounded-full text-sm font-semibold", !done && "bg-card", wrong && "bg-danger text-white", ok && "bg-success text-white")}>
+                {wrong ? <X className="size-4" aria-label="Wrong" /> : ok ? <Check className="size-4" aria-label="Right" /> : "AB"[i]}
+              </span>
+              <span className="flex flex-col gap-1">
+                <span>{o.t}</span>
+                {wrong && <span data-why className="text-foreground/80"><b className="font-semibold">{o.trap}.</b> {o.why}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="text-base text-muted-foreground" aria-live="polite">
+          {!done ? "Which one would you keep?" : right ? "Right, and the highlighted line proves it." : "That is the trap. The highlighted line settles it."}
+        </p>
+        <ArrowLink to={`/practice/rc/${PROVE.set}`}>{done ? "Do the whole passage" : "Open the passage"}</ArrowLink>
+      </div>
+    </div>
+  );
 }
 
 const TEAMS = ["Aces", "Bulls", "Chargers", "Dynamos"];
@@ -120,6 +169,10 @@ function GridDemo() {
         {/* Where the loop has got to, not a caption explaining the picture: the tile's own line already says
             seats, grids and brackets fill in step by step. */}
         <p className="text-sm text-muted-foreground">Step {step + 1} of {GRID_STEPS.length}</p>
+        <div className="flex flex-col items-start gap-3 pt-2 text-base text-muted-foreground">
+          <p>Mark the board yourself in Replay, or choose which of five sets to attempt in the Arena.</p>
+          <span className="flex flex-wrap gap-x-6 gap-y-2"><ArrowLink to="/practice/replay">Replay a set</ArrowLink><ArrowLink to="/practice/arena">Open the Arena</ArrowLink></span>
+        </div>
     </div>
   );
 }
@@ -229,18 +282,43 @@ function Tile({ lead, rest, className, children }: { lead: string; rest: string;
   );
 }
 
-/** The practice, shown working: four tiles, all running at once (Stripe's and Vercel's bentos, D42). */
+/** An article becoming a set, for phones: the extension's band below is for computers only, so a phone never met this. */
+function ArticleTile() {
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      <div aria-hidden className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3">
+        <div className="flex flex-col gap-2.5 rounded-lg bg-secondary p-4">
+          <span className="mb-1 block h-3.5 w-3/4 rounded-sm bg-foreground/25" />
+          {["94%", "88%"].map((w) => <span key={w} className="block h-2.5 rounded-sm bg-foreground/12" style={{ width: w }} />)}
+          {["96%", "91%", "58%"].map((w) => <span key={w} className="block h-2.5 rounded-sm bg-highlight" style={{ width: w }} />)}
+          {["90%", "72%"].map((w) => <span key={w} className="block h-2.5 rounded-sm bg-foreground/12" style={{ width: w }} />)}
+        </div>
+        <div className="flex flex-col justify-between gap-2 text-sm font-medium">
+          {["Main idea", "Inference", "Tone", "Detail"].map((q) => <span key={q} className="rounded-md bg-secondary px-3 py-2">{q}</span>)}
+        </div>
+      </div>
+      <div><LinkButton to="/practice/article" variant="secondary">Paste an article</LinkButton></div>
+    </div>
+  );
+}
+
+/**
+ * The practice, shown working (Stripe's and Vercel's bentos, D42). First the question to try, which is what the headline
+ * promises, beside a logic set filling in; then today's passage, the redo queue and the plan.
+ */
 export function Showcase() {
   return (
     <section aria-labelledby="show-h" className="flex flex-col gap-10">
       <Head id="show-h" lead="Practice that shows its working." rest="Every option explained, every set solved on a picture, every mistake brought back." />
       <div className="grid gap-3 lg:grid-cols-6">
-        <Tile lead="Today's passage." rest="One RC for everyone, every day." className="lg:col-span-3">
+        <Tile lead="Both look right. Keep one." rest={`A real question from “${PROVE.title}”.`} className="lg:col-span-3"><ProveDemo /></Tile>
+        <Tile lead="Logic sets, solved on a picture." rest="Seats, grids and brackets fill in step by step." className="lg:col-span-3"><GridDemo /></Tile>
+        <Tile lead="Today's passage." rest="One RC for everyone, every day." className="lg:col-span-4">
           <TodaysPassage level="h4" className="flex-1 rounded-none bg-transparent px-0 py-0 sm:px-0 sm:py-0" />
         </Tile>
-        <Tile lead="Logic sets, solved on a picture." rest="Seats, grids and brackets fill in step by step." className="lg:col-span-3"><GridDemo /></Tile>
         <Tile lead="Mistakes come back." rest="After 1, 3 and 7 days, until you get them right three times." className="lg:col-span-2"><RedoDemo /></Tile>
-        <Tile lead="A plan that fits today." rest="Tell it your minutes; the timetable reshapes." className="lg:col-span-4"><PlanDemo /></Tile>
+        <Tile lead="Your article, as an RC set." rest="Paste what you are reading and answer four CAT-style questions on it. Free with a Google sign-in." className="lg:hidden"><ArticleTile /></Tile>
+        <Tile lead="A plan that fits today." rest="Tell it your minutes; the timetable reshapes." className="lg:col-span-6"><PlanDemo /></Tile>
       </div>
     </section>
   );
@@ -252,7 +330,7 @@ export function Numbers() {
   const nums: [number, string][] = [
     [RC_CATALOG.length, "RC passages, a new one each day"],
     [VA_CATALOG.length, "VA paragraphs for summary, insertion, odd one out and jumbles"],
-    [LR_CATALOG.length, "logic sets, each solved on a picture"],
+    [LR_CATALOG.length, "logic and data sets, each solved step by step"],
     [0, "rupees. No sign-up and no ads"],
   ];
   useEffect(() => {

@@ -694,6 +694,15 @@ Research: `docs/research/notifications.md`. This is the functional spec. The ema
 ### After CAT 2026 (2 Dec 2026; research `reports/After CAT 2026 what 99ile builds.md`, D117 to D120)
 CAT 2026 was held on 29 November. None of these features is for its takers: no score calculator, no answer-key tool, nothing about the 2026 score (D120). They are for students starting CAT 2027 now, repeaters included. The USP they share: **proven, not asserted.** Every claim on the site can be checked: the answer by the line that decides it, a set's difficulty by measured times, a plan change by the dated pattern change behind it.
 
+#### F112. The live-site fixes — Built 27 Dec 2026 (`fix/live-site-audit`)
+**Problem.** Audited as a new student, the site hid what is different about it, looked the same in every shared link, broke on phones in two places and ran out of sets in about six weeks (A207 to A217).
+**What.** Own title, sentence and picture for each of 155 pages; a headline and a question to try; a shorter menu in the first three days; a plan that makes the library last; counts of who comes back, with no ids.
+**Done when:** `docs/implement.md` 4n-3.
+
+#### F113. Hold or Switch — Planned (January 2027, next)
+**Problem.** Students lose the most RC marks between the last two options, and nobody shows them what their own second thoughts are worth.
+**What.** Spec to be written at the start of the step, from `reports/What 99ile builds and markets first.md`.
+
 #### F104. News that says how sure it is, and papers that stay current — Built 2 Dec 2026 (`chore/after-cat-2026`)
 **Problem.** After an exam the news page mixes the official bulletin, coaching reports and guesses. On 2 Dec 2026 our page still counted down to CAT 2026, and CAT 2024 Slot 3 and CAT 2025 had no paper link, because the PDF source never published them.
 **What the student gets.** Every update is marked Official, Reported (news or coaching reports, not yet the IIM's own words), Expected or Tip, with the date it was last checked. The Guides page no longer features a "sitting CAT 2026?" guide; the last-25-days guide is year-free. Past papers without a PDF link the section pages on 2IIM (VARC and DILR) from the plan and the practice pages.

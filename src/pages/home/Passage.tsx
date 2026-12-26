@@ -5,7 +5,7 @@ import { LinkButton } from "../../components/kit";
 import { todayIso } from "../../lib/date";
 import { useStore } from "../../lib/store";
 import { rcOfDay } from "../../practice/daily";
-import { GENRES } from "../../practice/types";
+import { genreIn } from "../../practice/types";
 
 type Leads = Record<string, [string, string]>;
 let leadsLoaded: Leads | null = null;
@@ -59,7 +59,7 @@ export function TodaysPassage({ className, level: H = "h2" }: { className?: stri
         ? body && <p className="measure text-reading"><span className="line-clamp-4">{body}</span>{turn && <span className="block"><mark className="hl text-inherit">{turn}</mark></span>}</p>
         : <LeadPlaceholder chars={rc.lead} />}
       <p className="text-base text-muted-foreground">
-        Today's RC: {GENRES[rc.genre].toLowerCase()}, {rc.difficulty}, {rc.words} words and {rc.questions} questions, about 7 minutes. The same passage for everyone today, and a new one tomorrow.
+        Today's RC: {genreIn(rc.genre)}, {rc.difficulty}, {rc.words} words and {rc.questions} questions, about 7 minutes. The same passage for everyone today, and a new one tomorrow.
       </p>
       {tried && <p className="text-base text-success">Done today: {tried.c} of {rc.questions} correct.</p>}
       <div><LinkButton to={to} size="lg" variant="secondary">{tried ? "Review your answers" : "Start the passage"}</LinkButton></div>

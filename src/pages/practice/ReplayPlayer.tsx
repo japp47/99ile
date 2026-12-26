@@ -4,7 +4,9 @@ import { Clapperboard, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { shortDate, todayIso, uid } from "../../lib/date";
+import { setPage } from "../../lib/meta";
 import { calm } from "../../lib/motion";
+import { replayName } from "../../lib/titles";
 import { useStore } from "../../lib/store";
 import { ContentGate } from "../../components/Content";
 import { Empty, LinkButton, Page, Segmented } from "../../components/kit";
@@ -60,6 +62,7 @@ const cluesWord = (xs: number[]) => `${xs.length === 1 ? "clue" : "clues"} ${lis
 
 function Player({ p, all, back }: { p: ReplayPuzzle; all: ReplayPuzzle[]; back: string | null }) {
   const { state } = useStore();
+  useEffect(() => setPage(replayName(p.title)), [p.title]);
   const [sp, setSp] = useSearchParams();
   const runs = state.lrDrills.filter((r) => r.kind === "replay");
   // Help fades over sets (D66): step by step for the first two, then alone. Watch is always one tap away.

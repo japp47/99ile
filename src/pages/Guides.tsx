@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Page, PageHeader } from "../components/kit";
 import { GUIDES, REVIEWED, type Guide } from "../data/guides";
 import { mediumDate } from "../lib/date";
-import { setDescription } from "../lib/meta";
+import { setPage } from "../lib/meta";
 import { useGsap } from "../lib/motion";
 import { guideDescription } from "../lib/seo";
 import NotFound from "./NotFound";
@@ -91,8 +91,7 @@ export function GuidePage() {
   const guide = i < 0 ? null : GUIDES[i];
   useEffect(() => {
     if (!guide) return;
-    document.title = guide.title + " · 99ile";
-    setDescription(guideDescription(guide));
+    setPage(guide.title, guideDescription(guide));
   }, [guide]);
   if (i < 0) return <NotFound />;
   const g = GUIDES[i], next = GUIDES[(i + 1) % GUIDES.length];

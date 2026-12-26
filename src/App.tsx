@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { createBrowserRouter, createRoutesFromElements, Outlet, Route, useLocation, useRouteError } from "react-router-dom";
 import { isStaleChunk, reloadOnce, staleUrl } from "./lib/reload";
 import Layout from "./components/Layout";
@@ -7,6 +7,7 @@ import NotFound from "./pages/NotFound";
 import { canonicalUrl } from "./lib/domain";
 import { setDescription, setNoindex } from "./lib/meta";
 import { isPersonalPath } from "./lib/seo";
+import { titleFor } from "./lib/titles";
 import { whenIdle } from "./lib/idle";
 import { API_ENABLED } from "./lib/api";
 
@@ -68,20 +69,16 @@ const PanelWords = lazy(() => import("./pages/panel/PanelWords"));
 // Only in builds with the API on: where a scanned link code lands (B4).
 const LinkPage = API_ENABLED ? lazy(() => import("./pages/Link")) : null;
 
-const TITLES: Record<string, string> = {
-  "/": "99ile: free CAT prep", "/today": "Today", "/plan": "Plan and time", "/practice": "Practice", "/varc/practice": "VARC practice", "/dilr/practice": "DILR practice", "/quant/practice": "Quant practice", "/practice/library": "RC library", "/practice/sectional": "VARC sectional", "/practice/va": "VA drill", "/practice/cr": "Critical reasoning drill", "/practice/speed": "Reading speed test", "/practice/redo": "Redo queue", "/practice/arena": "Set Selection Arena", "/practice/replay": "DILR replay", "/varc": "VARC", "/dilr": "DILR", "/quant": "Quant",
-  "/progress": "Progress", "/progress/mock-review": "Analyse a mock", "/review": "Weekly review", "/errors": "Error log", "/words": "Words", "/journal": "Reading journal", "/updates": "Important updates", "/exams": "CAT and other exams",
-  "/guides": "Guides", "/stories": "Topper stories", "/roadmap": "What's coming", "/settings": "Settings", "/link": "Link this device", "/privacy": "Privacy", "/contact": "Contact us",
-  "/extension": "The 99ile extension", "/setup": "Make your plan", "/panel": "99ile", "/panel/article": "Make an RC set", "/panel/words": "Save a word",
-};
-
 function Title() {
   const { pathname } = useLocation();
+  const arrived = useRef(false);
   useEffect(() => {
-    const t = TITLES[pathname] ?? (pathname.startsWith("/guides/") ? "Guide" : pathname.startsWith("/panel/article/") ? "RC practice" : pathname.startsWith("/practice/rc/") ? "RC practice" : pathname.startsWith("/practice/lr/") ? "LR practice" : pathname.startsWith("/progress/mock-review/") ? "Mock review" : pathname.startsWith("/review/") ? "Weekly review" : "");
-    document.title = t && pathname !== "/" ? t + " · 99ile" : TITLES["/"];
+    document.title = titleFor(pathname);
     setNoindex(isPersonalPath(pathname));
-    setDescription(); // back to the site's own; a page that has its own (a guide) sets it after this runs
+    // The page a visit opens on came with its own description (scripts/pages.ts). After a move inside the site it goes
+    // back to the site's; a page that has its own (a guide, a set) sets it after this runs.
+    if (arrived.current) setDescription();
+    arrived.current = true;
     // One address per page for search engines, whichever address it was reached by (99ile.in is the only real one).
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }

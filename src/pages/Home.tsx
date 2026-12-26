@@ -10,6 +10,7 @@ import { todayIso } from "../lib/date";
 import { calm, loadGsap } from "../lib/motion";
 import { YearSwitch } from "../components/YearSwitch";
 import { useStore } from "../lib/store";
+import { STARTER } from "../practice/starter";
 import { activityDays, hasOwnPlan } from "../practice/streak";
 import { opensIn, SECTION_BY_ID, SECTIONS } from "../sections";
 import { curveColumns, Z99 } from "./home/curve";
@@ -64,7 +65,7 @@ function Hero({ isNew }: { isNew: boolean }) {
   const road = useRoad();
   // A first visit is offered the one-minute setup (F82, D116) until it is used or put aside.
   const offerSetup = !useStore().state.about.setup;
-  // A new year rolls into the headline, so the switch is seen to land (D93); nothing moves on arrival or when calm.
+  // A new year rolls into the line under the headline, so the switch is seen to land (D93); nothing moves on arrival or when calm.
   const year = useRef<HTMLSpanElement>(null), shown = useRef(road.name);
   useLayoutEffect(() => {
     if (shown.current === road.name) return;
@@ -83,13 +84,15 @@ function Hero({ isNew }: { isNew: boolean }) {
     <>
     <header ref={box} className="flex flex-col gap-6 max-lg:min-h-[calc(100svh-9rem-env(safe-area-inset-bottom))] lg:grid lg:min-h-[calc(100svh-8rem)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-center lg:gap-x-6">
       <div className="relative z-10 flex min-w-0 flex-col gap-5 lg:gap-7">
-        {/* Keep the exam name together; let the rest of the headline wrap naturally. */}
-        <h1 className="max-w-[11ch] text-[clamp(3rem,1rem+5.6vw,7.25rem)] leading-[0.92] font-extrabold tracking-[-0.055em]">Prepare for <span ref={year} className="inline-block">{road.name.replace(/ /g, "\u00a0")},</span> one day at a time.</h1>
-        <p className="max-w-[42ch] text-lg leading-relaxed text-foreground/80">A free CAT coach: a plan that fits your day, original practice, and a reason for every option. No sign-up; your progress stays on this device.</p>
+        {/* The moment every CAT student knows, and the one this site is built for (26 Dec 2026). It used to say "Prepare for
+            CAT 2027, one day at a time", which any coaching site could say. The first tile below lets them try it. */}
+        <h1 className="max-w-[10ch] text-[clamp(3rem,1rem+5.6vw,7.25rem)] leading-[0.92] font-extrabold tracking-[-0.055em]">Stuck between two options?</h1>
+        {/* The exam's name stays in one piece as the line wraps. */}
+        <p className="max-w-[44ch] text-lg leading-relaxed text-foreground/80">Free <span ref={year} className="inline-block">{road.name.replace(/ /g, "\u00a0")}</span> practice that has you prove the option you keep, and tells you why each of the others is wrong. With a plan that fits your day, and no sign-up.</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           {isNew
-            ? <><LinkButton to={offerSetup ? "/setup" : "/guides/start-here"} size="lg" className="min-w-44">{offerSetup ? "Make my plan" : "Start here"}</LinkButton><ArrowLink to={offerSetup ? "/guides/start-here" : "/today"}>{offerSetup ? "Start here" : "Open today’s plan"}</ArrowLink></>
-            : <><LinkButton to="/today" size="lg" className="min-w-48">Open today’s plan</LinkButton><ArrowLink to="/guides/start-here">Start here</ArrowLink></>}
+            ? <><LinkButton to={offerSetup ? "/setup" : "/today"} size="lg" className="min-w-44">{offerSetup ? "Make my plan" : "Open today’s plan"}</LinkButton><ArrowLink to={STARTER}>Try a passage first</ArrowLink></>
+            : <><LinkButton to="/today" size="lg" className="min-w-48">Open today’s plan</LinkButton><ArrowLink to="/practice">Practice</ArrowLink></>}
         </div>
         <StatusLine />
       </div>
@@ -173,14 +176,15 @@ export default function Home() {
   const todayFirst = hasOwnPlan(state);
   const total = CAT_PATTERN.reduce((a, s) => ({ q: a.q + s.questions, m: a.m + s.minutes }), { q: 0, m: 0 });
   const today = <Suspense fallback={<div className="min-h-[32rem]" />}><TodayLine /></Suspense>;
+  const year = <Suspense fallback={<div className="min-h-[28rem]" />}><Road /></Suspense>;
+  const show = <Suspense fallback={<div className="min-h-[48rem]" />}><Showcase /></Suspense>;
 
   return (
     <Page className="max-w-[1440px] gap-24 lg:gap-36">
       <Hero isNew={isNew} />
-      <SyncPrompt />
-      {todayFirst && today}
-      <Suspense fallback={<div className="min-h-[28rem]" />}><Road /></Suspense>
-      <Suspense fallback={<div className="min-h-[48rem]" />}><Showcase /></Suspense>
+      {/* A new visitor sees the headline's promise kept next, then the year ahead; the sync offer waits until after that.
+          A student with a plan sees their day first. */}
+      {todayFirst ? <><SyncPrompt />{today}{year}{show}</> : <>{show}<SyncPrompt />{year}</>}
       <Suspense fallback={<div className="min-h-[20rem]" />}><Numbers /></Suspense>
       <SectionOverview />
       <Suspense fallback={null}><ExtensionBand /></Suspense>
@@ -210,7 +214,7 @@ export default function Home() {
       <Suspense fallback={<div className="min-h-[30rem]" />}><Statement /></Suspense>
       <p className="-mt-12 w-full max-w-none text-sm leading-relaxed text-muted-foreground lg:-mt-24">Resources checked on {CHECKED_ON}. {road.exam.confirmed ? "" : `The ${road.name} date is an estimate until the conducting IIM announces it. `}Score benchmarks come from coaching institutes. Not affiliated with the IIMs or any coaching institute. Avoid pirated book PDFs; the papers and free mocks listed here are legitimately free.</p>
       <Suspense fallback={<div className="min-h-[40rem]" />}>
-        <Closing to={isNew ? "/guides/start-here" : "/today"} label={isNew ? "Start here" : "Open today’s plan"} />
+        <Closing to={isNew && !state.about.setup ? "/setup" : "/today"} label={isNew && !state.about.setup ? "Make my plan" : "Open today’s plan"} />
       </Suspense>
     </Page>
   );

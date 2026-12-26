@@ -317,11 +317,13 @@ export function DiTable({ data, fill, className }: { data: DiData; fill?: (row: 
 
 /** The chart's numbers for screen readers. */
 function SrTable({ data }: { data: DiData }) {
+  // The hiding class sits on a wrapper: a table ignores the 1px width it sets, so a wide one pushed the page sideways
+  // on a phone (six columns ran 100px past the screen).
   return (
-    <table className="sr-only">
+    <div className="sr-only"><table>
       <caption>{data.caption}{data.unit ? `, ${data.unit}` : ""}</caption>
       <thead><tr><th>{data.rowHead}</th>{data.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
       <tbody>{data.rows.map((r) => <tr key={r.name}><th>{r.name}</th>{r.cells.map((v, j) => <td key={j}>{v === null ? "missing" : fmt(v)}</td>)}</tr>)}</tbody>
-    </table>
+    </table></div>
   );
 }

@@ -12,6 +12,8 @@ export const GENRES: Record<Genre, string> = {
   history: "History",
   arts: "Arts",
 };
+/** A genre's name inside a sentence: lower case, but AI stays AI. */
+export const genreIn = (g: keyof typeof GENRES): string => GENRES[g].replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase());
 export type Difficulty = "easy" | "medium" | "hard";
 
 export type RcQType = "main" | "tone" | "inference" | "detail" | "except" | "strengthen" | "application" | "structure";

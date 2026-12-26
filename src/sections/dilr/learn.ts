@@ -25,8 +25,8 @@ export const START: { intro: string; introMore: string; rows: { when: string; wh
   introMore: "A set takes 30 to 45 minutes at first, and 15 to 20 after about 100 sets solved and studied (r/CATpreparation).",
   rows: [
     { when: "Weeks 1 to 3", what: "LR basics, untimed.", more: "One course, grid puzzles, how to draw each type; ten minutes a day of DI calculation." },
-    { when: "Weeks 4 and 5", what: "DI basics, untimed.", more: "A chart type a day, then a set a day. Keep one LR set a day going." },
-    { when: "Weeks 6 to 12", what: "Past CAT sets, timed.", more: "One or two LR sets a day in 15 to 20 minutes and a DI set in 12; as long again on each solution." },
+    { when: "Weeks 4 and 5", what: "DI basics, untimed.", more: "A chart type at a time, then a DI set on four days of the week and an LR set on the others; both in a day when you have the hour." },
+    { when: "Weeks 6 to 12", what: "Past CAT sets, timed.", more: "One or two sets a day, three a week of them DI: an LR set in 15 to 20 minutes, a DI set in 12, and as long again on each solution." },
     { when: "Build phase", what: "A timed section weekly.", more: "2017 to 2022 papers; pick two or three sets." },
   ],
 };

@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- The share pictures (public/og/*.png), drawn by `npm run og` (scripts/og.mjs): one page, one card per #name, in the
+     site's own fonts and colours (src/index.css). Each shows the thing itself working. 1200 x 630. -->
+<html lang="en">
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 400 900; src: url("../public/fonts/schibsted-grotesk-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Source Serif 4"; font-weight: 400 600; src: url("../public/fonts/source-serif-4-latin.woff2") format("woff2"); }
+  :root { --paper: #f5f6f8; --ink: #141a24; --soft: #586274; --blue: #2340c8; --tone: #e9ecf2; --yellow: #ffe15a; --red: #b42318; --redsoft: #fbe3e0; --green: #15803d; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Schibsted Grotesk"; }
+  .card { display: none; position: relative; width: 1200px; height: 630px; grid-template-columns: 560px 1fr; gap: 48px; padding: 60px 64px 56px 72px; }
+  .card.on { display: grid; }
+  .say { display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .brand img { width: 54px; height: 54px; }
+  h1 { margin-top: 54px; font-size: 74px; line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; }
+  .sub { margin-top: auto; font-size: 30px; line-height: 1.3; color: var(--soft); letter-spacing: -0.01em; }
+  .url { margin-top: 12px; font-size: 32px; font-weight: 700; color: var(--blue); letter-spacing: -0.02em; }
+  .show { align-self: center; justify-self: stretch; display: flex; flex-direction: column; gap: 18px; }
+  .sheet { background: #fff; border-radius: 22px; padding: 30px 32px; }
+  mark { background: var(--yellow); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 5px; border-radius: 4px; }
+  .read { font-family: "Source Serif 4"; font-size: 29px; line-height: 1.5; }
+  .opt { display: grid; grid-template-columns: 48px 1fr; gap: 18px; align-items: start; background: #fff; border-radius: 18px; padding: 22px 24px; font-size: 27px; line-height: 1.32; }
+  .dot { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font-size: 24px; font-weight: 700; background: var(--tone); }
+  .no { background: var(--redsoft); } .no .dot { background: var(--red); color: #fff; } .no s { text-decoration-thickness: 3px; text-decoration-color: var(--red); }
+  .no b { display: block; margin-top: 8px; color: var(--red); font-weight: 700; }
+  .yes .dot { background: var(--green); color: #fff; }
+  .grid { display: grid; grid-template-columns: 138px repeat(4, 70px); gap: 9px; align-items: center; font-size: 26px; font-weight: 600; }
+  .cell { height: 70px; border-radius: 14px; background: var(--tone); display: grid; place-items: center; font-size: 32px; font-weight: 700; }
+  .cell.x { background: linear-gradient(to top right, transparent calc(50% - 1.5px), #a9b1be 50%, transparent calc(50% + 1.5px)); }
+  .cell.new { background: var(--yellow); }
+  .way { display: grid; grid-template-columns: 1fr 92px; gap: 20px; align-items: center; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .way i { display: block; height: 46px; border-radius: 12px; background: var(--blue); }
+  .five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .five div { height: 178px; border-radius: 18px; background: #fff; padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between; font-size: 44px; font-weight: 800; }
+  .five span { font-size: 22px; font-weight: 600; color: var(--soft); } .five .go { background: var(--blue); color: #fff; } .five .go span { color: #dfe5ff; } .five .out { color: #98a1b0; background: var(--tone); }
+  .bar { height: 14px; border-radius: 7px; background: #cfd5df; } .bar.y { background: var(--yellow); }
+</style>
+<body>
+  <section class="card" id="home">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>Stuck between two options?</h1><p class="sub">See why one of them is wrong.<br />Free CAT practice, no sign-up.</p><p class="url">99ile.in</p></div>
+    <div class="show">
+      <p style="font-size: 27px; line-height: 1.3; font-weight: 600">The child who eats the marshmallow at once may be:</p>
+      <div class="opt no"><span class="dot">A</span><span><s>lacking self-control.</s><b>Distorts the passage</b></span></div>
+      <div class="opt yes"><span class="dot">B</span><span>acting sensibly.</span></div>
+      <div class="sheet read" style="padding: 24px 28px">“…not a failure of willpower but <mark>a rational wager.</mark>”</div>
+    </div>
+  </section>
+  <section class="card" id="rc">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>Mark the line that proves it.</h1><p class="sub">Free CAT RC practice with a reason<br />for every option. No sign-up.</p><p class="url">99ile.in</p></div>
+    <div class="show"><div class="sheet read"><mark>German judges of long standing, who rolled loaded dice before recommending a sentence for a shoplifter, proposed longer terms after high throws.</mark> Retailers exploit the same tendency in printing a crossed-out ‘original’ price…</div></div>
+  </section>
+  <section class="card" id="lr">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>Every set, solved step by step.</h1><p class="sub">Free CAT logic sets, each answer<br />checked in code. No sign-up.</p><p class="url">99ile.in</p></div>
+    <div class="show"><div class="grid">
+      <span></span><span style="text-align:center">A</span><span style="text-align:center">B</span><span style="text-align:center">C</span><span style="text-align:center">D</span>
+      <span>Aces</span><span class="cell x"></span><span class="cell">W</span><span class="cell"></span><span class="cell"></span>
+      <span>Bulls</span><span class="cell">L</span><span class="cell x"></span><span class="cell new">W</span><span class="cell new">W</span>
+      <span>Chargers</span><span class="cell"></span><span class="cell new">L</span><span class="cell x"></span><span class="cell">D</span>
+      <span>Dynamos</span><span class="cell"></span><span class="cell new">L</span><span class="cell">D</span><span class="cell x"></span>
+    </div></div>
+  </section>
+  <section class="card" id="di">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>Read the chart before you calculate.</h1><p class="sub">Free CAT data sets with the exam's<br />on-screen calculator. No sign-up.</p><p class="url">99ile.in</p></div>
+    <div class="show"><svg viewBox="0 0 456 400" width="456" height="400" font-family="Schibsted Grotesk" font-weight="600" font-size="22" fill="#586274">
+      <g stroke="#dde1e8" stroke-width="2"><path d="M52 20H456M52 130H456M52 240H456M52 350H456" /></g>
+      <g text-anchor="end"><text x="40" y="28">60</text><text x="40" y="138">40</text><text x="40" y="248">20</text><text x="40" y="358">0</text></g>
+      <g fill="#2340c8"><path d="M66 350V29q0-9 9-9h30q9 0 9 9v321z" /><path d="M132 350V111q0-9 9-9h30q9 0 9 9v239z" /><path d="M198 350V194q0-9 9-9h30q9 0 9 9v156z" /><path d="M330 350V150q0-9 9-9h30q9 0 9 9v200z" /><path d="M396 350V238q0-9 9-9h30q9 0 9 9v112z" /></g>
+      <path fill="#ffe15a" d="M264 350V73q0-9 9-9h30q9 0 9 9v277z" />
+      <g text-anchor="middle"><text x="90" y="384">N</text><text x="156" y="384">S</text><text x="222" y="384">E</text><text x="288" y="384">W</text><text x="354" y="384">C</text><text x="420" y="384">NE</text></g></svg></div>
+  </section>
+  <section class="card" id="replay">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>120 possible orders. Get to one.</h1><p class="sub">Replay a CAT logic set, clue by clue.<br />Free, no sign-up.</p><p class="url">99ile.in</p></div>
+    <div class="show" style="gap: 26px"><div class="way"><i></i>120</div><div class="way"><i style="width: 34%"></i>6</div><div class="way"><i style="width: 24%"></i>4</div><div class="way"><i style="width: 46px; background: var(--yellow)"></i>1</div><p style="font-size: 26px; color: var(--soft)">Orders left as the clues are used</p></div>
+  </section>
+  <section class="card" id="arena">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>Five sets. Which would you leave?</h1><p class="sub">CAT's hardest DILR choice, against<br />40 minutes. Free, no sign-up.</p><p class="url">99ile.in</p></div>
+    <div class="show"><div class="five"><div class="go">A<span>2nd</span></div><div class="out">B<span>Leave</span></div><div class="go">C<span>1st</span></div><div class="go">D<span>3rd</span></div><div class="out">E<span>Leave</span></div></div>
+      <div class="sheet" style="font-size: 27px; line-height: 1.4">The set that cost most: <mark>D, 14 minutes for 1 right.</mark></div></div>
+  </section>
+  <section class="card" id="article">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>Your article, now a CAT RC set.</h1><p class="sub">Four questions on what you are<br />already reading. Free.</p><p class="url">99ile.in</p></div>
+    <div class="show" style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: stretch"><div class="sheet" style="display: flex; flex-direction: column; gap: 18px"><div class="bar" style="height: 26px; width: 78%; background: #8a94a6"></div><div class="bar"></div><div class="bar" style="width: 92%"></div><div class="bar y"></div><div class="bar y" style="width: 94%"></div><div class="bar y" style="width: 62%"></div><div class="bar"></div><div class="bar" style="width: 88%"></div><div class="bar" style="width: 95%"></div><div class="bar" style="width: 54%"></div></div>
+      <div style="display: flex; flex-direction: column; gap: 14px; justify-content: space-between"><div class="opt" style="grid-template-columns: 1fr; font-weight: 600; font-size: 23px; padding: 18px 20px">Main idea</div><div class="opt" style="grid-template-columns: 1fr; font-weight: 600; font-size: 23px; padding: 18px 20px">Inference</div><div class="opt" style="grid-template-columns: 1fr; font-weight: 600; font-size: 23px; padding: 18px 20px">Tone</div><div class="opt" style="grid-template-columns: 1fr; font-weight: 600; font-size: 23px; padding: 18px 20px">Detail</div></div></div>
+  </section>
+  <section class="card" id="guide">
+    <div class="say"><div class="brand"><img src="../public/favicon.svg" />99ile</div><h1>Preparing for CAT, in plain words.</h1><p class="sub">Guides, dates and patterns, each<br />checked at its source. Free.</p><p class="url">99ile.in</p></div>
+    <div class="show" style="align-self: end"><svg id="hill" viewBox="0 0 520 380" width="456"></svg></div>
+  </section>
+  <script>
+    document.getElementById(location.hash.slice(1) || "home").classList.add("on");
+    // The home page's hill (src/pages/home/curve.ts): a bell of dots, the 99th percentile and above in yellow.
+    const cols = 31, rows = 19, dots = [];
+    for (let c = 0; c < cols; c++) { const z = -3 + (6 * c) / (cols - 1); const n = Math.max(1, Math.round(rows * Math.exp((-z * z) / 2))); for (let r = 0; r < n; r++) dots.push(`<circle cx="${c * 16.7 + 9}" cy="${370 - r * 16.7}" r="6.4" fill="${z >= 2.33 ? "#ffe15a" : "#2340c8"}" fill-opacity="${z >= 2.33 ? 1 : 0.45 + (0.55 * r) / rows}"/>`); }
+    document.getElementById("hill").innerHTML = dots.join("");
+  </script>
+</body>
+</html>

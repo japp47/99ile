@@ -104,7 +104,8 @@ export default function Privacy() {
             <P>With or without sync, your browser adds up a few numbers each day and sends them to the 99ile server every minute or two:</P>
             <List items={[
               "Which pages were opened, by name without anything that points to you: “/practice/rc”, not the set or the review you opened.",
-              "A few actions, such as finishing the setup or a VA drill.",
+              "A few actions, such as finishing the setup, a VA drill or your first set, or sharing a clip.",
+              "Once a day, how long after your first visit this one is: the first day, the next day, within a week, within a month, or later. The two dates this needs (your first and latest visit) stay in your browser; only that word is sent.",
               "Where a visit came from: the site's name, such as “instagram.com”, or “direct”. Never the full address.",
               "For a set from the library tried for the first time: how many whole minutes it took and how many answers were right. This is how we will show how long a set really takes.",
             ]} />

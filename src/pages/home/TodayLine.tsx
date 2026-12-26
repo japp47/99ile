@@ -12,7 +12,7 @@ import { budgetFor, buildDay, doneMinutes } from "../../planner/engine";
 import { dueRedo } from "../../practice/redo";
 import { activityDays } from "../../practice/streak";
 import { DAILY_MIX } from "../../practice/va/build";
-import { reviewOf, reviewWeek } from "../../practice/weekopen";
+import { reviewReady } from "../../practice/weekopen";
 import { LIVE_SECTIONS } from "../../sections";
 import { Head } from "./Head";
 
@@ -48,8 +48,6 @@ export function TodayLine() {
   const mon = weekStart(t);
   const vaTry = state.vaAttempts.filter((a) => a.mode === "daily" && a.d === t).pop();
   const redo = dueRedo(state.redo, t).length;
-  const reviewFor = reviewWeek(t, new Date().getHours());
-  const reviewReady = !!reviewFor && !reviewOf(state, reviewFor);
   const ph = phaseIn(roadOf(state), t);
 
   useGsap(box, (gsap, el) => {
@@ -124,7 +122,7 @@ export function TodayLine() {
             <span className="text-base text-muted-foreground">{vaTry ? `Done today: ${vaTry.items.filter((i) => i.ok).length} of ${vaTry.items.length} correct.` : `${DAILY_MIX.length} questions, about 12 minutes.`}</span>
           </Link>
           {redo > 0 && <Link to="/practice/redo" className="rounded-2xl bg-highlight-soft p-6 text-base hover:bg-highlight-soft/70"><b>{redo}</b> missed question{redo > 1 ? "s" : ""} due in your redo queue</Link>}
-          {reviewReady && <Link to="/review" className="rounded-2xl bg-card p-6 text-base hover:bg-card/70">Your week in review is ready: two minutes, one focus for next week</Link>}
+          {reviewReady(state, t, new Date().getHours()) && <Link to="/review" className="rounded-2xl bg-card p-6 text-base hover:bg-card/70">Your week in review is ready: two minutes, one focus for next week</Link>}
         </div>
       </div>
     </section>

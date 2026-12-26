@@ -13,8 +13,8 @@ export const VARC: SectionDef = {
   phaseText: {
     0: { goal: "A light daily habit while the exam is far away: one good article, one untimed RC and a few words. Foundation's routine at whatever time you give it.",
       check: "By the end of the head start: reading every day feels normal, and every RC question type has been tried once." },
-    1: { goal: "Read dense prose daily without strain, finish Gejo's course, learn word roots, and get used to RC question types untimed.",
-      check: "By 31 Jan: 30 minutes of Aeon-level reading feels normal, all 17 Gejo modules done, untimed RC accuracy around 60%." },
+    1: { goal: "One RC a day, untimed, until every question type is familiar; dense prose read daily without strain; and word roots. Gejo's free course fits in at weekends when you have the time.",
+      check: "By 31 Jan: 30 minutes of Aeon-level reading feels normal, every RC question type tried several times, untimed RC accuracy around 60%." },
     2: { goal: "Learn the method for every question type through daily drills, work through Arun Sharma levels 2 and 3, and start timed sectionals from CAT 2017 to 2022 every two weeks.",
       check: "By 31 May: RC accuracy 70% or more, para jumbles and odd sentence out above 60%, about 8 timed sectionals done." },
     3: { goal: "Raise the difficulty with XAT, LSAT and GMAT passages, take a timed sectional every week, and start a mock series in August.",

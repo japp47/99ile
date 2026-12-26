@@ -10,9 +10,13 @@ import { PRACTICE_PAPERS, REAL_PAPERS } from "../varc/plan";
  * practice order, "di-next" the next DI set (then a past CAT DI set, then a retake), both resolved from the student's
  * attempts (planner/go.ts).
  *
- * DI follows the DILR page's start path: Foundation weeks 1 to 3 are LR only; weeks 4 and 5 put a DI set beside the LR
- * set every day; from week 6, and in Build and Apply, Monday, Wednesday and Friday trade the second LR set for a DI
- * set (about three a week, CAT's share); the Mock phase has one of each on weekdays; Taper alternates.
+ * Pace: one set a day, done properly (the set, then as long again on its solution), LR and DI by turns. More time goes
+ * to the solution, a guide and past CAT sets, and only on Sunday to a second set of ours. It used to be about nine LR sets a week and DI every day for a fortnight, which ran
+ * through the library in about six weeks (audit, 26 Dec 2026). A set that went wrong comes back at the weekend.
+ *
+ * DI follows the DILR page's start path: Foundation weeks 1 to 3 are LR only; weeks 4 and 5 give DI four days of the
+ * seven; from week 6, and in Build and Apply, Monday, Wednesday and Friday are DI days (about three a week, CAT's
+ * share); the Mock phase has one of each on weekdays; Taper alternates.
  */
 
 type Opt = Partial<Block>;
@@ -27,19 +31,25 @@ const DI_GUIDES: Link = ["DI guides", "/dilr?guide=di-chart"];
 const setOfDay = (m: number, mm: number, ord: number, two = false): Block =>
   B("lrset", two ? "Two LR sets" : "LR set of the day", m, mm, 1, ord,
     two ? "The next two sets in the practice list, each within its target time, then the two-minute post-mortem for each."
-      : "The next set in the practice list, within its target time, then the two-minute post-mortem.",
+      : "The next set in the practice list, within its target time, then the two-minute post-mortem and as long again on the solution.",
     [PRACTICE, GUIDES], { go: "lr-next" });
+/** From the past CAT lists on the DILR page (about 125 sets since 2017): more practice that uses none of the library. */
+const pastSet = (ord: number): Block =>
+  B("x-past", "A past CAT set, timed", 20, 15, 0, ord, "One set from the lists on the DILR page, easiest first: 15 to 20 minutes, then its solution.", [["Past CAT sets", "/dilr?tab=practice"]], { go: "/dilr?tab=practice" });
+/** For a Sunday with time to spare: a second LR set, or one LR set beside the day's DI set. */
+const anotherSet = (ord: number, diDay: boolean): Block =>
+  B("x-lrset", diDay ? "An LR set as well" : "A second LR set", 15, 12, 0, ord, "Only if the first is fully reviewed: one set understood is worth more than two finished.", [PRACTICE, GUIDES], { go: "lr-next" });
 
 const diSet = (m: number, mm: number, ord: number): Block =>
   B("diset", "DI set of the day", m, mm, 1, ord,
     "The next data interpretation set: read the units and the base of every number first, calculate only as exactly as the options need, then study the solution.",
     [DI_PRACTICE, DI_GUIDES], { go: "di-next" });
-/** One LR set and one DI set, the DI set first when it is the week's new skill. */
-const lrAndDi = (diFirst: boolean, lrM: number, lrMm: number, diM: number, diMm: number): Block[] =>
-  diFirst ? [diSet(diM, diMm, 1), setOfDay(lrM, lrMm, 2)] : [setOfDay(lrM, lrMm, 1), diSet(diM, diMm, 2)];
+/** One LR set and one DI set, for the Mock phase's weekdays. */
+const lrAndDi = (lrM: number, lrMm: number, diM: number, diMm: number): Block[] => [setOfDay(lrM, lrMm, 1), diSet(diM, diMm, 2)];
 
-/** The drill rotates through the week, so each skill comes round twice. */
+/** The drill rotates through the week; Saturday's is a Replay, a set solved clue by clue on a board that counts what is left. */
 function drill(d: string, ord: number): Block {
+  if (dow(d) === 6) return B("drill", "Replay a set", 10, 6, 2, ord, "Mark the board after each clue and see how many arrangements are still possible.", [["Replay", "/practice/replay"]], { go: "/practice/replay" });
   const k = dow(d) % 3;
   if (k === 1) return B("drill", "Clue translator", 5, 3, 2, ord, "Eight clues, each read onto a small board; any misreading is named.", [["Clue translator", "/practice/clues"]], { go: "/practice/clues" });
   if (k === 2) return B("drill", "Must, could, cannot", 5, 3, 2, ord, "Sort six statements across a solved set's seatings.", [["Must, could, cannot", "/practice/must-could"]], { go: "/practice/must-could" });
@@ -77,27 +87,31 @@ export function dilrTemplate(d: string, ctx: PlanCtx): DayTemplate {
   // Week of the phase, from 1; and the weekdays that carry a DI set once DI is part of the routine.
   const week = Math.floor(diffDays(info.phase.start, d) / 7) + 1, diDay = g === 1 || g === 3 || g === 5;
 
+  // One set a day: DI on its days, LR on the others, then the drill; at the weekend a set that went wrong comes back.
+  const day = (di: boolean, again: boolean, extra: Block[]): DayTemplate => ({
+    base: [di ? diSet(30, 15, 1) : setOfDay(35, 12, 1), drill(d, 2), ...(again ? [retake(3)] : [])],
+    extra: [...extra, ...(g === 0 ? [anotherSet(5, di)] : []), pastSet(6)],
+  });
   if (ph === 1) {
-    if (week <= 3) return we ? { base: [setOfDay(35, 20, 1, true), drill(d, 2), retake(3)], extra: [guide(4)] } : { base: [setOfDay(20, 12, 1), drill(d, 2)], extra: [guide(3)] };
-    // Weeks 4 and 5: DI basics, a DI set every day beside the LR set.
-    if (week <= 5) return we ? { base: [...lrAndDi(true, 20, 12, 20, 15), drill(d, 3), retake(4)], extra: [] } : { base: [...lrAndDi(true, 15, 12, 20, 15), drill(d, 3)], extra: [] };
-    if (!we && diDay) return { base: [...lrAndDi(false, 15, 12, 20, 15), drill(d, 3)], extra: [] };
-    return we ? { base: [setOfDay(35, 20, 1, true), drill(d, 2), retake(3)], extra: [guide(4)] } : { base: [setOfDay(20, 12, 1), drill(d, 2)], extra: [guide(3)] };
+    // The first week has nothing to take again yet, so its weekend reads a guide instead.
+    if (diffDays(ctx.road.start, d) < 7) return day(false, false, [guide(3)]);
+    if (week <= 3) return day(false, we, [guide(4)]);
+    // Weeks 4 and 5: DI basics, four days of the seven.
+    if (week <= 5) return day(diDay || g === 0, we, [guide(4)]);
+    return day(diDay, we, [guide(4)]);
   }
   if (ph === 2) {
-    if (we && g === 6 && fortnight) return { base: [paper(PRACTICE_PAPERS, "Past paper", 1, ctx), analysis(2)], extra: [] };
-    if (we) return { base: [setOfDay(35, 20, 1, true), drill(d, 2), retake(3)], extra: [guide(4)] };
-    return diDay ? { base: [...lrAndDi(false, 15, 12, 20, 15), drill(d, 3)], extra: [] } : { base: [setOfDay(30, 20, 1, true), drill(d, 2)], extra: [] };
+    if (g === 6 && fortnight) return { base: [paper(PRACTICE_PAPERS, "Past paper", 1, ctx), analysis(2)], extra: [] };
+    return day(diDay, we, we ? [guide(4)] : []);
   }
   if (ph === 3) {
     if (g === 6) return { base: [paper(REAL_PAPERS, "Past paper", 1, ctx), analysis(2)], extra: [] };
-    if (!we && diDay) return { base: [...lrAndDi(false, 15, 12, 20, 15), drill(d, 3)], extra: [retake(4)] };
-    return { base: [setOfDay(30, 20, 1, true), drill(d, 2)], extra: [retake(3)] };
+    return day(diDay, we, we ? [] : [retake(3)]);
   }
   if (ph === 4) {
     if (g === 0) return { base: [analysis(1)], extra: [retake(2)] };
     if (we) return { base: [setOfDay(25, 15, 1, true), drill(d, 2)], extra: [] };
-    return { base: [...lrAndDi(false, 12, 10, 15, 12), drill(d, 3)], extra: [] };
+    return { base: [...lrAndDi(12, 10, 15, 12), drill(d, 3)], extra: [] };
   }
   // Taper: one short set a day, LR and DI by turns.
   const errrev = B("errrev", "Error log review", 10, 5, 2, 2, "Your DILR entries: say the right first move, or the right base, before you read it.", [["Error log", "/errors"]]);

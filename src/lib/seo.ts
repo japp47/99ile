@@ -3,9 +3,11 @@ import { SITE_URL } from "./domain";
 /**
  * What a search engine is told about the site (12 Nov 2026). Only pages that read the same for everyone are listed:
  * the personal ones (Today, Progress, History, the error log, Settings) are empty shells until a student's own data
- * fills them, so listing them would only teach search to show blank pages.
+ * fills them, so listing them would only teach search to show blank pages. The three practice pages that no other CAT
+ * site has, and the extension, are listed too (26 Dec 2026); the sets themselves are not, because their text is drawn
+ * by script and there are over a hundred.
  */
-const STATIC_PATHS = ["/", "/varc", "/dilr", "/practice", "/guides", "/exams", "/updates", "/stories", "/roadmap", "/contact", "/privacy"];
+const STATIC_PATHS = ["/", "/varc", "/dilr", "/practice", "/practice/replay", "/practice/arena", "/practice/article", "/extension", "/guides", "/exams", "/updates", "/stories", "/roadmap", "/contact", "/privacy"];
 
 /**
  * Pages that are only for the signed-in or the one student at this device (Sign in, Today, Progress, Settings…). They stay

@@ -8,9 +8,10 @@ import { NativeSelect } from "../../components/Select";
 import { RC_CATALOG } from "../../practice/catalog.gen";
 import { dayNumber } from "../../practice/daily";
 import { loadDraft } from "../../practice/sectional";
-import { CR_TYPE, CR_TYPES, GENRES, type CrType } from "../../practice/types";
+import { CR_TYPE, CR_TYPES, GENRES, genreIn, type CrType } from "../../practice/types";
 import { DAILY_MIX, VA_KIND, type VaKind } from "../../practice/va/build";
-import { PaperRow, Row, Rows } from "./rows";
+import { isNewcomer } from "../../practice/streak";
+import { PaperRow, Rest, Row, Rows } from "./rows";
 import type { VarcToday } from "./Hub";
 
 /** VARC practice: today's three tasks, the longer drills, and the RC library. */
@@ -26,6 +27,8 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
   const [crKind, setCrKind] = useState<CrType | "mix">("mix");
   const [seed] = useState(uid);
   const tried = new Set(state.rcAttempts.map((a) => a.set));
+  // In a student's first days the page keeps to today's tasks, the article tool, a full section and the library.
+  const fresh = isNewcomer(state);
   const untried = RC_CATALOG.filter((s) => !tried.has(s.id) && s.id !== daily.id).slice(0, 3);
 
   return (
@@ -36,7 +39,7 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
             action={dailyTry
               ? <><LinkButton to={`/practice/rc/${daily.id}?review=${dailyTry.id}`} variant="secondary">Review your answers</LinkButton><LinkButton to={`/practice/rc/${daily.id}`} variant="ghost">Retake</LinkButton></>
               : <LinkButton to={`/practice/rc/${daily.id}`}>Start the passage</LinkButton>}>
-            <p>RC of the day, day {dayNumber(today)}: {GENRES[daily.genre].toLowerCase()}, {daily.difficulty}, {daily.words} words and {daily.questions} questions, about 7 minutes.</p>
+            <p>RC of the day, day {dayNumber(today)}: {genreIn(daily.genre)}, {daily.difficulty}, {daily.words} words and {daily.questions} questions, about 7 minutes.</p>
             {dailyTry && <p className="text-success">Done today: {dailyTry.c} of {daily.questions} correct.</p>}
           </Row>
           <Row next={next === "va"} title="Daily VA drill"
@@ -55,6 +58,9 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
 
       <Section title="When you have more time">
         <Rows>
+          <Row title="Practise an article" action={<LinkButton to="/practice/article" variant="secondary">Make an RC set</LinkButton>}>
+            <p>Turn an essay or editorial you are reading into a CAT-style RC set, checked by a second AI. Paste it, or upload a .txt or .pdf; on a computer, the <TextLink to="/extension">Chrome extension</TextLink> makes it beside the article you are reading.{state.articles.length ? ` You have made ${state.articles.length}.` : ""}</p>
+          </Row>
           <Row title="Timed VARC sectional"
             action={<>
               <LinkButton to="/practice/sectional" variant="secondary">{hasDraft ? "Resume" : state.sectionals.length ? "Start another" : "Start a sectional"}</LinkButton>
@@ -62,6 +68,7 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
             </>}>
             <p>{hasDraft ? "A sectional is in progress, and its clock is running." : "40 minutes, 24 questions, marked the way CAT marks them, on a CAT-style screen."}</p>
           </Row>
+          <Rest row fold={fresh} label="More ways to practise">
           <Row title="Drill one type"
             action={<>
               <NativeSelect aria-label="Question type" value={kind} onChange={(e) => setKind(e.target.value as VaKind | "mix")} className="w-auto">
@@ -85,15 +92,13 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
             </>}>
             <p>Six short arguments, one question each: assumption, strengthen, weaken, inference, flaw and paradox. CAT does not ask them, but XAT does, and they sharpen how you judge RC options.</p>
           </Row>
-          <Row title="Practise an article" action={<LinkButton to="/practice/article" variant="secondary">Make an RC set</LinkButton>}>
-            <p>Turn an essay or editorial you are reading into a CAT-style RC set, checked by a second AI. Paste it, or upload a .txt or .pdf; on a computer, the <TextLink to="/extension">Chrome extension</TextLink> makes it beside the article you are reading.{state.articles.length ? ` You have made ${state.articles.length}.` : ""}</p>
-          </Row>
           <PaperRow>
             <p>Full past papers with all three sections: {PAPER_PDFS.length} PDFs, 2017 to 2024 by slot and 1991 to 2008. Sit one whole as a mock, or the VARC section in 40 minutes. Papers up to 2020 come with solutions, later ones with answer keys. From <TextLink to={PAPERS_PAGE}>Bodhee Prep</TextLink>. CAT 2024 Slot 3 and CAT 2025 are free <TextLink to={SECTION_PAGES_LIST}>on 2IIM</TextLink>, section by section with solutions.</p>
           </PaperRow>
           <Row title="Reading speed test" action={<LinkButton to="/practice/speed" variant="secondary">Take the test</LinkButton>}>
             <p>One timed passage, then two recall questions. CAT needs about 200 words a minute. Your best: <b className="font-semibold text-foreground">{best ? best + " wpm" : "not tested yet"}</b>.</p>
           </Row>
+          </Rest>
         </Rows>
       </Section>
 

@@ -130,8 +130,9 @@ flowchart TD
 
 | When | What it adds |
 |---|---|
-| **December 2026 to January 2027** | A home page that picks up where you left off; restart your plan after a break; an inbox in the app; a daily DILR puzzle; DI sets growing to 24 |
+| **January 2027** | **Hold or Switch**, a daily drill on the last two options; a cloze drill, the new CAT 2026 question; new passages and sets every week |
 | **January to March 2027** | **Quant:** concepts, set types and timed drills, with "estimate first" and "why this method" built into the player |
+| **February 2027** | A home page that picks up where you left off; restart your plan after a break; an inbox in the app; a daily DILR puzzle |
 | **March 2027** | A mock upgrade, flashcards from your mistakes, a check on whether a fix held, and part 2 of the plan that fits you (a commute set, a diagnostic for repeaters) |
 | **Spring 2027** | Study groups and discussion under each question, with moderation first |
 
@@ -145,7 +146,7 @@ The live list is on the [roadmap page](https://99ile.in/roadmap).
 1. **No sign-up to start.** Everything works as a guest, offline, on one device. Sync, sign-in and AI are additions, never a gate to practice.
 2. **Code counts, AI explains.** Scores, schedules, answer checks and recommendations come from tested code. AI is used only where the answer differs for each student (your summary, your article), its output is checked against a schema, and practice never waits for it.
 3. **Original content, checked by tests.** Every answer key is tested before it ships; DILR answers are computed by a solver, and new DI sets are solved by two independent checkers. Real CAT papers are linked, never copied.
-4. **Fast on a cheap phone on 4G.** The first download has a budget (main script 155 KB gzipped, about 129 KB today) that CI enforces, and a plain frame paints before any script runs.
+4. **Fast on a cheap phone on 4G.** The first download has a budget (main script 155 KB gzipped, about 131 KB today) that CI enforces, and a plain frame paints before any script runs.
 5. **Free to run.** Every service is on a free plan.
 
 ### Tech stack

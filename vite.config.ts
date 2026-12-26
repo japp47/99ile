@@ -13,8 +13,9 @@ import { fileURLToPath } from "node:url";
  */
 function offline(): Plugin {
   let outDir = "dist", base = "/";
-  // _redirects and _headers are read by Cloudflare Pages and never served, so they must not be precached.
-  const skip = (f: string) => f === "sw.js" || f === "_redirects" || f === "_headers" || f.endsWith(".map");
+  // _redirects and _headers are read by Cloudflare Pages and never served, so they must not be precached. The share
+  // pictures in og/ are fetched by other sites, never by a student, so they stay out of every student's cache.
+  const skip = (f: string) => f === "sw.js" || f === "_redirects" || f === "_headers" || f === "og.png" || f.startsWith("og/") || f.endsWith(".map");
   const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
     return statSync(p).isDirectory() ? walk(p) : [p];

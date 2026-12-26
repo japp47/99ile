@@ -5,14 +5,14 @@ import { VARC } from "./varc";
 
 /**
  * DILR is live: its LR sets, drills and plan blocks are in the timetable (F22, D56); data interpretation sets started
- * on 1 Nov 2026 (F90), with more through December. Quant is a placeholder. To make a section live, give it a plan template in planner/templates.ts and phaseText, then set status to "live".
+ * on 1 Nov 2026 (F90), and grow as new ones are checked. Quant is a placeholder. To make a section live, give it a plan template in planner/templates.ts and phaseText, then set status to "live".
  */
 const DILR: SectionDef = {
   id: "dilr",
   short: "DILR",
   name: "Data Interpretation and Logical Reasoning",
   status: "live",
-  tagline: "Logical reasoning and data interpretation: set types, how to read clues and charts, how to choose sets. The first DI sets are live; more arrive through December.",
+  tagline: "Logical reasoning and data interpretation: set types, how to read clues and charts, how to choose sets. Original LR and DI sets, each solved step by step.",
   defaults: { wd: 30, we: 60 },
   maxQ: 22,
   phaseText: DILR_PHASE_TEXT,

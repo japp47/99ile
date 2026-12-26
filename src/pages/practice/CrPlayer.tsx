@@ -14,7 +14,7 @@ import { crError, crErrorSrc, LETTERS, recordCr, scoreCr } from "../../practice/
 import { crRedoKey } from "../../practice/redo";
 import { CR_TYPE, type CrItem, type CrType } from "../../practice/types";
 import { BreakNote, Choice, ChoiceGroup, ComeBack, Confirm, ElapsedTimer, TimeUp, ErrorCause, NotSure, PaletteCell, PlayerBar, ReportLink, ResumeNote, type Resume, ReviewChoice, ScoreCard, timeShown, useLeaveConfirmation, useShownAttempt, useStartQuestion } from "./common";
-import { countFeature } from "../../lib/usage";
+import { countFeature, countFirst } from "../../lib/usage";
 
 const SECS_PER_ITEM = 90;
 
@@ -66,7 +66,7 @@ function DrillAttempt(props: { items: CrItem[]; draftKey: string; onDone: (id: s
 }
 
 function DrillSolve({ items, draftKey, onDone, resume }: { items: CrItem[]; draftKey: string; onDone: (id: string) => void; resume: Resume }) {
-  const { update } = useStore();
+  const { state, update } = useStore();
   const leave = useLeaveConfirmation(true);
   const [saved] = useState(() => {
     const d = readDraft<CrDraft>(draftKey);
@@ -120,6 +120,7 @@ function DrillSolve({ items, draftKey, onDone, resume }: { items: CrItem[]; draf
     writeDraft(draftKey, null);
     update((st) => recordCr(st, id, items, answers, (Date.now() - startAt) / 1000, todayIso(), unsure, away));
     countFeature("cr:run");
+    countFirst(state, "cr");
     setConfirming(false);
     leave.allowNextNavigation(); // the review goes into the address (?review=): not a "leave"
     onDone(id);

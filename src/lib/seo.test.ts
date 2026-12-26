@@ -1,6 +1,7 @@
 import { describe as suite, expect, it } from "vitest";
 import html from "../../index.html?raw";
 import { GUIDES } from "../data/guides";
+import { SITE_DESCRIPTION } from "./meta";
 import { describe, guideDescription, isPersonalPath, publicPaths, sitemapXml } from "./seo";
 
 suite("the sitemap", () => {
@@ -14,7 +15,8 @@ suite("the sitemap", () => {
   });
   it("leaves out the personal pages, the players and the pages that are not there yet", () => {
     for (const p of ["/today", "/progress", "/history", "/errors", "/settings", "/you", "/admin", "/signin", "/quant"]) expect(paths, p).not.toContain(p);
-    expect(paths.some((p) => p.startsWith("/practice/"))).toBe(false);
+    expect(paths.filter((p) => p.startsWith("/practice/"))).toEqual(["/practice/replay", "/practice/arena", "/practice/article"]);
+    expect(paths.some((p) => /^\/practice\/(rc|lr|replay)\//.test(p))).toBe(false);
   });
   it("has no address twice, and writes each as a full https://99ile.in address", () => {
     expect(new Set(paths).size).toBe(paths.length);
@@ -46,6 +48,13 @@ suite("a page description", () => {
       expect(d, g.id).toContain("99ile");
       expect(d, g.id).toContain(`${g.minutes}-minute`);
     }
+  });
+});
+
+suite("the site's own description", () => {
+  it("is the same in index.html and in the app, and short enough to show whole", () => {
+    expect(html).toContain(`<meta name="description" content="${SITE_DESCRIPTION}" />`);
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(165);
   });
 });
 

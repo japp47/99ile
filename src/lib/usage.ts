@@ -8,6 +8,7 @@
  * The pure parts (`pageName`, `refName`, `add`, `merge`) are tested in usage.test.ts.
  */
 import { api, API_ENABLED } from "./api";
+import { STORAGE_KEY, type AppState } from "./state";
 
 export interface SetTime { id: string; v: string; secs: number; c: number; n: number }
 export interface Batch { day: string; pages: Record<string, number>; features: Record<string, number>; refs: Record<string, number>; sets: SetTime[] }
@@ -48,12 +49,14 @@ export function pageName(pathname: string): string {
 }
 
 /**
- * Where a visit came from: `?ref=ig` gives "ref:ig" (our own links in posts), else the referring site's host without
- * "www." ("instagram.com"), else "direct". Our own host counts as nothing (a move inside the site).
+ * Where a visit came from: our own link tag, `?ref=ig` or `?utm_source=instagram` (the short links in public/_redirects
+ * use the second), gives "ref:ig" and "ref:instagram"; else the referring site's host without "www." ("instagram.com"),
+ * else "direct". Our own host counts as nothing (a move inside the site).
  */
 export function refName(referrer: string, search: string, host: string): string | null {
-  const tag = new URLSearchParams(search).get("ref")?.toLowerCase();
-  if (tag && /^[a-z0-9-]{1,30}$/.test(tag)) return "ref:" + tag;
+  const q = new URLSearchParams(search);
+  const tag = [q.get("ref"), q.get("utm_source")].map((x) => x?.toLowerCase()).find((x) => x && /^[a-z0-9-]{1,30}$/.test(x));
+  if (tag) return "ref:" + tag;
   if (!referrer) return "direct";
   try {
     const h = new URL(referrer).hostname.toLowerCase().replace(/^www\./, "");
@@ -133,9 +136,38 @@ function change(f: (q: Batch[], day: string) => Batch[]) {
   timer ??= setTimeout(() => { timer = undefined; void send(false); }, SEND_AFTER_MS);
 }
 
-/** Counts a page view, and on the first page of a visit, where the visit came from. */
+/**
+ * How long after a device's first day this visit falls, as one of a few names: "visit:new" on the first day, then
+ * "visit:day-1", "visit:day-2-6", "visit:day-7-29" and "visit:day-30". The dates stay on the device; only the name is
+ * counted, so the totals say how many visits were returns and nothing says whose they were.
+ */
+export function visitName(first: string, today: string): string {
+  const days = Math.round((Date.parse(today) - Date.parse(first)) / 86_400_000);
+  if (!(days > 0)) return "visit:new";
+  return days === 1 ? "visit:day-1" : days < 7 ? "visit:day-2-6" : days < 30 ? "visit:day-7-29" : "visit:day-30";
+}
+
+const SEEN_KEY = "cat-prep-usage-seen";
+/** This device's visit for the day, once a day: its name, or null when it is counted already. */
+function visitToday(day: string): string | null {
+  try {
+    const iso = /^\d{4}-\d{2}-\d{2}$/, seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "null") as { first?: unknown; last?: unknown } | null;
+    if (seen?.last === day) return null;
+    // A student from before this was counted started on the day their progress says, not today.
+    const since: unknown = seen?.first ?? (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as { since?: unknown } | null)?.since;
+    const first = typeof since === "string" && iso.test(since) && since <= day ? since : day;
+    localStorage.setItem(SEEN_KEY, JSON.stringify({ first, last: day }));
+    return visitName(first, day);
+  } catch {
+    return null;
+  }
+}
+
+/** Counts a page view; on the first page of a visit, where the visit came from; and once a day, whether it is a return. */
 export function countPage(pathname: string): void {
   if (pathname.startsWith("/admin")) return;
+  const visit = on() ? visitToday(istDay(Date.now())) : null;
+  if (visit) countFeature(visit);
   change((q, day) => {
     q = add(q, day, "pages", pageName(pathname));
     try {
@@ -153,6 +185,11 @@ export function countPage(pathname: string): void {
 export function countFeature(name: string): void {
   if (!/^[a-z0-9][a-z0-9:_-]{0,59}$/.test(name)) return;
   change((q, day) => add(q, day, "features", name));
+}
+
+/** Counts the first set or drill ever finished on this device: the moment a visitor becomes a student. Call it before recording. */
+export function countFirst(st: Pick<AppState, "rcAttempts" | "lrAttempts" | "vaAttempts" | "crAttempts">, kind: "rc" | "lr" | "va" | "cr"): void {
+  if (st.rcAttempts.length + st.lrAttempts.length + st.vaAttempts.length + st.crAttempts.length === 0) countFeature("first:" + kind);
 }
 
 /**

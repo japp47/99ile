@@ -25,7 +25,8 @@ import { siteWork } from "../planner/auto";
 import { daySummary, historyDays } from "../practice/history";
 import { nextSteps } from "../practice/next";
 import { loadDraft, secsLeft } from "../practice/sectional";
-import { FOCUS_DAYS, focusToday, reviewOf, reviewWeek } from "../practice/week";
+import { FOCUS_DAYS, focusToday } from "../practice/week";
+import { reviewReady } from "../practice/weekopen";
 import { LIVE_SECTIONS, SECTION_BY_ID } from "../sections";
 import { why } from "../planner/fit";
 import { activityDays } from "../practice/streak";
@@ -412,11 +413,11 @@ function DayBlocks({ blocks, d, today }: { blocks: DayBlock[]; d: string; today:
 // ---------------------------------------------------------------------------------------------------------------
 // The rest of the page
 
-/** From Saturday evening to Monday: the weekly review is ready. "Not now" hides it until next Saturday. */
+/** From Saturday evening to Monday, after a week with practice in it: the weekly review is ready. "Not now" hides it until next Saturday. */
 function ReviewCard({ today }: { today: string }) {
   const { state, update } = useStore();
-  const monday = reviewWeek(today, new Date().getHours());
-  if (!monday || reviewOf(state, monday)) return null;
+  const monday = reviewReady(state, today, new Date().getHours());
+  if (!monday) return null;
   const skip = () => update((st) => { if (!st.weekReviews.some((r) => r.id === monday)) st.weekReviews.push({ id: monday, d: today, updatedAt: Date.now(), days: [], closed: true, skipped: true }); });
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">

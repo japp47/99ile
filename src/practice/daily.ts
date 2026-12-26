@@ -7,6 +7,14 @@ import { DAILY_MIX } from "./va/build";
 /** Day 0 of the daily series. Everyone sees the same set on the same date. */
 export const DAILY_EPOCH = "2026-10-12";
 
+/**
+ * Cycles that start on or after this day are spaced: what the last cycle served in its second half waits for the
+ * second half of the next one, so nothing comes back in under about half a cycle (27 days for the RCs of Dec 2026).
+ * Before, a reshuffle could bring an RC back after three days and a VA paragraph the day after. Cycles already begun
+ * keep their order: the days they served are history.
+ */
+export const SPACED_FROM = "2026-12-28";
+
 interface Dated { id: string; since?: string }
 
 /**
@@ -20,8 +28,9 @@ interface Dated { id: string; since?: string }
  */
 export function dailyPick<T extends Dated>(items: T[], d: string, salt: string, per = 1): T[] {
   const joined = (start: string) => items.filter((x) => (x.since ?? DAILY_EPOCH) <= start);
-  const order = (pool: T[], cycle: number, prevLast: string | null) => {
-    const a = shuffle(pool, salt + ":" + cycle);
+  const order = (pool: T[], cycle: number, prevLast: string | null, late?: Set<string>) => {
+    const mixed = shuffle(pool, salt + ":" + cycle);
+    const a = late ? [...mixed.filter((x) => !late.has(x.id)), ...mixed.filter((x) => late.has(x.id))] : mixed;
     // Never serve the same item two days running across a cycle boundary.
     if (prevLast && a.length > 2 && a[0].id === prevLast) [a[0], a[1]] = [a[1], a[0]];
     return a;
@@ -39,17 +48,18 @@ export function dailyPick<T extends Dated>(items: T[], d: string, salt: string, 
     return order(pool, cycle, prev[prev.length - 1].id).slice(pos * per, pos * per + per);
   }
 
-  let start = DAILY_EPOCH, prevLast: string | null = null;
+  let start = DAILY_EPOCH, prevLast: string | null = null, late: Set<string> | undefined;
   for (let cycle = 0; ; cycle++) {
     const pool = joined(start);
     const days = Math.max(1, Math.floor(pool.length / per));
-    const a = order(pool, cycle, prevLast);
+    const a = order(pool, cycle, prevLast, start >= SPACED_FROM ? late : undefined);
     const end = addDays(start, days);
     if (d < end) {
       const pos = diffDays(start, d);
       return a.slice(pos * per, pos * per + per);
     }
     prevLast = lastOf(a, days);
+    late = new Set(a.slice(Math.floor(days / 2) * per, days * per).map((x) => x.id));
     start = end;
   }
 }

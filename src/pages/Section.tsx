@@ -297,7 +297,7 @@ function DilrOnSite() {
   return (
     <Lead id="dilr-onsite-h" lead={`${LR_CATALOG.length} logic and data sets written for this site.`}
       rest="Each on a timer with CAT's calculator, then a solution drawn step by step and a two-minute post-mortem."
-      note="Plus drills on reading clues, choosing where to start and replaying the deductions. More DI sets arrive through December; until then, the DI lists below."
+      note="Plus drills on reading clues, choosing where to start and replaying the deductions. For more DI, use the lists of past CAT sets below."
       action={<LinkButton to="/dilr/practice">Open DILR practice</LinkButton>} />
   );
 }

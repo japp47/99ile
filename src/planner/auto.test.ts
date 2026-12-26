@@ -14,6 +14,8 @@ describe("blocks that tick themselves from work on the site (D57)", () => {
     expect(wanted("One RC, untimed")).toBe(1);
     expect(wanted("Two LR sets")).toBe(2);
     expect(wanted("Timed RC pair")).toBe(2);
+    expect(wanted("A second LR set")).toBe(2);
+    expect(wanted("An LR set as well")).toBe(1);
     expect(wanted("Three RCs, untimed")).toBe(3);
   });
   it("covers an RC block with an RC set taken that day, and the LR block with an LR set", () => {

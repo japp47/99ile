@@ -7,7 +7,7 @@
  */
 
 /** The day every entry was last checked against its official site. */
-export const CHECKED = "2026-12-02";
+export const CHECKED = "2026-12-26";
 import { benchmark } from "./percentiles";
 
 const B99 = benchmark(99);
@@ -38,22 +38,22 @@ export const UPDATES: Update[] = [
     link: ["Make my plan", "/setup"],
   },
   {
-    id: "cat26-pattern", date: "2026-12-02", exam: "CAT", status: "reported",
-    title: "CAT 2026 was held on 29 November: what changed, for CAT 2027",
-    body: "Three slots of 68 questions (VARC 24, DILR 22, QA 22, 40 minutes each), the same structure as CAT 2025. The analyses report three things worth knowing for next year: in Verbal Ability, odd sentence out gave way to a three-question vocabulary cloze (fill in the blanks); DILR had five sets a slot, and choosing which to attempt decided the section; and about three in five Quant questions were arithmetic or algebra. Analysts rated the same DILR sets from easy to difficult, so judge sets by your own time, not labels. We will confirm the question types from the official response sheets and change the drills to match.",
-    link: ["InsideIIM slot analysis", "https://insideiim.com/cat-2026-exam-analysis"],
+    id: "cat26-pattern", date: "2026-12-26", exam: "CAT", status: "reported",
+    title: "What CAT 2026 changed, for CAT 2027",
+    body: "Three slots of 68 questions (VARC 24, DILR 22, QA 22, 40 minutes each), the same structure as CAT 2025. The solved papers on coaching sites agree on one change in Verbal Ability: odd sentence out was gone from all three slots, and a cloze took its place, a short passage with four blanks, options for each blank and one typed four-digit answer. The eight VA questions were three cloze, three para jumbles and two summaries. DILR again had five sets a slot, so choosing which to attempt decided the section. A cloze drill is next on our list; odd sentence out stays in the drills, because the mix has changed before.",
+    link: ["IMS slot 1 analysis", "https://www.imsindia.com/cat-2026-slot-1-analysis/"],
   },
   {
-    id: "cat26-results", date: "2026-12-02", exam: "CAT", status: "reported",
-    title: "CAT 2026 results due by the first week of January 2027",
-    body: "The information bulletin, as quoted by news sites, says results come by the first week of January and scorecards stay valid until 31 December 2027; the response sheets and provisional answer key are reported for 3 to 4 December. About 2.84 lakh registered and about 2.44 lakh sat the exam, as reported, down from 2.95 lakh registered for CAT 2025. Taking CAT again in 2027? Start from your own response sheet: the questions you could solve untimed are the marks to win back.",
-    link: ["iimcat.ac.in", "https://iimcat.ac.in"],
+    id: "cat26-results", date: "2026-12-24", exam: "CAT", status: "reported",
+    title: "CAT 2026 results are out; scorecards stay valid until 31 December 2027",
+    body: "IIM Indore declared the results on 23 December, ahead of the first week of January that the bulletin gave. As reported, about 2.84 lakh registered, 2.44 lakh sat the exam and 12 scored 100 percentile; three objections to the answer key were accepted out of 91. Taking CAT again in 2027? Start from your own response sheet: the questions you could solve untimed are the marks to win back.",
+    link: ["Organiser report", "https://organiser.org/2026/12/24/434300/bharat/cat-2026-result-declared-12-candidates-scored-100-percentile-iims-to-release-mba-admission-shortlists-next/"],
   },
   {
-    id: "cat26-papers", date: "2026-12-02", exam: "CAT", status: "reported",
-    title: "CAT 2026 papers: memory-based now, exact papers after the response sheets",
-    body: "Memory-based papers for the three slots appeared on coaching sites within two days of the exam. Exact papers follow once the response sheets are out, usually within a few days. Keep them for the mock phase: a real paper is worth more in June than in December.",
-    link: ["Cracku CAT 2026 papers", "https://cracku.in/cat-2026-question-paper/"],
+    id: "cat26-papers", date: "2026-12-26", exam: "CAT", status: "tip",
+    title: "CAT 2026 papers are out: keep them for your mocks",
+    body: "Coaching sites have posted the papers with solutions. A real paper you have never seen is the closest thing to the exam, and there are only a few: sit one whole, timed, from June 2027, and practise on older papers until then.",
+    link: ["Cracku, slot 2 VARC solved", "https://cracku.in/cat-2026-slot-2-varc-question-paper-solved"],
   },
   {
     id: "cat27-date", date: "2026-10-17", exam: "CAT", status: "expected",
@@ -67,25 +67,24 @@ export const UPDATES: Update[] = [
     body: "Registration has opened in the first week of August and closed in mid-September in recent years. Keep a scanned photo, signature and category certificates ready, and register early so you get a test city you want.",
   },
   {
-    id: "xat27", date: "2026-11-04", exam: "XAT", status: "official",
-    title: "XAT 2027 is on Sunday 3 January 2027; register by 6 December",
-    body: "XLRI's site gives the exam as 3 January 2027, 2 pm to 5 pm, with registration closing on 6 December 2026 and the admit card due on 20 December (tentative). Its verbal and decision-making sections are excellent hard practice even if you only target CAT.",
+    id: "xat27", date: "2026-12-26", exam: "XAT", status: "official",
+    title: "XAT 2027 is on Sunday 3 January, 2 pm to 5 pm",
+    body: "Registration has closed, and Careers360 reports the admit card is out on XLRI's site: download it with your XAT ID and password, and check the reporting time on it. Its verbal and decision-making sections are excellent hard practice even if you only target CAT, so look for the paper in January.",
     link: ["xatonline.in", "https://xatonline.in"],
-    dates: [["2026-12-06", "XAT registration closes"], ["2026-12-20", "XAT admit card"], ["2027-01-03", "XAT 2027"]],
+    dates: [["2027-01-03", "XAT 2027"]],
   },
   {
-    id: "snap26", date: "2026-11-04", exam: "SNAP", status: "official",
-    title: "SNAP 2026: tests on 13, 19 and 26 December; results on 12 January",
-    body: "Symbiosis allows up to three attempts of 60 minutes and counts the best score; admit cards come about a week before each test, and results on 12 January 2027. Speed matters more than depth, so practise short timed sets in the weeks after CAT.",
+    id: "snap26", date: "2026-12-26", exam: "SNAP", status: "official",
+    title: "SNAP 2026: all three tests are done; results on 12 January",
+    body: "The tests were on 13, 19 and 26 December. Symbiosis counts the best of up to three attempts of 60 minutes, and gives results on 12 January 2027. Speed matters more than depth in SNAP, so if you plan to take it next year, add short timed sets in the weeks after CAT.",
     link: ["snaptest.org", "https://www.snaptest.org/snap-important-dates"],
-    dates: [["2026-11-25", "SNAP registration closes"], ["2026-12-13", "SNAP test 1"], ["2026-12-19", "SNAP test 2"], ["2026-12-26", "SNAP test 3"], ["2027-01-12", "SNAP results"]],
+    dates: [["2027-01-12", "SNAP results"]],
   },
   {
-    id: "nmat26", date: "2026-11-04", exam: "NMAT", status: "expected",
-    title: "NMAT 2026 tests run until about 20 December; registration has closed",
-    body: "Coaching sites report the window as 2 November to 20 December 2026, with first registration extended to 31 October and retakes bookable until about 17 December. NMAT by GMAC has no negative marking; confirm your slot and retake dates on mba.com.",
+    id: "nmat26", date: "2026-12-26", exam: "NMAT", status: "expected",
+    title: "NMAT 2026 is over; the next window is expected late in 2027",
+    body: "Coaching sites reported this year's window as 2 November to 20 December, with registration from 20 August. NMAT by GMAC has no negative marking and allows retakes in the same window, so it suits someone who wants a second chance in one season. GMAC's own page has the new dates when they are set.",
     link: ["mba.com/nmat", "https://www.mba.com/exams/nmat"],
-    dates: [["2026-12-20", "NMAT window ends"]],
   },
   {
     id: "varc-bench", date: "2026-10-18", exam: "CAT", status: "tip",

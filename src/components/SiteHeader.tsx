@@ -62,13 +62,14 @@ export default function SiteHeader({ landing, panel, onLoadPanel, open, onOpenCh
     return () => { window.removeEventListener("keydown", key); window.removeEventListener("mousedown", outside); };
   }, [open, onOpenChange]);
 
-  const linkClass = "rounded-md px-3 py-2 text-base font-medium text-foreground/80 transition-colors hover:bg-card hover:text-foreground";
+  const linkClass = "shrink-0 rounded-md px-2 py-2 text-base font-medium text-foreground/80 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none xl:px-3.5";
   return <>
-    {landing && <header ref={root} className="sticky top-0 z-40 hidden bg-background/95 px-gutter backdrop-blur-md lg:block">
-      <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-5">
+    {/* The sidebar's tone, as on a phone, and the glass hairline with a little shadow: the page scrolls under it, so it needs an edge of its own. */}
+    {landing && <header ref={root} className="sticky top-0 z-40 hidden bg-sidebar px-gutter shadow-[0_1px_0_var(--glass-edge),0_8px_20px_-16px_var(--glass-shadow)] lg:block">
+      <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center gap-6 xl:gap-10">
         <Brand />
-        {/* Six items only just clear a 1024 screen, so they sit closer there and keep their usual room from 1280 up. */}
-        <nav aria-label="Main" className="flex items-center gap-3 xl:gap-6">
+        {/* Where to go sits with the name; the tools and the account keep to the other end. */}
+        <nav aria-label="Main" className="flex shrink-0 items-center xl:gap-1">
           {(planned ? [TODAY_LINK, ...LANDING_LINKS] : LANDING_LINKS).map((item) => (
             <Link key={item.to} to={item.to} className={linkClass}>
               {item.label}{item.soon && <span className="ml-1.5 text-sm font-normal text-muted-foreground">Soon</span>}
@@ -76,14 +77,19 @@ export default function SiteHeader({ landing, panel, onLoadPanel, open, onOpenCh
           ))}
           <a href="/#about" className={linkClass}>About</a>
         </nav>
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex min-w-0 items-center gap-1">
+          {/* The sidebar's search field where there is room for it, an icon where there is not. */}
           <button type="button" onClick={onOpenSearch} aria-label="Search" title="Search (⌘K)" aria-keyshortcuts="Meta+K Control+K"
-            className="grid size-11 place-items-center rounded-md text-foreground/75 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><SearchIcon className="size-5" aria-hidden /></button>
+            className="flex h-11 w-11 shrink-0 items-center justify-center gap-2.5 rounded-lg text-foreground/75 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none xl:mr-2 xl:w-52 xl:min-w-36 xl:shrink xl:justify-start xl:bg-foreground/[0.05] xl:px-3.5">
+            <SearchIcon className="size-5 shrink-0" aria-hidden />
+            <span className="hidden text-base xl:inline">Search</span>
+            <kbd className="ml-auto hidden rounded-md bg-card px-1.5 py-0.5 text-sm text-muted-foreground xl:inline">⌘K</kbd>
+          </button>
           <ThemeToggle />
           <InstallButton hideWhenInstalled />
           <AccountButton withLabel />
           <button type="button" aria-expanded={open} aria-controls="all-pages" onClick={() => onOpenChange(!open)} onPointerEnter={() => { void onLoadPanel(); }} onFocus={() => { void onLoadPanel(); }}
-            className={cn("inline-flex h-11 items-center gap-2 rounded-md px-3 text-base font-medium text-foreground/80 transition-colors hover:bg-card hover:text-foreground", open && "bg-card text-foreground")}>
+            className={cn("ml-1 inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-foreground/[0.05] px-3.5 text-base font-medium whitespace-nowrap text-foreground transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", open && "bg-card")}>
             All pages<ChevronDown className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
           </button>
         </div>

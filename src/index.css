@@ -59,6 +59,8 @@
   --warning-soft: #fff1cc;
   --mark: #6e46d9;
   --sidebar: #eef0f4;
+  /* What the home page opens on, under the bar: white in light, the page's own colour in dark (the owner, 27 Dec 2026: no tint). */
+  --sky: #ffffff;
   /* Floating layers (glass): the hairline round the edge, the light on its top edge, and its shadow. */
   --glass-edge: rgb(20 26 36 / 0.09); --glass-shine: rgb(255 255 255 / 0.65); --glass-shadow: rgb(20 26 36 / 0.16);
   /* The dim behind an open panel. Ink in light, true black in dark, where ink would lighten the page. */
@@ -75,7 +77,7 @@
     --accent: #222b45; --accent-foreground: #c9d3ff; --destructive: #ff8a7a; --border: #2a3242; --input: #36405a;
     --ring: #8fa3ff; --highlight: #f2d04f; --highlight-foreground: #241c00; --highlight-soft: #3a3214;
     --success: #4cc380; --success-soft: #153322; --danger: #ff8a7a; --danger-soft: #3a1d1a;
-    --warning: #f2c35b; --warning-soft: #3a2f12; --mark: #b49bff; --sidebar: #12161e;
+    --warning: #f2c35b; --warning-soft: #3a2f12; --mark: #b49bff; --sidebar: #12161e; --sky: #0e1218;
     --glass-edge: rgb(255 255 255 / 0.1); --glass-shine: rgb(255 255 255 / 0.07); --glass-shadow: rgb(0 0 0 / 0.55); --scrim: rgb(0 0 0 / 0.55);
     --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; --series-6: #008300; --series-7: #9085e9;
     color-scheme: dark;
@@ -88,7 +90,7 @@
   --accent: #222b45; --accent-foreground: #c9d3ff; --destructive: #ff8a7a; --border: #2a3242; --input: #36405a;
   --ring: #8fa3ff; --highlight: #f2d04f; --highlight-foreground: #241c00; --highlight-soft: #3a3214;
   --success: #4cc380; --success-soft: #153322; --danger: #ff8a7a; --danger-soft: #3a1d1a;
-  --warning: #f2c35b; --warning-soft: #3a2f12; --mark: #b49bff; --sidebar: #12161e;
+  --warning: #f2c35b; --warning-soft: #3a2f12; --mark: #b49bff; --sidebar: #12161e; --sky: #0e1218;
   --glass-edge: rgb(255 255 255 / 0.1); --glass-shine: rgb(255 255 255 / 0.07); --glass-shadow: rgb(0 0 0 / 0.55); --scrim: rgb(0 0 0 / 0.55);
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; --series-6: #008300; --series-7: #9085e9;
   color-scheme: dark;
@@ -124,6 +126,7 @@
   --color-warning-soft: var(--warning-soft);
   --color-mark: var(--mark);
   --color-sidebar: var(--sidebar);
+  --color-sky: var(--sky);
   --color-scrim: var(--scrim);
 }
 

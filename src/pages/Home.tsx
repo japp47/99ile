@@ -54,9 +54,12 @@ function StatusLine() {
   const left = Math.max(daysLeft(road), 0);
   const ph = phaseIn(road, todayIso());
   return (
-    <p className="flex items-center gap-2.5 text-base text-muted-foreground">
-      <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden />
-      <span><b className="font-semibold text-foreground tabular-nums">{left} days</b> to <YearSwitch />{ph.kind === "phase" ? <>. {phaseLabel(road, ph.phase)}.</> : "."}</span>
+    <p className="flex items-start gap-2.5 text-base text-muted-foreground">
+      <span className="mt-[0.55em] size-2 shrink-0 rounded-full bg-success" aria-hidden />
+      <span className="flex flex-wrap gap-x-4">
+        <span><b className="font-semibold text-foreground tabular-nums">{left} days</b> to <YearSwitch /></span>
+        {ph.kind === "phase" && <span>{phaseLabel(road, ph.phase)}</span>}
+      </span>
     </p>
   );
 }
@@ -81,29 +84,32 @@ function Hero({ isNew }: { isNew: boolean }) {
   return (
     // On a phone the hero is one screen (between the top bar and the tab bar): the words take what they need and the
     // field takes the rest, so it is never cut by the tab bar; at a large text size it sits whole below the words.
+    // On a wide screen the headline runs across the top in two lines and the hill rises beside it, so the sky is not empty.
+    // The band behind reaches both edges of the window at any width: a spread shadow clipped to the hero's own height,
+    // which (unlike a 100vw box) never makes the page scroll sideways.
     <>
-    <header ref={box} className="flex flex-col gap-6 max-lg:min-h-[calc(100svh-9rem-env(safe-area-inset-bottom))] lg:grid lg:min-h-[calc(100svh-8rem)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-center lg:gap-x-6">
-      <div className="relative z-10 flex min-w-0 flex-col gap-5 lg:gap-7">
+    <header ref={box} className="relative isolate -mt-6 flex flex-col gap-5 bg-sky pt-6 shadow-[0_0_0_100vmax_var(--sky)] [clip-path:inset(0_-100vmax)] max-sm:min-h-[calc(100svh-7.5rem-env(safe-area-inset-bottom))] lg:-mt-8 lg:grid lg:min-h-[min(calc(100svh-7rem),52rem)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:gap-y-8 lg:pt-10 lg:pb-7">
         {/* The moment every CAT student knows, and the one this site is built for (26 Dec 2026). It used to say "Prepare for
             CAT 2027, one day at a time", which any coaching site could say. The first tile below lets them try it. */}
-        <h1 className="max-w-[10ch] text-[clamp(3rem,1rem+5.6vw,7.25rem)] leading-[0.92] font-extrabold tracking-[-0.055em]">Stuck between two options?</h1>
+        <h1 className="relative z-10 max-w-[10ch] text-[clamp(3rem,1rem+5.6vw,7.25rem)] leading-[0.92] font-extrabold tracking-[-0.055em] sm:max-w-none lg:pointer-events-none lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:w-fit lg:text-[clamp(4.5rem,min(9.4vw,17.5svh),9rem)]">Stuck between <br className="max-sm:hidden" />two options?</h1>
+      <div className="relative z-10 flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2 lg:gap-8 lg:self-center">
         {/* The exam's name stays in one piece as the line wraps. */}
-        <p className="max-w-[44ch] text-lg leading-relaxed text-foreground/80">Free <span ref={year} className="inline-block">{road.name.replace(/ /g, "\u00a0")}</span> practice that has you prove the option you keep, and tells you why each of the others is wrong. With a plan that fits your day, and no sign-up.</p>
+        <p className="max-w-[44ch] text-lg leading-relaxed text-foreground/80 xl:text-xl xl:leading-relaxed">Free <span ref={year} className="inline-block">{road.name.replace(/ /g, "\u00a0")}</span> practice that has you prove the option you keep, and tells you why each of the others is wrong. With a plan that fits your day, and no sign-up.</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           {isNew
-            ? <><LinkButton to={offerSetup ? "/setup" : "/today"} size="lg" className="min-w-44">{offerSetup ? "Make my plan" : "Open today’s plan"}</LinkButton><ArrowLink to={STARTER}>Try a passage first</ArrowLink></>
-            : <><LinkButton to="/today" size="lg" className="min-w-48">Open today’s plan</LinkButton><ArrowLink to="/practice">Practice</ArrowLink></>}
+            ? <><LinkButton to={offerSetup ? "/setup" : "/today"} size="lg" className="min-w-40 xl:min-w-44">{offerSetup ? "Make my plan" : "Open today’s plan"}</LinkButton><ArrowLink to={STARTER}>Try a passage first</ArrowLink></>
+            : <><LinkButton to="/today" size="lg" className="min-w-40 xl:min-w-48">Open today’s plan</LinkButton><ArrowLink to="/practice">Practice</ArrowLink></>}
         </div>
         <StatusLine />
       </div>
-      {/* The field runs to the screen's edge on a wide screen, with its caption laid over its foot. */}
-      <figure className="relative flex min-w-0 flex-1 flex-col gap-3 lg:-mr-[var(--gutter)] lg:-ml-[10%]">
-        <div className="relative min-h-[9rem] w-full flex-1 max-lg:max-h-[24rem] lg:h-[min(88vh,58rem)] lg:flex-none">
-          <CurveDrawing className={cn("absolute inset-x-0 bottom-[16%] h-[58%] w-full transition-opacity duration-700 motion-reduce:transition-none", live && "opacity-0")} />
+      {/* On a wide screen the hill rises behind the headline's second line, and its legend is the hero's last row. */}
+      <figure className="flex min-w-0 flex-1 flex-col lg:contents">
+        <div className="relative min-h-[9rem] w-full flex-1 max-sm:max-h-[24rem] sm:max-lg:h-[26rem] sm:max-lg:flex-none sm:max-lg:pb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-[var(--gutter)] lg:-ml-[14%] lg:w-auto">
+          <CurveDrawing className={cn("absolute inset-x-0 bottom-[4%] h-[70%] w-full lg:w-[calc(100%-var(--gutter))] transition-opacity duration-700 motion-reduce:transition-none", live && "opacity-0")} />
           {want3d && <Suspense fallback={null}><PercentileField track={box} onReady={() => setLive(true)} onFail={() => setLive(false)} /></Suspense>}
         </div>
-        {/* On a wide screen the caption lies over the field's foot; on a phone it follows the hero, below the first screen. */}
-        <FieldCaption live={live} still={still} fine={fine} className="hidden lg:absolute lg:bottom-5 lg:left-0 lg:flex" />
+        {/* On a phone the legend follows the hero, below the first screen. */}
+        <FieldCaption live={live} still={still} fine={fine} className="hidden lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:flex lg:max-w-none lg:flex-row lg:flex-wrap lg:justify-between lg:gap-x-10" />
       </figure>
     </header>
     <FieldCaption live={live} still={still} fine={fine} className="-mt-16 lg:hidden" plain />

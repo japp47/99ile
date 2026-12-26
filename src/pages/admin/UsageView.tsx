@@ -79,7 +79,7 @@ export default function UsageView() {
 /** The counts that say whether visitors become students and come back (lib/usage.ts, visitName and countFirst). */
 const COMING: [string, string[]][] = [
   ["First visits", ["visit:new"]],
-  ["Finished a first set", ["first:rc", "first:lr", "first:va", "first:cr"]],
+  ["Finished a first set", ["first:rc", "first:lr", "first:va", "first:cr", "first:hold"]],
   ["Back the next day", ["visit:day-1"]],
   ["Back within a week", ["visit:day-2-6"]],
   ["Back within a month", ["visit:day-7-29"]],

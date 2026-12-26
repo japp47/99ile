@@ -95,6 +95,13 @@ export interface ArenaRound {
   guess: Record<string, ArenaGuess>; look: number; visits: [string, number, number][]; attempts: Record<string, string>; secs: number; replay?: boolean;
 }
 export interface ArenaGuess { min?: number; right?: number }
+/**
+ * One Hold or Switch question (F113, docs/design/hold-or-switch.md). k is the question's key ("cr:CR-01", "rc:<set>:2"),
+ * first the option picked before the case and last the one kept or switched to; was and ok say whether each was right.
+ * After holding, word is the word tapped as the cheat (absent when the student said it plays fair) and found whether the
+ * cheat was there. secs is how long the decision took. Saved once, with the result.
+ */
+export interface HoldRun { id: string; d: string; k: string; mode: "daily" | "practice"; first: number; last: number; was: boolean; ok: boolean; secs: number; v?: string; word?: number; found?: true }
 /** One reading speed test. recall is the number of recall questions answered correctly, out of 2. */
 export interface SpeedRun { id: string; d: string; set: string; words: number; secs: number; wpm: number; recall: number }
 /**
@@ -188,6 +195,7 @@ export interface AppState {
   lrDrills: LrDrillRun[];
   arenaRounds: ArenaRound[];
   speedRuns: SpeedRun[];
+  holdRuns: HoldRun[];
   redo: RedoItem[];
   sectionals: SectionalAttempt[];
   summaries: SummaryEntry[];
@@ -224,7 +232,7 @@ const emptyDow = () => [null, null, null, null, null, null, null] as (number | n
 export function blankState(): AppState {
   const settings = {} as Record<SectionId, TimeSettings>;
   SECTION_IDS.forEach((id) => (settings[id] = { ...DEFAULT_TIME[id], dow: emptyDow() }));
-  return { version: 4, ticks: {}, settings, days: {}, since: todayIso(), mocks: [], errors: [], vocab: [], practice: [], rcAttempts: [], vaAttempts: [], crAttempts: [], lrAttempts: [], lrDrills: [], arenaRounds: [], speedRuns: [], redo: [], sectionals: [], summaries: [], articles: [], mockReviews: [], recs: [], weekReviews: [], redoSeeded: true, lrRedoSeeded: true, targets: { varc: DEFAULT_TARGET }, about: {} };
+  return { version: 4, ticks: {}, settings, days: {}, since: todayIso(), mocks: [], errors: [], vocab: [], practice: [], rcAttempts: [], vaAttempts: [], crAttempts: [], lrAttempts: [], lrDrills: [], arenaRounds: [], speedRuns: [], holdRuns: [], redo: [], sectionals: [], summaries: [], articles: [], mockReviews: [], recs: [], weekReviews: [], redoSeeded: true, lrRedoSeeded: true, targets: { varc: DEFAULT_TARGET }, about: {} };
 }
 
 type Obj = Record<string, unknown>;
@@ -358,6 +366,10 @@ export function normalize(raw: unknown): AppState {
     return r;
   }).filter((r) => r.id && isIsoDate(r.d) && r.sets.length > 0);
   b.speedRuns = list(raw.speedRuns, (x) => ({ id: str(x.id), d: str(x.d), set: str(x.set), words: num(x.words), secs: num(x.secs), wpm: num(x.wpm), recall: clamp(num(x.recall), 0, 2) }));
+  b.holdRuns = list(raw.holdRuns, (x): HoldRun => ({
+    id: str(x.id), d: str(x.d), k: str(x.k), mode: x.mode === "daily" ? "daily" : "practice", first: num(x.first), last: num(x.last), was: x.was === true, ok: x.ok === true, secs: num(x.secs),
+    ...(typeof x.v === "string" && x.v ? { v: x.v } : {}), ...(Number.isInteger(x.word) && (x.word as number) >= 0 ? { word: x.word as number } : {}), ...(x.found === true ? { found: true as const } : {}),
+  })).filter((r) => r.id && r.k && isIsoDate(r.d));
   b.sectionals = list(raw.sectionals, (x) => ({
     id: str(x.id), d: str(x.d), secs: num(x.secs), c: num(x.c), w: num(x.w), updatedAt: num(x.updatedAt),
     qs: Array.isArray(x.qs) ? x.qs.map(str) : [], a: Array.isArray(x.a) ? x.a.map(str) : [], t: Array.isArray(x.t) ? x.t.map(num) : [],

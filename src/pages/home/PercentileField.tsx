@@ -17,7 +17,8 @@ import { curveColumns, ordinal, percentileAt, Z99 } from "./curve";
  * its own, after the page shows (D41).
  */
 
-const GAP = 0.07, X = 0.95;
+/** The dots' spacing, the width of one z-score, and how high the foot of the hill stands in the scene. */
+const GAP = 0.07, X = 0.95, FOOT = -0.75;
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
@@ -64,7 +65,7 @@ export default function PercentileField({ track, onReady, onFail }: { track: Ref
     const narrow = el.clientWidth < 640;
 
     // The dots: columns of the curve, a few deep, so the field has volume when it turns.
-    const rows = narrow ? 20 : 25, depth = narrow ? 3 : 5;
+    const rows = narrow ? 26 : 33, depth = narrow ? 3 : 5;
     const cols = curveColumns(narrow ? 61 : 81, rows);
     const target: number[] = [], top: boolean[] = [], col: number[] = [];
     cols.forEach(({ z, n }, c) => {
@@ -104,14 +105,14 @@ export default function PercentileField({ track, onReady, onFail }: { track: Ref
     const scene = new Scene();
     const field = new Group();
     field.add(shine, dots, halo, you);
-    field.position.y = -0.75;
+    field.position.y = FOOT;
     field.rotation.y = -0.22;
     scene.add(field);
     const camera = new PerspectiveCamera(34, 1, 0.1, 60);
 
     const paint = () => {
-      const bg = new Color(token("--background")), ink = new Color(token("--primary")), hl = new Color(token("--highlight"));
-      const faint = ink.clone().lerp(bg, 0.45);
+      const bg = new Color(token("--sky")), ink = new Color(token("--primary")), hl = new Color(token("--highlight"));
+      const faint = ink.clone().lerp(bg, 0.36);
       // On paper the pale highlighter needs a little ink to show as dots.
       const light = bg.getHSL({ h: 0, s: 0, l: 0 }).l > 0.5;
       const gold = light ? hl.clone().lerp(new Color(token("--highlight-foreground")), 0.3) : hl;
@@ -131,7 +132,7 @@ export default function PercentileField({ track, onReady, onFail }: { track: Ref
     const pin = (tag: HTMLDivElement | null, v: Vector3, tw: number) => {
       if (!tag) return;
       at.copy(v).applyMatrix4(field.matrixWorld).project(camera);
-      const x = Math.min(Math.max(((at.x + 1) / 2) * boxW, tw / 2), boxW - tw / 2);
+      const x = Math.min(Math.max(((at.x + 1) / 2) * boxW, tw / 2 + 16), boxW - tw / 2 - 16);
       tag.style.transform = `translate(${x}px, ${((1 - at.y) / 2) * boxH}px) translate(-50%, -100%)`;
     };
     let youZ = 0, turn = 0;
@@ -206,10 +207,12 @@ export default function PercentileField({ track, onReady, onFail }: { track: Ref
       boxW = w; boxH = h;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // A narrow box steps back, so the whole curve still fits across it.
-      const back = (camera.aspect > 1 ? 6.8 : 7.4) / Math.min(1, camera.aspect * 1.05);
-      camera.position.set(0, 2.1, back);
-      camera.lookAt(0, 0.5, 0);
+      // A narrow box steps back, so the whole curve fits across it, its yellow tail included. The foot of the hill stays
+      // near the bottom of the box whatever its shape, so spare height is sky above the hill and never a gap under it.
+      const back = Math.max(6.8, 9.9 / camera.aspect), half = Math.tan((camera.fov * Math.PI) / 360) * back;
+      const middle = FOOT + half * 0.8;
+      camera.position.set(0, middle + 1.6, back);
+      camera.lookAt(0, middle, 0);
       camera.updateProjectionMatrix();
       render();
     };

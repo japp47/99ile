@@ -28,7 +28,7 @@ describe("content catalog", () => {
     // The content files are reached only through the loaders in bank.ts, which content.ts calls; everything else uses the catalog.
     // full.ts loads everything at once and is for tests and the catalog script only.
     const files = import.meta.glob<string>(["/src/**/*.{ts,tsx}", "!/src/**/*.test.ts", "!/src/practice/rc/**", "!/src/practice/cr/**", "!/src/practice/lr/**", "!/src/practice/full.ts"], { query: "?raw", import: "default", eager: true });
-    const content = Object.keys(files).filter((f) => /from "[./]*(?:practice\/)?(?:rc|cr|lr|va\/paragraphs|full)"|from "[./]*content\/(?:rc|cr|lr)\//.test(files[f]));
+    const content = Object.keys(files).filter((f) => /from "[./]*(?:practice\/)?(?:rc|cr|lr|va\/paragraphs|full)"|from "[./]*content\/(?:rc|cr|lr|hold)\//.test(files[f]));
     const bank = Object.keys(files).filter((f) => /from "[./]*(?:practice\/)?bank"/.test(files[f]));
     expect(Object.keys(files).length).toBeGreaterThan(30);
     expect(content).toEqual([]);

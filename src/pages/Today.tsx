@@ -23,6 +23,7 @@ import { buildDay, budgetFor, carryInfo, defaultMin, doneMinutes, markBlockDone,
 import { goFor } from "../planner/go";
 import { siteWork } from "../planner/auto";
 import { daySummary, historyDays } from "../practice/history";
+import { holdNumber } from "../practice/hold";
 import { nextSteps } from "../practice/next";
 import { loadDraft, secsLeft } from "../practice/sectional";
 import { FOCUS_DAYS, focusToday } from "../practice/week";
@@ -214,6 +215,21 @@ function DayRing({ done, planned, d, today, onPick }: { done: number; planned: n
 
 // ---------------------------------------------------------------------------------------------------------------
 // Up next
+
+/** The daily Hold or Switch question (F113): one quiet line until it is played, then gone. */
+function HoldOfDay({ today }: { today: string }) {
+  const { state } = useStore();
+  if (state.holdRuns.some((r) => r.mode === "daily" && r.d === today)) return null;
+  return (
+    <section data-rise aria-labelledby="hold-h" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-card p-5 sm:p-6">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 id="hold-h" className="text-heading font-semibold">Hold or Switch, number {holdNumber(today)}</h2>
+        <p className="text-base text-muted-foreground">One question, then a case against your answer. About two minutes.</p>
+      </div>
+      <LinkButton to="/hold" variant="secondary">Play</LinkButton>
+    </section>
+  );
+}
 
 /**
  * The one thing to do now (F41's rules, with each plan block's own practice, D56): big, with the page's only filled
@@ -612,6 +628,7 @@ export default function Today() {
           )}
         </div>
 
+        {isToday && <HoldOfDay today={today} />}
         {isToday && <ReviewCard today={today} />}
 
         <div data-rise>{blocks.length ? <DayBlocks blocks={blocks} d={d} today={today} /> : <NoPlan d={d} />}</div>

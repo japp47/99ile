@@ -3,6 +3,7 @@
  * an RC set loads its own file (about 15 to 30 KB), not every passage. This is the only file that names
  * the content files; content.ts calls these loaders and caches what they return.
  */
+import type { HoldCase } from "./hold";
 import type { LrDrills, MccDrill } from "./lrdrill";
 import type { ReplayPuzzle } from "./replay";
 import type { ClueItem, LrModel } from "./lrlogic";
@@ -31,4 +32,7 @@ export const loadVaParas = (): Promise<VaPara[]> => import("./va/paragraphs").th
 export const loadLrDrills = (): Promise<LrDrills> => Promise.all([
   import("../../content/lrdrill/clues.json"), import("../../content/lrdrill/models.json"), import("../../content/lrdrill/mcc.json"), import("../../content/lrdrill/replay.json"),
 ]).then(([c, m, x, r]) => ({ clues: c.default as ClueItem[], models: m.default as unknown as LrModel[], mcc: x.default as unknown as MccDrill[], replay: r.default as unknown as ReplayPuzzle[] }));
+/** Hold or Switch's cases (F113): the daily ones argue about critical reasoning questions, the practice ones about RC questions. */
+export const loadHold = (part: "cr" | "rc"): Promise<HoldCase[]> =>
+  (part === "cr" ? import("../../content/hold/cr.json") : import("../../content/hold/rc.json")).then((m) => m.default as HoldCase[]);
 export const loadCrItems = (): Promise<CrItem[]> => import("./cr").then((m) => m.CR_ITEMS);

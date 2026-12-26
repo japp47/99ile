@@ -4,6 +4,7 @@ import { buildDay, budgetFor } from "../planner/engine";
 import { LIVE_SECTIONS, SECTION_BY_ID } from "../sections";
 import type { SectionId } from "../sections/types";
 import { CR_CATALOG, LR_CATALOG, RC_CATALOG, VA_CATALOG } from "./catalog.gen";
+import { holdLine, holdNumber, rcRef } from "./hold";
 import { REDO_SRC, timed } from "./record";
 import { SECTIONAL_SRC } from "./sectional";
 import { CR_TYPE } from "./types";
@@ -20,7 +21,7 @@ export const KIND_LABEL: Record<HistoryKind, string> = { plan: "Plan", practice:
 export const HISTORY_KINDS = Object.keys(KIND_LABEL) as HistoryKind[];
 
 /** What the row shows as its icon; the page maps it to a picture. */
-export type HistoryIcon = "plan" | "rc" | "va" | "cr" | "lr" | "speed" | "redo" | "own" | "sectional" | "mock" | "analysis" | "week" | "summary" | "mistake";
+export type HistoryIcon = "plan" | "rc" | "va" | "cr" | "lr" | "hold" | "speed" | "redo" | "own" | "sectional" | "mock" | "analysis" | "week" | "summary" | "mistake";
 
 export interface HistoryItem {
   id: string;
@@ -126,6 +127,12 @@ export function historyItems(st: AppState): HistoryItem[] {
     const set = r.kind === "first" && r.ref ? lrTitle.get(r.ref) : undefined;
     add({ id: "lrd-" + r.id, d: r.d, kind: "practice", icon: "lr", title: title + (set ? ": " + set : ""), secs: r.secs,
       detail: `LR drill, ${what}, ${mins(r.secs)}`, href });
+  });
+  // Hold or Switch (F113): one row a question, leading back to its result.
+  st.holdRuns.forEach((r) => {
+    const rc = rcRef(r.k), about = rc ? rcTitle.get(rc.set) : crMeta.get(r.k.replace(/^cr:/, ""))?.topic;
+    add({ id: "hold-" + r.id, d: r.d, kind: "practice", icon: "hold", title: "Hold or Switch" + (r.mode === "daily" ? ` ${holdNumber(r.d)}` : "") + (about ? `: ${about}` : ""),
+      detail: holdLine(r).replace(/^./, (c) => c.toUpperCase()), href: `${r.mode === "daily" ? "/hold" : "/practice/hold"}?run=${r.id}` });
   });
   st.speedRuns.forEach((r) => add({ id: "speed-" + r.id, d: r.d, kind: "practice", icon: "speed", title: "Reading speed: " + (rcTitle.get(r.set) ?? "a passage"), secs: r.secs,
     detail: `${r.wpm} words a minute, recall ${r.recall} of 2`, href: "/practice/speed" }));
@@ -238,6 +245,7 @@ export function studySoFar(st: AppState, days = historyDays(st)): StudySoFar {
     st.rcAttempts.reduce((s, a) => s + a.ans.filter((x) => x !== null).length, 0) +
     st.vaAttempts.reduce((s, a) => s + a.items.filter((x) => x.a !== "").length, 0) +
     st.crAttempts.reduce((s, a) => s + a.items.filter((x) => x.a !== null).length, 0) +
+    st.holdRuns.length +
     st.sectionals.reduce((s, a) => s + a.a.filter((x) => x !== "").length, 0);
   return { days: days.length, questions, minutes: days.reduce((s, d) => s + d.minutes, 0) };
 }

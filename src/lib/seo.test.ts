@@ -16,6 +16,7 @@ suite("the sitemap", () => {
   it("leaves out the personal pages, the players and the pages that are not there yet", () => {
     for (const p of ["/today", "/progress", "/history", "/errors", "/settings", "/you", "/admin", "/signin", "/quant"]) expect(paths, p).not.toContain(p);
     expect(paths.filter((p) => p.startsWith("/practice/"))).toEqual(["/practice/replay", "/practice/arena", "/practice/article"]);
+    expect(paths).toContain("/hold");
     expect(paths.some((p) => /^\/practice\/(rc|lr|replay)\//.test(p))).toBe(false);
   });
   it("has no address twice, and writes each as a full https://99ile.in address", () => {

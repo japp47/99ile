@@ -8,6 +8,7 @@ export const SITE_TITLE = "99ile: free CAT prep";
 export const TITLES: Record<string, string> = {
   "/today": "Today", "/plan": "Plan and time", "/practice": "Practice", "/varc/practice": "VARC practice", "/dilr/practice": "DILR practice", "/quant/practice": "Quant practice",
   "/practice/library": "RC library", "/practice/sectional": "VARC sectional", "/practice/va": "VA drill", "/practice/cr": "Critical reasoning drill", "/practice/speed": "Reading speed test",
+  "/hold": "Hold or Switch", "/practice/hold": "Hold or Switch practice",
   "/practice/redo": "Redo queue", "/practice/arena": "Set Selection Arena", "/practice/replay": "DILR replay", "/practice/article": "Article to RC", "/practice/clues": "Clue translator",
   "/practice/must-could": "Must, could, cannot", "/practice/first-move": "First move", "/varc": "VARC", "/dilr": "DILR", "/quant": "Quant",
   "/progress": "Progress", "/progress/mock-review": "Analyse a mock", "/review": "Weekly review", "/history": "History", "/errors": "Error log", "/words": "Words", "/journal": "Reading journal",

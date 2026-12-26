@@ -93,9 +93,9 @@ async function pull(io: SyncIO, opts: CallOptions): Promise<Outcome> {
   return { ok: true };
 }
 
-/** Picks the dirty rows of the synced kinds that fit in one push. */
-function batch(L: Ledger, st: AppState) {
-  const keys = dirty(L).filter((k) => SYNC_KINDS.has(parseKey(k).kind) && !refused(L.rows[k]));
+/** Picks the dirty rows of the synced kinds that fit in one push, leaving out those that wait for a newer server. */
+function batch(L: Ledger, st: AppState, wait: ReadonlySet<string>) {
+  const keys = dirty(L).filter((k) => SYNC_KINDS.has(parseKey(k).kind) && !refused(L.rows[k]) && !wait.has(k));
   const changes: { kind: Kind; id: string; data: unknown; deleted: boolean; stamp: number; baseRev: number }[] = [];
   const sent = new Map<string, string>();
   let bytes = 0;
@@ -112,19 +112,21 @@ function batch(L: Ledger, st: AppState) {
 
 /**
  * Pushes in batches of up to 200 until nothing is dirty. Stops early if the server takes nothing from a batch, so
- * a row it keeps refusing cannot loop.
+ * a row it keeps refusing cannot loop. A row refused for its kind is not marked: the site can be a few minutes ahead of
+ * the server after a release, so it waits for the next round instead of never being sent (A219).
  */
 async function push(io: SyncIO, opts: CallOptions): Promise<Outcome> {
   // `onlyStale` counts pushes in a row where another device won every row: after three, the round ends and the
   // rows wait for the next round instead of racing a busy device.
   let total = 0, done = 0, onlyStale = 0;
+  const wait = new Set<string>();
   for (let round = 0; round < 1000; round++) {
     const st = io.getState();
     const L = track(io.load(), st, io.now());
     io.save(L);
-    const { changes, sent } = batch(L, st);
+    const { changes, sent } = batch(L, st, wait);
     if (!changes.length) return { ok: true };
-    total = Math.max(total, done + changes.length + dirty(L).filter((k) => SYNC_KINDS.has(parseKey(k).kind) && !refused(L.rows[k]) && !sent.has(k)).length);
+    total = Math.max(total, done + changes.length + dirty(L).filter((k) => SYNC_KINDS.has(parseKey(k).kind) && !refused(L.rows[k]) && !wait.has(k) && !sent.has(k)).length);
     if (total > PUSH_ROWS) io.progress?.(done, total);
     const res = await io.call<PushAnswer>("/sync/push", { changes }, opts);
     if (!res.ok) return res;
@@ -137,6 +139,7 @@ async function push(io: SyncIO, opts: CallOptions): Promise<Outcome> {
     });
     (ans.rejected ?? []).forEach((x) => {
       const k = recKey(x), row = after.rows[k];
+      if (x.code === "unknown_kind") { wait.add(k); return; }
       if (row && row[0] === sent.get(k)) after.rows[k] = [row[0], row[1], row[2], "!" + row[0]];
     });
     io.save(after);

@@ -12,7 +12,7 @@ This is the first of four documents. Read them in this order:
 
 Feature numbers match the numbered list in `docs/plan.md` Part 1 (1 to 40). Features added on 21 Oct 2026 from the research review are 41 to 49; F50 came from the step 3 research. F56 to F78 (thinking practice, reminders, community, the manager track) came from the owner's proposals of 23 Oct 2026, reviewed in `docs/research/beyond-cat.md`.
 F104 to F111 came from the research after CAT 2026 (2 Dec 2026).
-Last updated 2 Dec 2026.
+Last updated 27 Dec 2026 (F113 built; F61's order).
 
 ---
 
@@ -532,6 +532,8 @@ Review: `docs/research/beyond-cat.md` §2. Practice counts only when a set, dril
 
 #### F61. Thinking Arcade: one daily puzzle — Planned (step 4b, two kinds first; the rest in step 8). Re-planned 13 Nov 2026 (D98) from `reports/Puzzle games for CAT reasoning.md`
 
+**Order, 27 Dec 2026 (D131).** All of it is still planned. Hold or Switch (F113) is the first game built and takes the daily slot. Next come Rebuild the Table and Round Table with Clue Smith, then the other eight in May and June.
+
 **Re-plan (D98), which overrides the text below where they differ.** Puzzles train the practised structure and things close to it, almost never general ability (Simons et al. 2016; Sala and Gobet; Lumosity's FTC case), so every game is a CAT set in game form: conditions in sentences, a board the student builds, must, could and cannot questions, typed answers.
 - **A shared vocabulary of about a dozen named deductions** (fixed total, forced by elimination, case split and so on) used by the games, DILR Replay, hints, error causes and new technique tiles on the skill map (F89's rule stands: no verdict under 8 attempts).
 - **The daily puzzle is content, not a seed:** a pre-generated, graded, hand-checked bank keyed by puzzle number (one IST day), shipped through the catalog pipeline and tested like content. Seeded generation only for the practice pool.
@@ -699,9 +701,13 @@ CAT 2026 was held on 29 November. None of these features is for its takers: no s
 **What.** Own title, sentence and picture for each of 155 pages; a headline and a question to try; a shorter menu in the first three days; a plan that makes the library last; counts of who comes back, with no ids.
 **Done when:** `docs/implement.md` 4n-3.
 
-#### F113. Hold or Switch — Planned (January 2027, next)
+#### F113. Hold or Switch — Built 27 Dec 2026 (`feat/hold-or-switch`; design `docs/design/hold-or-switch.md`, cases `docs/content/hold-cases.md`; D127 to D132)
 **Problem.** Students lose the most RC marks between the last two options, and nobody shows them what their own second thoughts are worth.
-**What.** Spec to be written at the start of the step, from `reports/What 99ile builds and markets first.md`.
+**What the student gets.** A daily question at `/hold`, the same for everyone, numbered from 27 Dec 2026. They pick an answer, read a 40-word case for a different option beside a 30-second clock, and hold or switch. After holding they tap the word where the case cheats, or say it plays fair. The result shows the marks, the cheat marked in yellow with why, and the reason for the answer. After five questions: right answers kept, wrong answers let go. The result can be sent as one line that spoils nothing. `/practice/hold` deals 30 more from our passages, unseen ones first.
+**Rules.** The case for the trap is true except for the cheating words; the case for the answer is true throughout. The clock never submits. Nothing joins the redo queue, the Error log or accuracy. We never say it raises scores.
+**How.** `practice/hold.ts` (logic), `content/hold/cr.json` and `rc.json` (30 pairs each, loaded through `bank.ts`), `pages/practice/Hold.tsx`, `state.holdRuns` (append only), sync kind `hold`. Entry points: Today, VARC practice, the home page's first tile, search, History. Counts: `hold:` and `hold-rc:` with `kept`, `lost`, `rescued`, `stuck`, `found`; `hold:shared`, `hold:copied`; `first:hold`.
+**Done when:** `docs/implement.md` 4n-4. Before promoting it, ten students read the cases blind.
+**Next.** "41% switched" beside a question once there are enough answers; the student's own article as a source; DILR and Quant versions.
 
 #### F104. News that says how sure it is, and papers that stay current — Built 2 Dec 2026 (`chore/after-cat-2026`)
 **Problem.** After an exam the news page mixes the official bulletin, coaching reports and guesses. On 2 Dec 2026 our page still counted down to CAT 2026, and CAT 2024 Slot 3 and CAT 2025 had no paper link, because the PDF source never published them.

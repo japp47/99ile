@@ -7,6 +7,7 @@ import { LinkButton, Section, TextLink } from "../../components/kit";
 import { NativeSelect } from "../../components/Select";
 import { RC_CATALOG } from "../../practice/catalog.gen";
 import { dayNumber } from "../../practice/daily";
+import { holdLine, holdNumber } from "../../practice/hold";
 import { loadDraft } from "../../practice/sectional";
 import { CR_TYPE, CR_TYPES, GENRES, genreIn, type CrType } from "../../practice/types";
 import { DAILY_MIX, VA_KIND, type VaKind } from "../../practice/va/build";
@@ -20,6 +21,7 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
   const { today, daily, dailyTry, vaToday, redoDue, next } = t;
   const best = state.speedRuns.filter((r) => r.recall === 2).reduce((m, r) => Math.max(m, r.wpm), 0);
   const redoOpen = state.redo.filter((r) => !r.cleared).length;
+  const holdToday = state.holdRuns.find((r) => r.mode === "daily" && r.d === today);
   const lastSec = state.sectionals[state.sectionals.length - 1];
   const [hasDraft] = useState(() => !!loadDraft());
   const [kind, setKind] = useState<VaKind | "mix">("mix");
@@ -46,6 +48,11 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
             action={<LinkButton to="/practice/va" variant={next === "va" ? "default" : "secondary"}>{vaToday ? "Review your answers" : "Start the drill"}</LinkButton>}>
             <p>{DAILY_MIX.length} questions in about 12 minutes: 2 each of para summary, sentence insertion, odd sentence out and para jumbles.</p>
             {vaToday && <p className="text-success">Done today: {vaToday.items.filter((i) => i.ok).length} of {vaToday.items.length} correct.</p>}
+          </Row>
+          <Row title={`Hold or Switch, number ${holdNumber(today)}`}
+            action={<LinkButton to="/hold" variant="secondary">{holdToday ? "See your result" : "Play today’s"}</LinkButton>}>
+            <p>One question, then a case against your answer: hold it or switch? About two minutes. <TextLink to="/practice/hold">Practise on real passages</TextLink> as long as you like.</p>
+            {holdToday && <p className="text-success">Done today: {holdLine(holdToday)}.</p>}
           </Row>
           <Row next={next === "redo"} title={redoDue ? `Redo queue, ${redoDue} due today` : "Redo queue"}
             action={redoDue > 0 || redoOpen > 0

@@ -111,7 +111,8 @@ function ProveDemo() {
         <p className="text-base text-muted-foreground" aria-live="polite">
           {!done ? "Which one would you keep?" : right ? "Right, and the highlighted line proves it." : "That is the trap. The highlighted line settles it."}
         </p>
-        <ArrowLink to={`/practice/rc/${PROVE.set}`}>{done ? "Do the whole passage" : "Open the passage"}</ArrowLink>
+        {/* Once they have chosen, the next step is the same moment with somebody arguing against them (F113). */}
+        {done ? <ArrowLink to="/hold">Now try one that argues back</ArrowLink> : <ArrowLink to={`/practice/rc/${PROVE.set}`}>Open the passage</ArrowLink>}
       </div>
     </div>
   );

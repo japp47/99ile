@@ -2,7 +2,7 @@
 
 Branch-by-branch work for the features in `docs/feature.md`, in the order of `docs/plan.md`.
 Each entry is small enough for one pull request. The owner commits and pushes; each entry gives the branch and the commit message.
-Last updated 27 Dec 2026 (4n-3, the live-site fixes). Before that, 2 Dec 2026 (4n-1, after CAT 2026) and 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
+Last updated 27 Dec 2026 (4n-4, Hold or Switch; 4n-3, the live-site fixes). Before that, 2 Dec 2026 (4n-1, after CAT 2026) and 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
 
 **Every branch, before it is called done:**
 - `npm run typecheck`, `npm test`, `npm run build`, `npm run size` (and `npm run catalog` after content changes).
@@ -375,6 +375,19 @@ Full entries are written here when a step comes within two steps of being built:
 
 ### 4a. Logical reasoning first (D37)
 **4a.1 LR set format and content, built 24 Oct 2026** on `feat/lr-sets`: `LrSet` and `LR_TYPE` in `practice/types.ts`; `content/lr/<type>.json` (one file per type) joined in `practice/lr/index.ts`; `loadLrFile` in `bank.ts`; `Need.lr` and `Content.lrSets` in `content.ts`; `LR_CATALOG` and `LR_FILE` from `npm run catalog`; `titaMatches` and `lrRight` in `practice/lrcheck.ts`. Tests: every set's shape and answers (`content.test.ts`), file and catalog agreement, the import guard, typed-answer matching. One original example set (`arr-round-table`).
+
+### 4n-4. Hold or Switch, and the home page's bar and hero (features F113, F42; D127 to D132), built 27 Dec 2026
+`feat/hold-or-switch` · `feat: add Hold or Switch, a daily question that argues against your answer`
+Why: the moment between the last two options is where most RC marks go, and it is the one thing only 99ile would have. The bar and hero: the owner's notes on the live page (A218).
+Data: `state.holdRuns` (append only: `id`, `d`, `k`, `mode`, `first`, `last`, `was`, `ok`, `secs`, `v`, `word`, `found`), read through `normalize()`; sync kind `hold`. No migration. **Deploy the Go server with it** (`SyncKinds`); rows sent before it wait (A219).
+Files:
+- Logic and content: `src/practice/hold.ts`, `content/hold/cr.json`, `content/hold/rc.json`, `src/practice/bank.ts`, `src/practice/content.ts`.
+- Page: `src/pages/practice/Hold.tsx` (`/hold`, `/practice/hold`), `src/App.tsx`.
+- Record: `src/lib/state.ts`, `src/lib/sync/records.ts`, `src/lib/sync/client.ts`, `src/lib/backup.ts`, `src/practice/streak.ts`, `src/practice/history.ts`, `src/lib/usage.ts`, `server/cmd/api/main.go`, `server/internal/notify/activity.go`.
+- Ways in: `Today.tsx`, `VarcPractice.tsx`, `home/More.tsx`, `SearchPalette.tsx`, `titles.ts`, `pages.ts`, `seo.ts`, `scripts/og.html`, `public/og/hold.png`, `roadmap.ts`.
+- Bar and hero: `SiteHeader.tsx`, `ThemeToggle.tsx`, `Home.tsx`, `home/PercentileField.tsx`, `src/index.css` (`--sky`), `index.html` (the first-paint frame's bar).
+Tests: `hold.test.ts`, `hold.content.test.ts`, and new cases in the sync client, seo and catalog tests.
+Done when: the checks pass; every ending (kept, lost, let go, held on) plays at 390 and 1440 in both themes with a mouse, a finger and the keyboard; a double click never answers the next step. **By hand after deploy:** play today's question on a phone, send the result to yourself and open its link; check it appears on a second synced device.
 
 ### 4n-3. The live-site fixes (feature F112, D122 to D126), built 27 Dec 2026
 `fix/live-site-audit` · `feat: give every page its own link preview, make practice last, and show a visitor what is different`

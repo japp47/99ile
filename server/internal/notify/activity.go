@@ -8,7 +8,7 @@ import (
 )
 
 // AttemptKinds are the synced record kinds that mean the student practised (docs/architecture.md §6.1).
-var AttemptKinds = []string{"rc", "va", "cr", "lr", "lrDrill", "arena", "speed", "sectional"}
+var AttemptKinds = []string{"rc", "va", "cr", "lr", "lrDrill", "arena", "speed", "hold", "sectional"}
 
 // Practised reports whether any of these newly written kinds is practice.
 func Practised(kinds []string) bool {

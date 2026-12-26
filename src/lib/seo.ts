@@ -7,7 +7,7 @@ import { SITE_URL } from "./domain";
  * site has, and the extension, are listed too (26 Dec 2026); the sets themselves are not, because their text is drawn
  * by script and there are over a hundred.
  */
-const STATIC_PATHS = ["/", "/varc", "/dilr", "/practice", "/practice/replay", "/practice/arena", "/practice/article", "/extension", "/guides", "/exams", "/updates", "/stories", "/roadmap", "/contact", "/privacy"];
+const STATIC_PATHS = ["/", "/varc", "/dilr", "/practice", "/hold", "/practice/replay", "/practice/arena", "/practice/article", "/extension", "/guides", "/exams", "/updates", "/stories", "/roadmap", "/contact", "/privacy"];
 
 /**
  * Pages that are only for the signed-in or the one student at this device (Sign in, Today, Progress, Settings…). They stay

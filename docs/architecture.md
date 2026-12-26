@@ -3,7 +3,7 @@
 How 99ile is built today, and how the Go backend will be added without losing what works.
 Part of specify → plan → analyze → implement (see the table at the top of `docs/feature.md`).
 Decisions are tagged **Decided** (with date) or **Proposed** (needs the owner's yes). Where this file and `docs/plan.md` Part 2 disagree, this file is newer.
-Last updated 2 Dec 2026 (asset caching rule, D117; earlier: 21 Oct 2026, step 3 re-plan).
+Last updated 27 Dec 2026 (`holdRuns` and the `hold` kind; unknown kinds wait, A219; before it 2 Dec 2026, asset caching rule, D117; earlier: 21 Oct 2026, step 3 re-plan).
 
 ---
 
@@ -61,7 +61,7 @@ All in `AppState` (`src/lib/state.ts`, version 4), saved as one JSON value in lo
 
 | Field | Shape | Has an id | Has `updatedAt` | Changes after it is written |
 |---|---|---|---|---|
-| `rcAttempts`, `vaAttempts`, `crAttempts`, `speedRuns` | list | yes | no | no (append only) |
+| `rcAttempts`, `vaAttempts`, `crAttempts`, `speedRuns`, `holdRuns` | list | yes | no | no (append only) |
 | `sectionals`, `summaries` | list | yes | yes | summaries: yes |
 | `lrAttempts` | list | yes | yes | yes: the post-mortem (F86) is added after the review opens |
 | `mocks`, `errors`, `vocab`, `practice` | list | yes | no | errors, vocab: yes |
@@ -225,9 +225,9 @@ Every syncable thing in `AppState` becomes a record `{ kind, id, data, updatedAt
 
 | Kind | id | Merge on conflict |
 |---|---|---|
-| `rc`, `va`, `cr`, `speed`, `sectional`, `mockReview` | attempt id | none needed: written once |
+| `rc`, `va`, `cr`, `speed`, `hold`, `sectional`, `mockReview` | attempt id | none needed: written once |
 | `summary`, `error`, `word`, `mock`, `practice`, `recommendation`, `weekReview` | row id | newest `updatedAt` wins |
-| `lr` | attempt id | newest `updatedAt` wins (only the post-mortem changes). **Deploy order:** the server must list `lr` in `SyncKinds` before the browser pushes it; a refused write is not retried until the row changes |
+| `lr` | attempt id | newest `updatedAt` wins (only the post-mortem changes). **Deploy order:** the server should list a new kind in `SyncKinds` before the browser pushes it. Since 27 Dec 2026 a row refused as an unknown kind waits and goes with the next round (A219); any other refusal is not retried until the row changes |
 | `lrDrill` | run id | none needed: written once (an LR drill run, F83 to F85, D47). **Deploy order:** as for `lr`, the server must list `lrDrill` before the browser pushes it, or a run never syncs |
 | `redo` | question key | the copy with more `tries` wins; equal tries → newest `updatedAt` |
 | `day` | date | field by field: `done` and `spent` take the larger minutes per block; `min`, `carried`, `dismiss` newest wins |

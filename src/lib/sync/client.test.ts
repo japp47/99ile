@@ -444,6 +444,22 @@ group("nothing gets stuck", () => {
     expect(server.rows.has("rc:huge")).toBe(true);
   });
 
+  it("a kind the server does not know yet waits for the next round, and is sent once the server has it", async () => {
+    const server = new FakeServer();
+    server.refuse = (c) => (c.id === "early" ? "unknown_kind" : undefined);
+    const a = new Browser(server);
+    a.attempt("early"); a.attempt("ok1");
+    a.calls = [];
+    expect((await turnOn(a.io, about)).ok).toBe(true);
+    expect(server.rows.has("rc:ok1")).toBe(true);
+    expect(a.calls.filter((c) => c === "/sync/push").length).toBeLessThanOrEqual(2); // the round ends: it does not ask again and again
+    expect(dirty(a.L)).toEqual(["rc:early"]);
+    server.refuse = () => undefined; // the server is released a few minutes after the site
+    expect((await round(a.io)).ok).toBe(true);
+    expect(server.rows.has("rc:early")).toBe(true);
+    expect(dirty(a.L)).toEqual([]);
+  });
+
   it("another device writing the same record during every push does not trap a round", async () => {
     const server = new FakeServer();
     const a = new Browser(server);

@@ -56,6 +56,8 @@ export const PAGES = [
   { title: "Timed VARC sectional", href: "/practice/sectional", keywords: "sectional mock 40 minutes full section test" },
   { title: "VA drill", href: "/practice/va", keywords: "para jumble summary insertion odd sentence out verbal ability" },
   { title: "Critical reasoning drill", href: "/practice/cr", keywords: "assumption strengthen weaken inference flaw paradox xat cr" },
+  { title: "Hold or Switch", href: "/hold", keywords: "daily game puzzle two options change answer second guess doubt stuck between trap" },
+  { title: "Hold or Switch practice", href: "/practice/hold", keywords: "rc two options change answer second guess trap drill passages" },
   { title: "Reading speed test", href: "/practice/speed", keywords: "wpm words a minute fast reading" },
   { title: "Set Selection Arena", href: "/practice/arena", keywords: "which set to attempt choose pick leave dilr five sets" },
   { title: "DILR replay", href: "/practice/replay", keywords: "clue by clue arrangements left deduction step board clip" },

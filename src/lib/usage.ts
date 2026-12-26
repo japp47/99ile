@@ -25,12 +25,12 @@ export function istDay(now: number): string {
 }
 
 /** First path parts that are pages; anything else is a page that does not exist. Section pages are /varc, /dilr, /quant. */
-const FIRST = new Set(["admin", "article", "contact", "errors", "exams", "extension", "guides", "history", "journal", "link", "panel", "plan",
+const FIRST = new Set(["admin", "article", "contact", "errors", "exams", "extension", "guides", "history", "hold", "journal", "link", "panel", "plan",
   "practice", "privacy", "progress", "review", "roadmap", "settings", "setup", "signin", "stories", "today", "unsubscribe", "updates", "words",
   "you", "varc", "dilr", "quant"]);
 /** Second parts kept because they name a page, not a record. */
 const SECOND: Record<string, Set<string>> = {
-  practice: new Set(["arena", "article", "clues", "cr", "first-move", "library", "lr", "must-could", "rc", "redo", "replay", "sectional", "speed", "va"]),
+  practice: new Set(["arena", "article", "clues", "cr", "first-move", "hold", "library", "lr", "must-could", "rc", "redo", "replay", "sectional", "speed", "va"]),
   progress: new Set(["mock-review"]),
   varc: new Set(["practice"]), dilr: new Set(["practice"]), quant: new Set(["practice"]),
 };
@@ -188,8 +188,8 @@ export function countFeature(name: string): void {
 }
 
 /** Counts the first set or drill ever finished on this device: the moment a visitor becomes a student. Call it before recording. */
-export function countFirst(st: Pick<AppState, "rcAttempts" | "lrAttempts" | "vaAttempts" | "crAttempts">, kind: "rc" | "lr" | "va" | "cr"): void {
-  if (st.rcAttempts.length + st.lrAttempts.length + st.vaAttempts.length + st.crAttempts.length === 0) countFeature("first:" + kind);
+export function countFirst(st: Pick<AppState, "rcAttempts" | "lrAttempts" | "vaAttempts" | "crAttempts" | "holdRuns">, kind: "rc" | "lr" | "va" | "cr" | "hold"): void {
+  if (st.rcAttempts.length + st.lrAttempts.length + st.vaAttempts.length + st.crAttempts.length + st.holdRuns.length === 0) countFeature("first:" + kind);
 }
 
 /**

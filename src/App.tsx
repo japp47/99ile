@@ -34,6 +34,8 @@ const Sectional = lazy(() => import("./pages/practice/Sectional"));
 const SectionalReview = lazy(() => import("./pages/practice/Sectional").then((m) => ({ default: m.SectionalReview })));
 const SpeedTest = lazy(() => import("./pages/practice/SpeedTest"));
 const VaPlayer = lazy(() => import("./pages/practice/VaPlayer"));
+const Hold = lazy(() => import("./pages/practice/Hold"));
+const HoldPractice = lazy(() => import("./pages/practice/Hold").then((m) => ({ default: m.HoldPractice })));
 const CrPlayer = lazy(() => import("./pages/practice/CrPlayer"));
 const ClueDrill = lazy(() => import("./pages/practice/ClueDrill"));
 const MustCould = lazy(() => import("./pages/practice/MustCould"));
@@ -171,6 +173,8 @@ export const router = createBrowserRouter(createRoutesFromElements(
       <Route path="practice/arena" element={<Arena />} />
       <Route path="practice/replay" element={<Replay />} />
       <Route path="practice/replay/:id" element={<ReplayPlayer />} />
+      <Route path="hold" element={<Hold />} />
+      <Route path="practice/hold" element={<HoldPractice />} />
       <Route path="practice/speed" element={<SpeedTest />} />
       <Route path="practice/redo" element={<Redo />} />
       <Route path="practice/sectional" element={<Sectional />} />

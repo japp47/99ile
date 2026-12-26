@@ -1,0 +1,359 @@
+[
+  {
+    "k": "rc:phil-sentience:2",
+    "v": "8e6b2478",
+    "trap": 0,
+    "ctx": "The question is whether animals such as crabs and lobsters can feel pain.",
+    "lure": {
+      "t": "The crabs were given mild shocks inside their shells, and some of them got out. An animal that leaves its home to avoid something is telling you it is unpleasant. They did it every time, which is as plain a sign of pain as a crab can give.",
+      "cheat": "every time",
+      "why": "They left poor shells more readily than good ones. A response that never varied would look like a reflex."
+    },
+    "fair": "The telling detail is which shells they left. Poor ones were given up more readily than good ones, as though the crab weighed the shock against the home. A reflex does not weigh anything, so the trade is what points to feeling."
+  },
+  {
+    "k": "rc:tech-evidence:3",
+    "v": "bb4269a0",
+    "trap": 1,
+    "ctx": "The worry is fake recordings. The author has argued that people trusted photographs because they knew where they came from.",
+    "lure": {
+      "t": "The author calls the contest with forgers badly chosen and says each better detector gives the forger his next lesson. A sounder plan is then offered, one that does not depend on detection. The reason is that the software hardly ever catches a fake.",
+      "cheat": "hardly ever catches",
+      "why": "The author never says detection fails. The trouble is that defenders must win every time and forgers only once."
+    },
+    "fair": "Badly chosen is a verdict on the contest, and the reason follows at once. Defenders have to be right every time, a forger only once, and each improvement feeds the next forgery. The effort is pointed in the wrong direction."
+  },
+  {
+    "k": "rc:soc-cash:1",
+    "v": "05142fba",
+    "trap": 1,
+    "ctx": "Donors feared that cash given to poor people would be wasted, or would make them stop working.",
+    "lure": {
+      "t": "These programmes sent money to remote villages, and only some households received it. Choosing who gets help is where quarrels start. A lottery settles that without favour, and it meant that the poorest homes were reached before the others.",
+      "cheat": "the poorest homes",
+      "why": "A lottery picks by chance, not by need. Its point is that the two groups then differ only in the transfer."
+    },
+    "fair": "The sentence goes on from the word lottery: so that the two groups differed only in the transfer. If officials had picked, the chosen homes might have differed in other ways too. Chance removes that, and what is left is the effect of the cash."
+  },
+  {
+    "k": "rc:econ-minwage:1",
+    "v": "bd25f974",
+    "trap": 0,
+    "ctx": "In 1992 New Jersey raised its minimum wage and Pennsylvania, next door, did not. A survey found no fall in fast-food jobs in New Jersey.",
+    "lure": {
+      "t": "The comparison was about as good as economics gets: two neighbouring states, one change in the law, the same kind of restaurant. Later studies in the main found little effect on jobs too. Evidence that clean can support a minimum wage of any size.",
+      "cheat": "of any size",
+      "why": "Every study was of a moderate rise. The author says the evidence is silent about much larger ones."
+    },
+    "fair": "The question is how far the evidence reaches. The studies looked at moderate increases and found little effect. About increases far outside that range, the author says, they are silent. A claim about a wage of any size goes where no study has been."
+  },
+  {
+    "k": "rc:sci-dinobirds:1",
+    "v": "2dad8922",
+    "trap": 0,
+    "lure": {
+      "t": "The objection was about a mismatch. One side had the wishbone, the other was thought to lack it, and one could hardly have come from the other. The missing bone was on the birds' side, and for decades nobody could explain it away.",
+      "cheat": "on the birds' side",
+      "why": "It was the other way round. The wishbone is characteristic of birds, and dinosaurs were believed to lack it."
+    },
+    "fair": "Birds have the wishbone; it is characteristic of them. Heilmann argued that dinosaurs had none. If the supposed ancestor lacks what the descendant is known by, the descent looks doubtful, and it went on looking doubtful until wishbones turned up in dinosaurs."
+  },
+  {
+    "k": "rc:psy-willpower:1",
+    "v": "8824724f",
+    "trap": 3,
+    "ctx": "The theory in doubt says that willpower runs down with use, and that the fuel is glucose.",
+    "lure": {
+      "t": "The 2016 project found an effect close to zero, and this option says so. It also gives a reason: flexible analysis can produce effects that are not really there. Once the studies that relied on it had been taken out, almost nothing was left.",
+      "cheat": "had been taken out",
+      "why": "No study was taken out. The laboratories agreed one plan before collecting any data."
+    },
+    "fair": "Check each part against the text. More than twenty laboratories ran the same carefully specified task. They registered the plan before collecting data. They found an effect close to zero. All three are in one sentence, and this option adds nothing to them."
+  },
+  {
+    "k": "rc:arts-halls:1",
+    "v": "3a61752e",
+    "trap": 1,
+    "ctx": "The principles are those of room acoustics. The halls most praised were tall, narrow 'shoebox' rooms, where sound reaches the listener from the sides.",
+    "lure": {
+      "t": "Set the two halls side by side. The one built with every advantage of science was criticised and rebuilt. The one that gave up the shoebox for terraces was admired and imitated, which shows that terraces give the better sound.",
+      "cheat": "terraces give the better sound",
+      "why": "One admired hall shows that another shape can work. Nothing here says that it sounds better than the rest."
+    },
+    "fair": "The sentence on the Berlin hall turns on the word although. It was admired and imitated although it departs from the model that the science seemed to favour. That is the use of the example: leaving the model did not stop it succeeding."
+  },
+  {
+    "k": "rc:hist-calendar:2",
+    "v": "93ce5bf2",
+    "trap": 0,
+    "ctx": "In 1582 the Pope replaced the old Julian calendar with a corrected one, the Gregorian, and ten days were dropped.",
+    "lure": {
+      "t": "Look at the two months. The revolution is called October and marked in November, so two calendars are involved. Russia did change to the new one, and the passage ties that change to the revolution. By the time of the revolution the switch had already been made.",
+      "cheat": "had already been made",
+      "why": "The passage says Russia did not change until after the revolution. That is why the old date was in October."
+    },
+    "fair": "The paragraph gives the order: first the revolution, then the change of calendar. So the day was written down in the old reckoning, which runs behind the new one. A date called October there falls in November on the calendar used now."
+  },
+  {
+    "k": "rc:lit-minds:1",
+    "v": "fa3c7a93",
+    "trap": 2,
+    "ctx": "The passage is about novels that place the reader inside a character's thoughts.",
+    "lure": {
+      "t": "Look at who the manipulator is: the author's example of somebody who reads other people very well. The sentence is about two things, understanding a mind and caring about it. A person who sees that far into others is most of the way to feeling for them.",
+      "cheat": "most of the way to",
+      "why": "The sentence says that understanding is not the same as caring, and the manipulator is the proof."
+    },
+    "fair": "The remark follows a colon, so it is there to back what comes before: understanding another mind is not the same as caring about it. A manipulator understands his victims very well and does not care for them. The two can come apart."
+  },
+  {
+    "k": "rc:pat-restoration:1",
+    "v": "29ce02d8",
+    "trap": 3,
+    "lure": {
+      "t": "Fire and grazing once kept the shrubs limited. Take them away, and the shrub may return however often it is removed. They are the condition behind the symptom, so once they are brought back the grassland will recover by itself.",
+      "cheat": "will recover by itself",
+      "why": "The paragraph says what can go wrong without them. It never promises that they are enough."
+    },
+    "fair": "The shrub is the symptom; the missing fires and grazing are the condition behind it. The author says the same shrub may return even after repeated removal if those processes no longer occur. Pulling it out, on its own, may not last."
+  },
+  {
+    "k": "rc:econ-cities:1",
+    "v": "05fcfcfb",
+    "trap": 2,
+    "ctx": "Wages are higher in big cities. Is that a reward for being there, or for being the kind of person who goes?",
+    "lure": {
+      "t": "The author calls the city a school and says its fees are collected in rent. Rent is a heavy cost for a newcomer. And newcomers' wages do rise more steeply than those of similar workers who stayed behind, because rent makes them learn faster.",
+      "cheat": "because rent makes them",
+      "why": "Rent is the price of the learning in this picture. Nothing says that it causes any."
+    },
+    "fair": "The clue is what people take with them. Some of the gain persists after they leave, which a reward for merely being there would not. That is how skill behaves, and a school whose fees are paid in rent is a picture of it."
+  },
+  {
+    "k": "rc:tech-automation:1",
+    "v": "ba2619aa",
+    "trap": 0,
+    "ctx": "Sceptics say people have always given up old skills to new tools, and that hardly anyone misses them.",
+    "lure": {
+      "t": "The author says a skill can go when a dependable tool does the job. Satellite positioning is very dependable, and few officers still steer by the stars. That the signal is sometimes jammed makes no difference, so this skill can be let go.",
+      "cheat": "makes no difference",
+      "why": "The tool must be always at hand. A jammed signal is exactly when the officer would need the stars."
+    },
+    "fair": "The author's conditions are these: the tool is dependable, always at hand, and nobody has to judge whether it has erred. A calculator and a bill meet all three. Nobody has to supervise the sum, and little is lost if the skill fades."
+  },
+  {
+    "k": "rc:soc-corrections:1",
+    "v": "16b10fbb",
+    "trap": 0,
+    "ctx": "In 2010 a study reported that correcting a false belief could make some people hold it more firmly.",
+    "lure": {
+      "t": "The backfire effect, the author says, turned out to be rare. Large studies in which people moved towards the accurate view, on many topics, say the same. That is the author's own evidence, and it explains how the 2010 result came about.",
+      "cheat": "explains how the 2010 result",
+      "why": "It shows that the 2010 result was unusual. It does not say why that one study found it."
+    },
+    "fair": "The explanation on offer is about how the first study was done: particular questions, small samples, noise. To support it, change one of those and watch the effect. The same questions put to far more people, with no backfire, does that."
+  },
+  {
+    "k": "rc:hist-cholera:2",
+    "v": "2cbf4e42",
+    "trap": 1,
+    "ctx": "London, 1854. Most doctors blamed cholera on bad air, the miasma theory. John Snow blamed contaminated water.",
+    "lure": {
+      "t": "The brewery workers were close to the pump and were largely spared. They drank beer. The woman who lived miles away drank the pump's water and died. Put the two side by side and they show that the beer protected the workers.",
+      "cheat": "the beer protected",
+      "why": "The workers also had water from the brewery's own well. What saved them was not drinking from the pump."
+    },
+    "fair": "Ask what each theory expects. Bad air should have struck the workers, who breathed it, and spared the woman, who did not. Bad water expects the reverse. The reverse is what happened, in both cases, so they count for Snow twice over."
+  },
+  {
+    "k": "rc:psy-anchoring:1",
+    "v": "ef994cbe",
+    "trap": 1,
+    "ctx": "People's estimates are pulled towards a number they have just seen.",
+    "lure": {
+      "t": "The dice were loaded, so the number meant nothing, and these were judges of long standing. The study asked whether experience can tell a useful figure from a useless one. High throws were followed by longer terms, so it seems that it cannot.",
+      "cheat": "tell a useful figure from",
+      "why": "Nobody asked the judges to sort good figures from bad. The study measured how far a stray number pulled them."
+    },
+    "fair": "The order of events matters here. The judges rolled, saw a number that had nothing to do with the case, and then recommended a sentence. High throws were followed by longer terms. The dice were there to put an irrelevant figure in their heads."
+  },
+  {
+    "k": "rc:sci-leapsecond:2",
+    "v": "0c6595fb",
+    "trap": 3,
+    "ctx": "A leap second is added now and then to keep atomic clocks in step with the turning Earth.",
+    "lure": {
+      "t": "The sun's position matters to astronomers more than to most people. The paragraph mentions it, and in the next sentence says that astronomers will need to make adjustments. The two belong together: the detail explains why astronomers fought the decision.",
+      "cheat": "fought the decision",
+      "why": "Astronomers will have to adjust, that is all. The detail about noon backs up the words before it: few people will notice."
+    },
+    "fair": "Look at what the detail is attached to: few people will notice, since the sun's position at noon already varies by far more than that. It is there to make a minute look small beside a gap that people already live with."
+  },
+  {
+    "k": "rc:phil-future:2",
+    "v": "533e7283",
+    "trap": 1,
+    "ctx": "The world can use up its resources quickly or conserve them. Either choice changes who meets whom, and so who is born.",
+    "lure": {
+      "t": "Harm means making a person worse off than that person would have been. These people's lives are worth living, which is half of the answer. And since they would have been born under either policy, the choice has taken nothing from them.",
+      "cheat": "under either policy",
+      "why": "Under conservation these particular people would never have existed. That is what makes the puzzle."
+    },
+    "fair": "Harm needs somebody who would have been better off. Had conservation been chosen, these particular people would never have been born, so there is no better life that they missed. The one they have is worth living, so nobody has been made worse off."
+  },
+  {
+    "k": "rc:pat-proxies:1",
+    "v": "518c59fd",
+    "trap": 3,
+    "lure": {
+      "t": "The score worked at first, and employers used it more and more widely. What began as one clue became, the paragraph says, a substitute for a much wider judgement. Employers had stopped looking at anything else, and a score used alone tells them less.",
+      "cheat": "stopped looking at anything else",
+      "why": "They gave the score a wider meaning. The paragraph never says that interviews or references were dropped."
+    },
+    "fair": "Two things move at once in this paragraph. Applicants learn the task patterns, so the score comes to show familiarity with the test. Employers go on treating it as a sign of broad competence. The number drifts one way and its meaning the other."
+  },
+  {
+    "k": "rc:hist-maps:3",
+    "v": "589c9398",
+    "trap": 0,
+    "ctx": "The passage is about the maps that colonial officials drew.",
+    "lure": {
+      "t": "The Radcliffe Line was drawn in a matter of weeks by a lawyer who had never visited the region before. It divided Punjab and Bengal and became a frontier. A line drawn with so little knowledge is what first set the communities against each other.",
+      "cheat": "first set the communities against",
+      "why": "The author says it would be a mistake to conclude that cartographers invented the divisions they drew."
+    },
+    "fair": "The author gives maps a precise share of the blame. They did not invent the divisions. They made some of them exact, and what is exact is harder to bargain over. A sharp line can worsen a quarrel that was there already."
+  },
+  {
+    "k": "rc:arts-forgery:1",
+    "v": "3e867630",
+    "trap": 3,
+    "ctx": "In 1937 experts hailed a newly found Vermeer. Van Meegeren later proved that he had painted it himself.",
+    "lure": {
+      "t": "The experts had a theory: the young Vermeer had painted religious subjects. The fakes fitted it, and judgement failed. The author blames their expectations more than the quality of the forgery, so an expert can be trusted only with no theory at all.",
+      "cheat": "only with no theory",
+      "why": "The passage shows one theory misleading some experts once. It never says that every theory must."
+    },
+    "fair": "Scholars had a gap in their story and wished to fill it. The fakes filled it. The author says the experts were deceived less by the quality of the work than by what they expected to see, so the fit did much of the forger's work."
+  },
+  {
+    "k": "rc:psy-choice-blind:4",
+    "v": "a9c54f8d",
+    "trap": 2,
+    "ctx": "In these experiments people were handed an option they had not picked, and many explained why they had picked it.",
+    "lure": {
+      "t": "What people say about their choices is not the same thing as why they made them. The paragraph says so outright. A stated reason that cannot be checked is something to explain, so a study of decisions should leave such reports out.",
+      "cheat": "leave such reports out",
+      "why": "The paragraph opens by saying it would be rash to call stated reasons worthless. Treat them as data."
+    },
+    "fair": "Diaries and interviews record what people say about their choices. The author adds that this is not the same thing as why they made them. The record may still be useful, but it is not direct evidence of the cause."
+  },
+  {
+    "k": "rc:econ-rules:3",
+    "v": "6c43c1a3",
+    "trap": 2,
+    "ctx": "Governments have made central banks independent so that their promises about inflation are believed.",
+    "lure": {
+      "t": "The author warns that a bank may be believed and still not be trusted to decide. Here is a new bank that adopts a target and meets with doubt. When wage-setters are slow to believe its target, they are disputing its right to decide.",
+      "cheat": "disputing its right",
+      "why": "They doubt that it will keep its promise. Whether it has the right to decide is a different question."
+    },
+    "fair": "The worry in this paragraph is about who gets to make choices that favour some people over others. Rates held near zero for years are the author's own example. Elected members attacking those rates as unfair is that worry coming true."
+  },
+  {
+    "k": "rc:sci-placebo:2",
+    "v": "f01c379a",
+    "trap": 0,
+    "ctx": "The response is the improvement people show on a dummy treatment, a placebo.",
+    "lure": {
+      "t": "New drugs for pain and depression find it harder to show an advantage than drugs did in earlier decades. That much is said directly. If the gap over a sugar pill has shrunk, then the drugs themselves have become weaker.",
+      "cheat": "the drugs themselves have become weaker",
+      "why": "The bar has risen. Patients on placebos improve more than they used to, so the same drug shows less of a lead."
+    },
+    "fair": "The drug is measured against the placebo group, and that group, the paragraph says, now improves more than it did in earlier decades. Raise the bar and leave the drug alone: the gap between them shrinks. The same drug would have looked better in an older trial."
+  },
+  {
+    "k": "rc:pat-authenticity:1",
+    "v": "cd93d513",
+    "trap": 0,
+    "ctx": "The implication is that a craft is worth most when its makers seem untouched by the modern world.",
+    "lure": {
+      "t": "Crafts have rarely survived by repeating one form forever. Techniques move, motifs are borrowed, tools change, and makers respond to the materials they have. The author sets no limit on such change, so freedom to alter anything is what keeps a craft authentic.",
+      "cheat": "sets no limit",
+      "why": "The limit is in the last sentence: a chain of judgement and skill has to carry on."
+    },
+    "fair": "The author lists what has changed in crafts: techniques, motifs, tools. None of it ended them. What carries on is said to be a chain of judgement and skill, more than an object's exact appearance, so a tradition can outlive its details."
+  },
+  {
+    "k": "rc:tech-pacing:1",
+    "v": "775724bf",
+    "trap": 1,
+    "ctx": "The question is how to regulate a technology whose risks are not yet understood.",
+    "lure": {
+      "t": "Precaution withholds a technology until it is shown to be safe. The passage says that prohibition forfeits benefits which cannot be known in advance. The two fit together, and the loss of those benefits is the fault that the author finds in precaution.",
+      "cheat": "the author finds",
+      "why": "That is the other camp's complaint. The author's own criticism is that precaution treats doing nothing as costless."
+    },
+    "fair": "Look for the criticism that the author makes directly. Precaution is said to treat the present state of things as a safe baseline, as though saying no were free. The example is a delayed diagnosis, which may kill as surely as a faulty device."
+  },
+  {
+    "k": "rc:lit-translation:3",
+    "v": "76ece36d",
+    "trap": 0,
+    "ctx": "People fear that translation always loses something, and an old proverb calls the translator a traitor.",
+    "lure": {
+      "t": "The author says faithfulness does not belong to individual words. Here are two versions of one novel that differ on almost every page, and both are admired. Their words cannot both be the right ones, so this finding puts the author's claim under strain.",
+      "cheat": "under strain",
+      "why": "The author predicts just this: two versions may differ on nearly every page and both be faithful."
+    },
+    "fair": "To weaken the claim, somebody has to find faithfulness in the words after all. Readers who know both languages are the ones to ask. If most of them choose the version closest word by word, the words matter more than the author allows."
+  },
+  {
+    "k": "rc:soc-repair:4",
+    "v": "20a1b2b7",
+    "trap": 0,
+    "ctx": "'Right to repair' laws now make some manufacturers supply spare parts and repair manuals.",
+    "lure": {
+      "t": "The realistic aim of these laws, the author says, is to stop design from making repair harder. Design is something a rule can reach: parts, screws, manuals. If the rule is drafted well, that obstacle goes, and the whole difficulty goes with it.",
+      "cheat": "the whole difficulty",
+      "why": "Harder than the economics already does, the author says. A new kettle would still cost less than an hour of a technician's time."
+    },
+    "fair": "The sentence ends with the economics already does. So repair is hard before design adds anything, because a new kettle can cost less than an hour of a technician's time. Clear away every design obstacle and that sum is still there."
+  },
+  {
+    "k": "rc:phil-experts:4",
+    "v": "bc79e351",
+    "trap": 2,
+    "ctx": "The indicators are signs that a layperson can use to judge whether an expert deserves trust.",
+    "lure": {
+      "t": "A discipline can reward conformity and penalise dissent. Healthy institutions saw that coming, with peer review, replication and the shielding of awkward critics. Experts now answer to one another, and the habit of punishing dissent is gone.",
+      "cheat": "is gone",
+      "why": "Institutions anticipate the defect. The paragraph never says that they have cured it."
+    },
+    "fair": "The last clause says how the safeguards work: they make experts answerable to one another and not to the public at large. Peer review and replication are done by people in the field, so laypeople hardly come into it."
+  },
+  {
+    "k": "rc:lit-tragedy:1",
+    "v": "62006efd",
+    "trap": 3,
+    "ctx": "The question is why people enjoy watching tragedy.",
+    "lure": {
+      "t": "Hume gives the credit to eloquence, and adds that the art has to be good enough. Skill matters a great deal in his account. When the author turns to criticise him, the charge is that he makes skill the thing we admire.",
+      "cheat": "the charge is",
+      "why": "That view belongs to those who admire a painting of a corpse. The charge against Hume is the clumsy tragedy that merely bores."
+    },
+    "fair": "The criticism is in the last sentence. If sorrow is turned into pleasure, a badly made play should leave us with the sorrow. What it does is bore us. Both feelings go together, and Hume, the author says, cannot easily explain that."
+  },
+  {
+    "k": "rc:tech-opacity:1",
+    "v": "89237b9c",
+    "trap": 1,
+    "ctx": "The demand is that no important decision about a person be left to a system that cannot explain itself.",
+    "lure": {
+      "t": "Look at what the procedure does. It identifies which features of a file weighed most heavily. That is real information about how the outcome was reached. The author grants that it is worth having, so a partial account must be better than none.",
+      "cheat": "The author grants",
+      "why": "The author grants no such thing, and calls a fluent but unfaithful account arguably worse than silence."
+    },
+    "fair": "The account in question sounds right and is wrong about the process. The author calls that arguably worse than silence. The reason given is trust: it reassures people at the very moment when scrutiny is most needed, so it can do damage."
+  }
+]

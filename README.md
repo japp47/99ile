@@ -81,6 +81,7 @@ flowchart TD
 ### Practise VARC
 - **RC practice.** 55 original reading comprehension sets in 9 genres, at CAT length, 4 or 5 questions each, including a collection in the CAT pattern. Every option is explained and every wrong one carries its trap label. An RC of the day with an archive.
 - **Prove it from the passage.** After choosing an option, tap the line that settles it; the review says whether you found it and always shows the deciding line.
+- **Hold or Switch.** One question a day, the same for everyone: pick an answer, read a short case for a different one, then hold or switch. Some cases are right, the others cheat in one place. It shows how often you keep a right answer and let go of a wrong one; 30 more come from the passages.
 - **VA drill.** 80 original paragraphs, each giving all four CAT question types: para summary, sentence insertion, odd sentence out and para jumbles.
 - **Critical reasoning drill.** 30 original questions in the six types XAT asks: assumption, strengthen, weaken, inference, flaw and paradox.
 - **Timed VARC sectional.** 40 minutes, a CAT-style palette and mark for review; a reload never loses it.
@@ -130,9 +131,9 @@ flowchart TD
 
 | When | What it adds |
 |---|---|
-| **January 2027** | **Hold or Switch**, a daily drill on the last two options; a cloze drill, the new CAT 2026 question; new passages and sets every week |
+| **January 2027** | A cloze drill, the new CAT 2026 question; two thinking games, Rebuild the Table and Round Table with Clue Smith; new passages and sets every week |
 | **January to March 2027** | **Quant:** concepts, set types and timed drills, with "estimate first" and "why this method" built into the player |
-| **February 2027** | A home page that picks up where you left off; restart your plan after a break; an inbox in the app; a daily DILR puzzle |
+| **February 2027** | A home page that picks up where you left off; restart your plan after a break; an inbox in the app |
 | **March 2027** | A mock upgrade, flashcards from your mistakes, a check on whether a fix held, and part 2 of the plan that fits you (a commute set, a diagnostic for repeaters) |
 | **Spring 2027** | Study groups and discussion under each question, with moderation first |
 

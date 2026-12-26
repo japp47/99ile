@@ -1,0 +1,332 @@
+[
+  {
+    "k": "cr:CR-01",
+    "v": "79ba8a6d",
+    "trap": 3,
+    "lure": {
+      "t": "Attenders get better ratings than skippers, so something must separate the two groups. Motivation is the obvious candidate: attendance is optional, and keener people choose to go. That gap in motivation is exactly what the firm's plan depends on.",
+      "cheat": "depends on",
+      "why": "The gap would sink the plan, not support it. If attenders were keener to start with, making the others attend changes nothing."
+    },
+    "fair": "The ratings belong to people who chose to go. The plan is about people who chose not to. For it to work, the sessions themselves must lift ratings, and lift them for the reluctant too; otherwise the firm fills a room and nothing changes."
+  },
+  {
+    "k": "cr:CR-02",
+    "v": "8384eaed",
+    "trap": 1,
+    "lure": {
+      "t": "The office speaks for all of last year's graduates, yet it heard only from those who replied. Anyone who stayed silent could have pulled the figure down. So the claim about the whole class stands only if nobody stayed silent.",
+      "cheat": "only if nobody",
+      "why": "A full set of replies would be enough, but it is not needed. The claim also stands if the silent ones felt much the same."
+    },
+    "fair": "The 90 percent comes from graduates who bothered to reply. The announcement is about everyone, including those who did not. That step is safe only if the people who replied feel much as the silent ones do."
+  },
+  {
+    "k": "cr:CR-03",
+    "v": "800075d1",
+    "trap": 3,
+    "lure": {
+      "t": "The survey says most car commuters find fares too high, and the council builds its whole plan on that. Take the fares away and the complaint goes with them. The council is counting on free buses to put an end to the congestion.",
+      "cheat": "put an end to",
+      "why": "The council expects congestion to ease noticeably. Ending it is far more than the argument claims, so it cannot be something it depends on."
+    },
+    "fair": "The survey records a complaint: fares are too high. The plan needs a change of habit. If commuters drive because buses are slow or crowded, free travel will not move them. So the fare has to be what is really stopping a good many."
+  },
+  {
+    "k": "cr:CR-04",
+    "v": "dcd2c168",
+    "trap": 1,
+    "lure": {
+      "t": "The trials were run with the screen off, and owners will use the phone with it on. The screen is the one thing that changes. If it takes any charge at all from the new battery, the promise of twice as long falls apart.",
+      "cheat": "any charge at all",
+      "why": "The screen may drain both batteries. The promise survives as long as the new one keeps about the same lead."
+    },
+    "fair": "Twice as long was measured with the screen off. Owners use their phones with the screen on. The engineers carry the figure from one condition to the other, so the new battery's lead has to survive the change almost intact."
+  },
+  {
+    "k": "cr:CR-05",
+    "v": "acadcf41",
+    "trap": 3,
+    "lure": {
+      "t": "Consumption fell by a tenth in the year after the campaign. A fall like that has to be read against what came before it. If use had been climbing for years, the campaign turned it round, and without such a history the authority has no case.",
+      "cheat": "has no case",
+      "why": "A rising trend would help the authority. It can still have a case without one, for instance if use had been steady."
+    },
+    "fair": "The campaign ran, and then use fell. The authority joins the two with the word persuaded. But a wet summer or a dearer tariff could have cut use as well. The credit is earned only if the fall would not have come anyway."
+  },
+  {
+    "k": "cr:CR-06",
+    "v": "c7ed923e",
+    "trap": 2,
+    "lure": {
+      "t": "Most of the successful founders came from large corporations. The adviser takes that as a sign of good preparation. A path prepares people well when more of those who take it go on to start a company, and that is what this option supplies.",
+      "cheat": "start a company",
+      "why": "The advice is about founding a successful start-up. How many try says nothing about how many succeed."
+    },
+    "fair": "The survey looked only at founders who succeeded. Large corporations employ a great many people, so they would turn up often even if their people did worse than others. The advice holds only if corporate experience does not lower the odds."
+  },
+  {
+    "k": "cr:CR-07",
+    "v": "e02d6e30",
+    "trap": 1,
+    "lure": {
+      "t": "The people who took the supplement also ate more fruit, took more exercise and slept longer. That is the picture of a group that catches fewer colds, which is just what the study found. The finding hangs together, so the conclusion looks safer.",
+      "cheat": "looks safer",
+      "why": "Those habits are another reason for fewer colds. The supplement gets less of the credit, not more."
+    },
+    "fair": "People who choose a supplement may be healthier anyway. Deal the capsules out by chance, hide who has the real one, and that worry goes. Whatever difference is left between the two groups is much harder to pin on anything but the supplement."
+  },
+  {
+    "k": "cr:CR-08",
+    "v": "f27bee66",
+    "trap": 3,
+    "lure": {
+      "t": "The owner thinks the new look is behind the rise, and here are customers raising it themselves. They noticed the paint and they liked it. If the people who use the shop bring it up without being asked, that tells her why they came.",
+      "cheat": "why they came",
+      "why": "They said they liked the paint, not that it brought them in. And a few remarks cannot account for a rise of a fifth."
+    },
+    "fair": "Takings could have risen for everyone that winter. Look at similar shops nearby: same months, no new paint, no rise. With the rest of the street standing still, the thing that sets her shop apart is the repainting, and her conclusion gets firmer."
+  },
+  {
+    "k": "cr:CR-09",
+    "v": "af83ae80",
+    "trap": 0,
+    "lure": {
+      "t": "The plan rests on the eastern valley having worked, and this shows it worked better than the summary says. Herons are wading birds, and they did not just double, they more than tripled. A result that strong is good reason to expect as much in the west.",
+      "cheat": "in the west",
+      "why": "It says more about the east and nothing about the west. The argument needs the two valleys to be alike."
+    },
+    "fair": "The west has not been tried yet. All the agency has is the east, so the forecast is only as good as the likeness between them. Same soils, same water, same plants, same birds passing through: the east becomes a fair guide."
+  },
+  {
+    "k": "cr:CR-10",
+    "v": "c811d748",
+    "trap": 0,
+    "lure": {
+      "t": "The chief says the software is very good, and this is the number behind it. If eight flags in ten were real fraud, a flag can usually be trusted. No other option gives a figure like that, and it shows how much of the fraud gets caught.",
+      "cheat": "how much of the fraud",
+      "why": "It measures how many flags were right. Fraud that was never flagged does not appear in it at all."
+    },
+    "fair": "Eight in ten tells you a flag is usually right. It says nothing about the fraud that was never flagged. The chief's claim is about catching what occurs, and the way to back that is to show that very little slipped past."
+  },
+  {
+    "k": "cr:CR-11",
+    "v": "dfbbe08f",
+    "trap": 3,
+    "lure": {
+      "t": "The official says students sleep longer and so do better. Here is something from the students themselves: they were less tired in morning lessons. A rested class can take more in, and this shows it was happening across the schools that moved.",
+      "cheat": "across the schools",
+      "why": "It comes from one school. The claim is about every school that moved its start."
+    },
+    "fair": "Two things need joining: the later start and the better results. Sleep is supposed to be the bridge. If students did sleep longer, and results rose most where sleep rose most, both ends of the bridge are in place."
+  },
+  {
+    "k": "cr:CR-12",
+    "v": "4ae199ef",
+    "trap": 1,
+    "lure": {
+      "t": "Fewer cyclists were hurt, and officials say cycling became safer. A loud campaign for helmets and bright clothing ran over the same two years. If riders are seen sooner and protected better, fewer get hurt, which is one more sign that the lanes worked.",
+      "cheat": "the lanes worked",
+      "why": "It is a sign that the campaign worked. A second cause takes credit away from the lanes."
+    },
+    "fair": "The evidence is a count: a fifth fewer injuries. A count can fall because riding got safer or because fewer people rode. If far more trips were made while injuries went down, the risk on each trip fell by even more than a fifth."
+  },
+  {
+    "k": "cr:CR-13",
+    "v": "6d347b1d",
+    "trap": 0,
+    "lure": {
+      "t": "The father gives the app the credit for the change in Ravi's marks. Look at the other subjects: they did not move at all over the same two terms. An improvement that stops at one subject counts against the app that is supposed to be behind it.",
+      "cheat": "counts against",
+      "why": "He used the app only for mathematics. Marks rising only where it was used points towards the app."
+    },
+    "fair": "The father has a before, an after and an app in between. He is assuming nothing else changed. A weekly mathematics class that began at about the same time fits the facts just as well, and then the app may have done nothing."
+  },
+  {
+    "k": "cr:CR-14",
+    "v": "588e2b1b",
+    "trap": 3,
+    "lure": {
+      "t": "The director's whole case is a count of days, and the days come from the hospital's records. Those records are sometimes completed late. Put the right dates in, and an error of that kind is big enough to explain the gap between the two groups.",
+      "cheat": "big enough to explain",
+      "why": "Some dates, one day late, in both groups alike. That cannot produce a gap of three days."
+    },
+    "fair": "The director compares two operations, but first compare the patients. If the mild knees went to keyhole and the bad ones to the older operation, the keyhole group would have gone home sooner whichever operation it had been given."
+  },
+  {
+    "k": "cr:CR-15",
+    "v": "55eb21fc",
+    "trap": 3,
+    "lure": {
+      "t": "The director calls the cut a success. Yet even now these tables cost more than those of most rivals. Shoppers compare prices, and some will still buy elsewhere. Each of those sales is money that the price cut has lost the company.",
+      "cheat": "the price cut has lost",
+      "why": "Those buyers were going elsewhere before the cut too. Being dearer than rivals says nothing about what the cut did to profit."
+    },
+    "fair": "More tables went out of the door, each at a lower price. Sales and profit are not the same thing. If making and delivering the extra tables cost more than they brought in, the company sold more and ended up with less."
+  },
+  {
+    "k": "cr:CR-16",
+    "v": "2ed5ee14",
+    "trap": 3,
+    "lure": {
+      "t": "The planner says free Wi-Fi encourages start-ups. Here is a city with many hotspots and very few start-ups. Whatever the hotspots did there, they did not bring companies in, and one city like that is enough to break the pattern.",
+      "cheat": "enough to break",
+      "why": "The claim is about a tendency across forty cities. One exception leaves it standing."
+    },
+    "fair": "Hotspots and start-ups turn up in the same places. The planner has the hotspots coming first. But if cities put them where start-ups have already gathered, the arrow points the other way, and the Wi-Fi need not have encouraged anything."
+  },
+  {
+    "k": "cr:CR-17",
+    "v": "fb567a52",
+    "trap": 2,
+    "lure": {
+      "t": "The council's evidence is one number, and the number comes from one device. That device can miss cars in heavy rain or in close traffic. A car it misses is still on the road, so the fall of a sixth can be put down to the counter.",
+      "cheat": "can be put down to",
+      "why": "It misses a few cars now and then. That cannot make a steady fall of a sixth appear in the year the fees doubled."
+    },
+    "fair": "The cars were counted in the centre. The council's claim is about the town. If drivers now park just outside and walk in, the same cars are on other streets, and the traffic has been moved and not reduced."
+  },
+  {
+    "k": "cr:CR-18",
+    "v": "76eb28e8",
+    "trap": 1,
+    "lure": {
+      "t": "The figures cover only those who finished the eight weeks, so who dropped out matters a great deal. Here are people leaving early because they felt ill. That means the medicine reached its 70 percent by losing the people it did not suit.",
+      "cheat": "the people it did not suit",
+      "why": "The people in this option left the placebo group, and only a few did. The medicine's 70 percent is untouched."
+    },
+    "fair": "The 70 percent is 70 percent of those who stayed. If many left the medicine group because it disturbed their sleep, the people it failed are missing from the count. Most of those who finished is not most of those who take it."
+  },
+  {
+    "k": "cr:CR-19",
+    "v": "c16fc850",
+    "trap": 2,
+    "lure": {
+      "t": "Every heavy borrower went to an event, so the two go together. Some of those who attended borrowed no more than ten books, and this option allows for them. If some did not pass ten, then most did, and that is what it says.",
+      "cheat": "then most did",
+      "why": "Some did not leaves the rest unknown. It could be that nearly everyone who attended borrowed little."
+    },
+    "fair": "The first statement is a condition. Anyone past ten books went to at least one event, with no exceptions. So take a member who went to none: if that member had passed ten books, the statement would be false."
+  },
+  {
+    "k": "cr:CR-20",
+    "v": "fbda9f02",
+    "trap": 0,
+    "lure": {
+      "t": "Dry-season fires break out only where the undergrowth is thick. In the northern valley, after two wet seasons, it is thick. If that is the one condition the statements name, it has been met, so a fire will follow there this year.",
+      "cheat": "will follow",
+      "why": "Thick undergrowth is needed for a fire. The statements never say that it is enough."
+    },
+    "fair": "Fires need thick undergrowth: only where it is thick do they break out. In the southern valley none of it is thick, because much was cleared. Take away something a fire cannot do without, and the fire is ruled out."
+  },
+  {
+    "k": "cr:CR-21",
+    "v": "dff25c77",
+    "trap": 1,
+    "lure": {
+      "t": "Homes with children are at 80 percent and the town as a whole is at 60. Something has to bring the average down, and it can only be the homes without children. To pull 80 down to 60 they must be under half.",
+      "cheat": "under half",
+      "why": "They must be under 60, not under half. If homes without children are common, 55 percent would do it."
+    },
+    "fair": "The town's 60 percent is an average of two groups. One of them, homes with children, stands at 80. An average cannot sit below both of its parts, so the other group must be under 60, and so under 80."
+  },
+  {
+    "k": "cr:CR-22",
+    "v": "0970d8ea",
+    "trap": 0,
+    "lure": {
+      "t": "Online grew by 25 percent and the stores by 5. That is five times the growth rate. The stores are the bigger business, but a lead of that size more than makes up for it, so the larger increase in money came from online.",
+      "cheat": "more than makes up for it",
+      "why": "Store sales were over ten times larger. 5 percent of ten is 0.5, and 25 percent of one is 0.25."
+    },
+    "fair": "Share is about which part grew faster, not which is bigger. Online rose by 25 percent, the stores by 5. Whatever the starting split, the faster part takes a larger slice of the new total, even while the stores stay far ahead."
+  },
+  {
+    "k": "cr:CR-23",
+    "v": "e26286d3",
+    "trap": 1,
+    "lure": {
+      "t": "Two hurdles stand between an applicant and a place. This year 110 people cleared both, and nobody else did. The statements name no other hurdle, so those 110 are in, everyone else is out, and the number admitted is settled.",
+      "cheat": "those 110 are in",
+      "why": "Passing both is required. Nothing says it is enough: the programme may turn some of the 110 away."
+    },
+    "fair": "Nobody gets in without passing both the test and the interview. This year 110 people did. The programme may take all of them or turn some away, and the statements do not say, but it cannot take a single one more."
+  },
+  {
+    "k": "cr:CR-24",
+    "v": "42617fa2",
+    "trap": 3,
+    "lure": {
+      "t": "The seller offers two things: decades of sales, and no study reporting harm. For the second we have only the seller's word. The first is offered as proof that the tonic works, and a long sales record can never show that.",
+      "cheat": "that the tonic works",
+      "why": "The seller claims that the tonic is safe, never that it works. Half of this option describes a claim nobody made."
+    },
+    "fair": "No study has reported harm. Perhaps none looked. The seller turns that silence into safe for everyone, pregnant women and children included. Not having found a danger is one thing; having shown that there is none is quite another."
+  },
+  {
+    "k": "cr:CR-25",
+    "v": "5c53c10f",
+    "trap": 0,
+    "lure": {
+      "t": "The argument leans on the ten-year rule as if it had no exceptions. An employee with eight years might be excellent, and nobody asks about that. The speaker is only guessing that such a person could never be shortlisted, and that is where the reasoning slips.",
+      "cheat": "only guessing",
+      "why": "The rule says so: only with at least ten years. Using a rule that is given is not a flaw."
+    },
+    "fair": "Ten years gets Dev through the gate. The rule says nobody is shortlisted without it; it does not say that everybody with it is. Dev has twelve, which removes one obstacle, and the speaker treats that as certain success."
+  },
+  {
+    "k": "cr:CR-26",
+    "v": "38b9bee4",
+    "trap": 2,
+    "lure": {
+      "t": "Thirty of the forty who failed had not attended the sessions. The head of department concludes that skipping them raises the danger. That makes sense only if attending is a guarantee of a pass, and no revision class can promise that.",
+      "cheat": "a guarantee",
+      "why": "The claim is only that skippers are more likely to fail. It needs no guarantee for those who attend."
+    },
+    "fair": "Thirty out of forty sounds damning until you ask about those who passed. If three-quarters of them skipped as well, skipping made no difference. The conclusion compares two groups, and the evidence looks at only one."
+  },
+  {
+    "k": "cr:CR-27",
+    "v": "9c95e231",
+    "trap": 3,
+    "lure": {
+      "t": "Seventy percent said yes and thirty percent did not. Somebody who did not say yes may simply be unsure, or may not have thought about it. The council has counted all of them as opponents, and that is a step the survey does not support.",
+      "cheat": "counted all of them as opponents",
+      "why": "The council says nothing about the thirty percent. Its mistake is in what it makes of the seventy."
+    },
+    "fair": "Residents were asked whether the bridge is necessary. The council reports that they want public money spent on it. Those are different questions: somebody can think a bridge is needed and want tolls or a private builder to pay."
+  },
+  {
+    "k": "cr:CR-28",
+    "v": "137d2e19",
+    "trap": 0,
+    "lure": {
+      "t": "Wheat did badly in a year of big harvests, but it is only part of the farm. There are other crops as well, and this year they earned more than the wheat. That tells you why the wheat brought in less than before.",
+      "cheat": "less than before",
+      "why": "The other crops earned more than the wheat. That says nothing about why wheat earned less this year than last."
+    },
+    "fair": "Income is quantity times price. The quantity went up by a fifth. If the whole region had the same good weather, there was wheat everywhere, and a price that fell by more than a fifth takes back everything the bigger harvest gave."
+  },
+  {
+    "k": "cr:CR-29",
+    "v": "716cb060",
+    "trap": 3,
+    "lure": {
+      "t": "A rise of a third sounds alarming until you learn what was being counted. Most of these errors were small and hurt nobody. Seen that way, the figure is much less worrying, and the reason more errors were recorded becomes clear.",
+      "cheat": "the reason more errors were recorded",
+      "why": "It makes the rise less worrying, not less puzzling. Minor errors happened in earlier years too."
+    },
+    "fair": "The count is of errors recorded, not errors made. Doctors used to put many right quietly and write nothing down. A system that logs every one of them pushes the count up, even in a year with no more mistakes than before."
+  },
+  {
+    "k": "cr:CR-30",
+    "v": "360cbd19",
+    "trap": 3,
+    "lure": {
+      "t": "An overall rate mixes easy patients with hard ones. Severe cases recover less often at both hospitals. If a hospital treats some of them, they pull its total down. That alone is why Hospital A can win in each group and still come second overall.",
+      "cheat": "That alone",
+      "why": "It is half of the reason. With the same mix of patients at both, A would still win overall. A must have more of the severe cases."
+    },
+    "fair": "An overall rate is an average, and it leans towards whichever cases are most common. If Hospital A takes far more of the severe ones, its total sinks towards the low severe rate, even though it beats Hospital B within each group."
+  }
+]

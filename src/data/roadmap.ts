@@ -12,6 +12,7 @@ export const UPDATED = "2026-12-27";
 export const ROADMAP: RoadGroup[] = [
   { title: "New since November", status: "Live", items: [
     { title: "Article to RC, and a Chrome extension", text: "Turn an essay or editorial you are reading into a CAT-style RC set: paste it, upload it, or select it in Chrome and answer beside the article, with the line that decides each answer highlighted on the page. Free with a Google sign-in." },
+    { title: "Hold or Switch", text: "A daily game for the last two options. Pick an answer, read a 40-word case for a different one, then hold or switch. Some cases are right; the others cheat in one place, and you tap the word where. Over time it shows how often you keep a right answer and let go of a wrong one. Practise it on real passages too." },
     { title: "Prove it from the passage", text: "In any RC, mark the line that settles your answer. The review tells you whether that line proves it, which is how you stop falling for the option that only sounds right." },
     { title: "A plan that fits you", text: "Four questions, one minute: how your days look, your time, where you stand and what feels hardest. They set each section's minutes and your first step, which is now a short passage rather than an article to read." },
     { title: "Feedback on your summaries", text: "Write a one-line summary of a passage, get a second opinion on what it missed or got wrong, revise it once, and see the smallest change that would fix your own words." },
@@ -41,7 +42,6 @@ export const ROADMAP: RoadGroup[] = [
     ...(SIGNIN_ENABLED ? [{ title: "Optional Google sign-in", text: "Keep using 99ile without an account, or sign in with Google so your synced progress is tied to your account instead of a recovery code." }] : []),
   ] },
   { title: "Next up", status: "January 2027", items: [
-    { title: "Hold or Switch", text: "The last two options, and one question: keep yours or change it? A short daily drill for the moment that costs the most marks in VARC, and what your own switches are worth." },
     { title: "A cloze drill", text: "The new Verbal Ability question from CAT 2026: a short passage with four blanks and one typed answer." },
     { title: "Quant opens", text: "Topic by topic, starting with arithmetic, with a player that asks for an estimate first and shows why a method fits." },
     { title: "New passages and sets every week", text: "More RC, LR and DI sets, so a daily student does not run out." },
@@ -49,7 +49,8 @@ export const ROADMAP: RoadGroup[] = [
       : !SIGNIN_ENABLED ? [{ title: "Optional Google sign-in", text: "Keep using 99ile without an account, or sign in with Google so your synced progress is tied to your account instead of a recovery code." }] : []),
   ] },
   { title: "Planned", status: "February to April 2027", items: [
-    { title: "Picking up where you left off", text: "A home page that opens on what you were doing, a restart plan after a break, and a short daily puzzle." },
+    { title: "Picking up where you left off", text: "A home page that opens on what you were doing, a restart plan after a break, and an inbox in the app." },
+    { title: "Two more games that train how you think", text: "Rebuild the Table: a finished DI table with its numbers taken out, and the clues to put them back. Round Table with Clue Smith: you write the clues that leave exactly one seating, and the site checks them. Eight more games follow in May and June." },
     { title: "One daily budget across sections", text: "Say \"I have 2 hours today\" and the planner splits it across VARC, DILR and Quant, giving more time to your weakest section." },
     { title: "The rest of Quant", text: "Algebra, geometry, numbers and modern maths, each with its own guide and drills." },
     { title: "Flashcards and calendar export", text: "Every Error log entry becomes a card that comes back on a schedule, and your whole timetable in Google or Apple Calendar." },

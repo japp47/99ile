@@ -21,7 +21,7 @@ interface SearchResult {
 interface SearchGroup { title: string; results: SearchResult[]; more?: { label: string; href: string } }
 interface SearchPaletteProps { open: boolean; onOpenChange: (open: boolean) => void; onNavigate: (href: string) => void }
 
-const PAGES = [
+export const PAGES = [
   { title: "Home", href: "/", keywords: "landing start" },
   { title: "Today", href: "/today", keywords: "plan timetable daily schedule" },
   { title: "Practice", href: "/practice", keywords: "rc verbal ability redo drill" },
@@ -47,6 +47,22 @@ const PAGES = [
   { title: "Contact us", href: "/contact", keywords: "contact support help message email complain complaint issue problem suggestion feedback idea instagram reach team" },
   { title: "Privacy", href: "/privacy", keywords: "privacy data delete export contact grievance cookies stored" },
   { title: "You: your CAT and your study", href: "/you", keywords: "you profile me account target percentile first attempt repeat working studying student member streak days questions" },
+  // The practice tools, each by its own name and the words a student would try. The menu shows few of them in a first
+  // week (practice/streak.ts), so search has to find them all; SearchPalette.test.ts checks that it does.
+  { title: "Make your plan", href: "/setup", keywords: "setup start minutes four questions onboarding new plan" },
+  { title: "RC library", href: "/practice/library", keywords: "reading comprehension passages all sets genre level" },
+  { title: "Article to RC", href: "/practice/article", keywords: "paste article essay editorial make rc set upload pdf ai questions" },
+  { title: "The 99ile extension for Chrome", href: "/extension", keywords: "chrome extension side panel edge brave add to rc set install" },
+  { title: "Timed VARC sectional", href: "/practice/sectional", keywords: "sectional mock 40 minutes full section test" },
+  { title: "VA drill", href: "/practice/va", keywords: "para jumble summary insertion odd sentence out verbal ability" },
+  { title: "Critical reasoning drill", href: "/practice/cr", keywords: "assumption strengthen weaken inference flaw paradox xat cr" },
+  { title: "Reading speed test", href: "/practice/speed", keywords: "wpm words a minute fast reading" },
+  { title: "Set Selection Arena", href: "/practice/arena", keywords: "which set to attempt choose pick leave dilr five sets" },
+  { title: "DILR replay", href: "/practice/replay", keywords: "clue by clue arrangements left deduction step board clip" },
+  { title: "Clue translator", href: "/practice/clues", keywords: "only if unless between read a clue drill" },
+  { title: "Must, could, cannot", href: "/practice/must-could", keywords: "must be true could be true cannot drill statements" },
+  { title: "First move", href: "/practice/first-move", keywords: "which clue to start with where to begin drill" },
+  { title: "Redo queue", href: "/practice/redo", keywords: "missed questions come back due again spaced repetition" },
   { title: "History", href: "/history", keywords: "history past days calendar did done yesterday week log timeline what i did passages attempts" },
   // Only in builds with sync (B4); found by the words people use for it, and each action by its own name.
   ...(API_ENABLED ? [

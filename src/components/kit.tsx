@@ -182,7 +182,7 @@ export function SwitchTabs<T extends string>({ value, onChange, options, label, 
           <button key={o.id} type="button" role="tab" aria-selected={on} aria-controls={panel} tabIndex={on ? 0 : -1} onClick={() => onChange(o.id)}
             className={cn("relative z-[1] flex min-h-11 items-center justify-center rounded-lg text-base transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none sm:gap-2 sm:px-6",
               // Four or more tabs share a phone's width, so each keeps its label whole with less side room.
-              options.length > 3 ? "gap-1.5 px-2" : "gap-2 px-4",
+              options.length > 5 ? "gap-1.5 px-1" : options.length > 3 ? "gap-1.5 px-2" : "gap-2 px-4",
               on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
             {o.short ? <><span className="truncate sm:hidden" aria-hidden>{o.short}</span><span className="truncate max-sm:sr-only">{o.label}</span></> : <span className="truncate">{o.label}</span>}
             {o.count !== undefined && (

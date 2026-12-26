@@ -22,6 +22,27 @@ export function hasOwnPlan(st: AppState): boolean {
   return activityDays(st).size > 0 || (!!st.about.setup && !st.about.setup.skipped);
 }
 
+/** Fewer active days than this, and the menus and the practice pages show only what a first week needs. */
+export const SETTLED_DAYS = 3;
+export const isNewcomer = (st: AppState): boolean => activityDays(st).size < SETTLED_DAYS;
+
+/**
+ * Whether a tracking page has anything of the student's in it yet (26 Dec 2026). A new student met about thirty links,
+ * half of them to empty pages; one of these joins the menu's Track list when it has something to show, and waits under
+ * More until then. Nothing is ever hidden for good, and search finds every page on day one.
+ */
+export function hasSomething(st: AppState, page: string): boolean {
+  switch (page) {
+    case "/practice/redo": return st.redo.length > 0;
+    case "/errors": return st.errors.length > 0;
+    case "/words": return st.vocab.length > 0;
+    case "/journal": return st.summaries.length > 0;
+    case "/history": return activityDays(st).size > 0;
+    case "/review": return !isNewcomer(st);
+    default: return true;
+  }
+}
+
 export interface Streak { days: number; activeToday: boolean; shieldsLeft: number; shielded: string[] }
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SectionId } from "../sections/types";
-import { firstStep, fitPlan, FLOOR, split, TIME_BY_WORK, WD_CHOICES, WE_CHOICES, why } from "./fit";
+import { RC_CATALOG } from "../practice/catalog.gen";
+import { firstStep, fitPlan, FLOOR, split, STARTER, TIME_BY_WORK, WD_CHOICES, WE_CHOICES, why } from "./fit";
 
 const LIVE: SectionId[] = ["varc", "dilr"];
 const sum = (r: Record<string, number>) => Object.values(r).reduce((s, n) => s + n, 0);
@@ -49,8 +50,14 @@ describe("a plan that fits you (F82, D116)", () => {
   it("picks the first step from where the student stands", () => {
     expect(firstStep("repeat").to).toBe("/practice/sectional");
     expect(firstStep("some").to).toBe("/today");
-    expect(firstStep("new").to).toBe("/guides/start-here");
-    expect(firstStep("unsure").to).toBe("/guides/start-here");
+    expect(firstStep("new").to).toBe(STARTER);
+    expect(firstStep("unsure").to).toBe(STARTER);
+  });
+
+  it("starts a newcomer on a short, medium passage that is in the library", () => {
+    const s = RC_CATALOG.find((x) => STARTER === "/practice/rc/" + x.id)!;
+    expect(s).toMatchObject({ difficulty: "medium", questions: 4 });
+    expect(s.words).toBe(Math.min(...RC_CATALOG.map((x) => x.words)));
   });
 
   it("makes a whole plan, and two profiles get different ones", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { add, fresh, istDay, MAX_NAMES, merge, pageName, refName, type Batch } from "./usage";
+import { add, fresh, istDay, MAX_NAMES, merge, pageName, refName, visitName, type Batch } from "./usage";
 
 describe("usage counts (D5)", () => {
   it("names pages without ids or query strings", () => {
@@ -30,6 +30,11 @@ describe("usage counts (D5)", () => {
     expect(refName("android-app://com.google.android.gm/", "", "99ile.in")).toBe("com.google.android.gm");
     expect(refName("not a url", "", "99ile.in")).toBe("other");
     expect(refName("", "?ref=bad tag", "99ile.in")).toBe("direct");
+    // Our short links (/ig, /lt) and shared pages carry utm_source; ref wins when a link has both.
+    expect(refName("", "?utm_source=instagram&utm_medium=bio", "99ile.in")).toBe("ref:instagram");
+    expect(refName("https://l.instagram.com/", "?utm_source=linktree", "99ile.in")).toBe("ref:linktree");
+    expect(refName("", "?utm_source=instagram&ref=reel-3", "99ile.in")).toBe("ref:reel-3");
+    expect(refName("https://www.google.com/", "?utm_source=<script>", "99ile.in")).toBe("google.com");
   });
 
   it("adds counts per day and stops taking new names when a list is full", () => {
@@ -57,6 +62,13 @@ describe("usage counts (D5)", () => {
   it("drops batches older than a week or dated in the future", () => {
     const b = (day: string): Batch => ({ day, pages: {}, features: {}, refs: {}, sets: [] });
     expect(fresh([b("2026-11-24"), b("2026-11-25"), b("2026-12-02"), b("2026-12-03")], "2026-12-02").map((x) => x.day)).toEqual(["2026-11-25", "2026-12-02"]);
+  });
+
+  it("names a visit by how long after the first day it falls, never by date or device", () => {
+    const names = ["2026-12-27", "2026-12-28", "2026-12-29", "2027-01-02", "2027-01-03", "2027-01-25", "2027-01-26", "2027-06-01"].map((d) => visitName("2026-12-27", d));
+    expect(names).toEqual(["visit:new", "visit:day-1", "visit:day-2-6", "visit:day-2-6", "visit:day-7-29", "visit:day-7-29", "visit:day-30", "visit:day-30"]);
+    expect(visitName("2026-12-27", "2026-12-20")).toBe("visit:new"); // a clock that was set back
+    names.forEach((n) => expect(n).toMatch(/^[a-z0-9][a-z0-9:_-]{0,59}$/)); // the server's rule
   });
 
   it("counts the day in India", () => {

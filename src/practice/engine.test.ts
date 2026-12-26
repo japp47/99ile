@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../lib/date";
 import { CONTENT } from "./full";
-import { DAILY_EPOCH, dailyPick, rcOfDay, speedSetOfDay, vaKeysOfDay } from "./daily";
+import { DAILY_EPOCH, dailyPick, rcOfDay, SPACED_FROM, speedSetOfDay, vaKeysOfDay } from "./daily";
 import { RC_SETS } from "./rc";
 import { computeStreak } from "./streak";
 import { buildItem, customDrill, DAILY_MIX, parseKey, scoreItem, sentenceAt, sumAt, VA_KINDS, type VaItem } from "./va/build";
@@ -99,6 +99,21 @@ describe("daily rotation stays put when content is added", () => {
     expect(days(SERVED.rc.length).map((d) => rcOfDay(d).id)).toEqual(SERVED.rc);
     expect(days(SERVED.sp.length).map((d) => speedSetOfDay(d).id)).toEqual(SERVED.sp);
     expect(days(SERVED.va.length).map((d) => vaKeysOfDay(d).join(","))).toEqual(SERVED.va);
+  });
+  it("spaces every cycle from 28 Dec 2026: no RC back within 25 days, no VA paragraph within five", () => {
+    const gap = (served: (d: string) => string[], least: number) => {
+      const last = new Map<string, number>();
+      for (let i = 0; i < 300; i++) {
+        const d = addDays(DAILY_EPOCH, i);
+        for (const id of served(d)) {
+          // The first spaced cycle starts within a cycle's length of the date; from there on every gap holds.
+          if (last.has(id) && d >= addDays(SPACED_FROM, 10)) expect(i - last.get(id)!, `${id} on ${d}`).toBeGreaterThanOrEqual(least);
+          last.set(id, i);
+        }
+      }
+    };
+    gap((d) => [rcOfDay(d).id], 25);
+    gap((d) => vaKeysOfDay(d).map((k) => k.split(":")[1]), 5);
   });
   const items = Array.from({ length: 10 }, (_, i) => ({ id: "x" + i }));
   it("brings a new item in at the next cycle after its date, without changing earlier days", () => {

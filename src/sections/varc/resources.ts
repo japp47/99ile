@@ -14,7 +14,7 @@ export const CATEGORIES: Category[] = [
   { id: "b-si", tab: "practice", n: "Sentence insertion", note: "Recent CAT papers ask which gap a given sentence came from. Older banks ask you to complete the paragraph instead, so use questions from 2022 on." },
   { id: "b-cr", tab: "practice", n: "Critical reasoning", note: "CAT no longer asks it, but XAT does. LSAT logical reasoning is the hardest standard practice." },
   { id: "banks", tab: "practice", n: "Mixed question banks", note: "All VA types in one place, for mixed drills once each type feels familiar." },
-  { id: "pyq", tab: "practice", n: "CAT past papers", note: "Memory-based CAT 2026 papers are up; exact ones follow the response sheets in December 2026. Keep them for your mock phase." },
+  { id: "pyq", tab: "practice", n: "CAT past papers", note: "CAT 2026 papers are out too, on Cracku and other coaching sites. Keep the newest ones for your mock phase." },
   { id: "hard", tab: "practice", n: "Harder practice", note: "For the Apply phase from June 2027, once CAT-level RCs feel manageable. XAT verbal is denser than CAT, and LSAT RC is the hardest standard RC there is." },
   { id: "mocks", tab: "practice", n: "Mock tests", note: "You need these from August 2027. Before that, timed past papers do the same job. Pick one series with a large test pool." },
   { id: "curators", tab: "read", n: "Curated reading", note: "Sites that pick good long reads for you, so you spend the time reading instead of searching." },

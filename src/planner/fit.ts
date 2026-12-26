@@ -1,4 +1,7 @@
+import { STARTER } from "../practice/starter";
 import type { SectionId } from "../sections/types";
+
+export { STARTER };
 
 /**
  * A plan that fits you, part 1 (F82, D116; docs/design/personal-plan.md): four answers become each live section's
@@ -72,12 +75,16 @@ export function split(total: number, live: SectionId[], weak: SectionId | null, 
   return out;
 }
 
-/** What the student does first (finding 7): a repeater starts from evidence, a newcomer from the method. */
-export interface FirstStep { kind: "guide" | "today" | "sectional"; label: string; to: string }
+/**
+ * What the student does first (finding 7): a repeater starts from evidence, a newcomer from one short set
+ * (practice/starter.ts). It used to be the Start here guide, so someone who came to practise and answered four
+ * questions was given an article to read (audit, 26 Dec 2026). The guide is still one tap away in Guides.
+ */
+export interface FirstStep { kind: "set" | "today" | "sectional"; label: string; to: string }
 export function firstStep(stand: Stand): FirstStep {
   if (stand === "repeat") return { kind: "sectional", label: "A timed VARC sectional, to see where you stand", to: "/practice/sectional" };
   if (stand === "some") return { kind: "today", label: "Today's plan, as it is", to: "/today" };
-  return { kind: "guide", label: "The Start here guide, then today's plan", to: "/guides/start-here" };
+  return { kind: "set", label: "One short passage with four questions, then today's plan", to: STARTER };
 }
 
 export interface FittedPlan {

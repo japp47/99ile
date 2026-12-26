@@ -11,6 +11,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { mediumDate, todayIso, uid } from "../../lib/date";
 import { readDraft, writeDraft } from "../../lib/draft";
+import { setPage } from "../../lib/meta";
+import { lrName } from "../../lib/titles";
 import { usePref } from "../../lib/prefs";
 import { DI_SLIPS, LR_SLIPS, LR_TIME_SINKS, type LrAttempt, type LrPostMortem } from "../../lib/state";
 import { useStore } from "../../lib/store";
@@ -26,7 +28,7 @@ import { LR_CATALOG } from "../../practice/catalog.gen";
 import { lrRight } from "../../practice/lrcheck";
 import { REPLAY_OF_SET } from "../../practice/replay";
 import { LR_SLIP_LABEL, LR_TIME_LABEL, lrError, lrErrorSrc, recordLr, saveLrPostMortem, scoreLr } from "../../practice/lrattempt";
-import { countSet } from "../../lib/usage";
+import { countFirst, countSet } from "../../lib/usage";
 import { fmtSecs, LETTERS } from "../../practice/record";
 import { isDi, LR_TYPE, lrVersion, type LrDiagram, type LrSet, type LrTable } from "../../practice/types";
 import NotFound from "../NotFound";
@@ -46,6 +48,7 @@ export default function LrPlayer() {
 
 function LrRoute({ set }: { set: LrSet | undefined }) {
   const [sp] = useSearchParams();
+  useEffect(() => { if (set) setPage(lrName(set.title, isDi(set.type))); }, [set]);
   if (!set) return <NotFound />;
   const review = sp.get("review");
   return <Player key={set.id + ":" + (review ?? "") + ":" + (sp.get("n") ?? "")} set={set} reviewId={review} />;
@@ -264,6 +267,7 @@ function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => vo
     const secs = (Date.now() - startAt) / 1000;
     update((st) => recordLr(st, id, set, work.ans, secs, todayIso(), work.unsure.flatMap((u, i) => (u ? [i] : [])), Date.now(), extra));
     // Usage totals (D5): a first try only, since a second is faster and would pull the median down.
+    countFirst(state, "lr");
     if (!state.lrAttempts.some((a) => a.set === set.id)) countSet("lr", set.id, lrVersion(set), secs, scoreLr(set, work.ans).c, n, extra.away);
     setConfirming(false);
     leave.allowNextNavigation();

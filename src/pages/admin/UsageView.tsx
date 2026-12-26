@@ -34,6 +34,8 @@ export default function UsageView() {
             <Stat value={<N v={s.daily.length} />} label={`Days with any count, since ${day(s.from)}`} />
           </div>
 
+          <Coming features={s.features} />
+
           <Section title="Day by day" description="Pages opened and features used, in India's time.">
             {s.daily.length ? (
               <ul className="flex flex-col gap-px overflow-hidden rounded-lg bg-background">
@@ -71,6 +73,26 @@ export default function UsageView() {
         </>
       )}
     </div>
+  );
+}
+
+/** The counts that say whether visitors become students and come back (lib/usage.ts, visitName and countFirst). */
+const COMING: [string, string[]][] = [
+  ["First visits", ["visit:new"]],
+  ["Finished a first set", ["first:rc", "first:lr", "first:va", "first:cr"]],
+  ["Back the next day", ["visit:day-1"]],
+  ["Back within a week", ["visit:day-2-6"]],
+  ["Back within a month", ["visit:day-7-29"]],
+  ["Back after a month", ["visit:day-30"]],
+];
+function Coming({ features }: { features: UsageNamed[] }) {
+  const of = (names: string[]) => features.filter((f) => names.includes(f.name)).reduce((a, f) => a + f.n, 0);
+  return (
+    <Section title="From a visit to a habit" description="Days a device came back, counted once a day. Totals only: these are visits, not named students, so compare weeks rather than reading them as a share.">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg bg-card p-5 sm:grid-cols-3 sm:p-6">
+        {COMING.map(([label, names]) => <Stat key={label} value={<N v={of(names)} />} label={label} />)}
+      </div>
+    </Section>
   );
 }
 

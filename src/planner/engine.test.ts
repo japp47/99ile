@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { addDays } from "../lib/date";
 import { blankState, normalize } from "../lib/state";
+import { SECTION_BY_ID } from "../sections";
 import { VARC } from "../sections/varc";
+import { wanted } from "./auto";
 import { buildDay, carryId, carryInfo, defaultMin, doneKey, markBlockDone, missedDays, skipCarry } from "./engine";
+import { goFor } from "./go";
 import { PLAN_START } from "../data/exam";
 
 /** A student who started with the plan, on 17 October 2026: these days fall on their road. */
 const fromStart = () => { const s = blankState(); s.since = PLAN_START; return s; };
+const DILR = SECTION_BY_ID.dilr;
 const WEEKDAY = "2026-10-19"; // Monday, Foundation phase
 const SATURDAY = "2026-10-24";
 const sum = (bl: { mins: number }[]) => bl.reduce((s, b) => s + b.mins, 0);
@@ -33,9 +38,9 @@ describe("buildDay", () => {
     }
   });
   it("keeps the core task when time is short", () => {
-    const bl = buildDay(VARC, fromStart(), WEEKDAY, 15, opts);
+    const bl = buildDay(VARC, fromStart(), WEEKDAY, 12, opts);
     expect(bl).toHaveLength(1);
-    expect(bl[0].pri).toBe(1);
+    expect(bl[0]).toMatchObject({ pri: 1, ptype: "RC" });
   });
   it("adds extra blocks when there is more time", () => {
     const bl = buildDay(VARC, fromStart(), WEEKDAY, 150, opts);
@@ -44,11 +49,33 @@ describe("buildDay", () => {
   it("plans nothing on a rest day", () => {
     expect(buildDay(VARC, fromStart(), WEEKDAY, 0, opts)).toEqual([]);
   });
-  it("switches the weekend core from the course to the book once the course is ticked", () => {
-    const st = fromStart();
-    expect(buildDay(VARC, st, SATURDAY, 120, opts)[0].id).toBe("course");
+  it("offers the course as an extra on a long weekend, never as the core, and the book once the course is ticked", () => {
+    const st = fromStart(), ids = () => buildDay(VARC, st, SATURDAY, 180, opts).map((b) => b.id);
+    expect(buildDay(VARC, st, SATURDAY, 120, opts)[0]).toMatchObject({ id: "rc1", pri: 1 });
+    expect(ids()).toContain("course");
     st.ticks.gejo = 1;
-    expect(buildDay(VARC, st, SATURDAY, 120, opts)[0].id).toBe("book1");
+    expect(ids()).toContain("book1");
+    expect(ids()).not.toContain("course");
+  });
+  it("leads every Foundation and Build day with practice on this site, except a past-paper Saturday", () => {
+    for (let i = 0; i < 150; i++) {
+      const d = addDays("2027-01-04", i), st = fromStart(), core = buildDay(VARC, st, d, 60, opts).find((b) => b.pri === 1)!;
+      if (core.kind !== "paper") expect(goFor(core, st, d)?.to, `${d} ${core.name}`).toMatch(/^\/practice\/(rc|va)/);
+    }
+  });
+  // The library held 55 RCs, 47 LR and 12 DI sets on 26 Dec 2026. A plan that asks for more new sets than this runs a
+  // daily student out of them in weeks; raise the ceilings only when the library has grown.
+  it("asks for at most eight new passages and eight new sets a week in Foundation and Build", () => {
+    for (let w = 0; w < 20; w++) {
+      let rc = 0, sets = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays("2027-01-04", w * 7 + i), st = fromStart(), we = [0, 6].includes(new Date(d + "T12:00Z").getUTCDay());
+        buildDay(VARC, st, d, we ? 80 : 40, opts).filter((b) => b.ptype === "RC").forEach((b) => (rc += wanted(b.name)));
+        buildDay(DILR, st, d, we ? 40 : 20, opts).filter((b) => b.go === "lr-next" || b.go === "di-next").forEach(() => sets++);
+      }
+      expect(rc, `RCs in week ${w + 1}`).toBeLessThanOrEqual(8);
+      expect(sets, `sets in week ${w + 1}`).toBeLessThanOrEqual(8);
+    }
   });
   it("serves the next unlogged past paper on a Build phase paper Saturday", () => {
     const st = fromStart();

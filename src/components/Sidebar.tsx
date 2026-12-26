@@ -9,14 +9,15 @@ import { useStore } from "../lib/store";
 import { whenIdle } from "../lib/idle";
 import { doneMinutes } from "../planner/done";
 import type { AppState } from "../lib/state";
+import { hasSomething } from "../practice/streak";
 import { SECTIONS } from "../sections";
 import { IconBook, IconChart, IconClock, IconExam, IconFlag, IconHistory, IconHome, IconJournal, IconMegaphone, IconPanel, IconMistake, IconPen, IconRedo, IconSliders, IconToday, IconTrophy, IconWeek, IconWords } from "./Icons";
 import { PRACTICE_PATH, SiteNavLink, type SiteNavItem } from "./SiteHeader";
 
 /**
  * The sidebar, version 2 (D65, docs/design/sidebar-v2.md): the places used every day with icons and what is waiting
- * there (the day's ring on Today, the redo queue's due count), the three sections as tiles, the tracking pages, and the
- * occasional ones folded under More. One card-toned pill marks the current place and slides to the next one. Collapsed,
+ * there (the day's ring on Today, the redo queue's due count), the three sections as tiles, the tracking pages that have
+ * something in them (practice/streak.ts, hasSomething), and the rest folded under More. One card-toned pill marks the current place and slides to the next one. Collapsed,
  * the sidebar shows only the logo, search and its bottom controls (owner, 30 Oct 2026), so none of this renders.
  */
 
@@ -45,6 +46,9 @@ export const MORE: Item[] = [
   { to: "/roadmap", label: "What's coming", Icon: IconFlag }, { to: "/settings", label: "Settings and backup", Icon: IconSliders },
 ];
 export const SECTION_ITEMS: SiteNavItem[] = SECTIONS.map((s) => ({ to: "/" + s.id, label: s.short, soon: s.status === "soon", end: true }));
+
+/** The tracking pages with something in them, and those still empty, which wait at the top of More. */
+export const trackFor = (st: AppState): { track: Item[]; waiting: Item[] } => ({ track: TRACK.filter((t) => hasSomething(st, t.to)), waiting: TRACK.filter((t) => !hasSomething(st, t.to)) });
 
 /** Practice's own redo page is a Practice address too, but in the sidebar the Redo queue item owns it. */
 const isRedo = (p: string) => p.startsWith("/practice/redo");
@@ -110,12 +114,15 @@ const ROW_ON = "font-semibold text-foreground [&_svg]:text-primary";
 /** The expanded list, also the phone menu's list. */
 export function SidebarNav({ onPick }: { onPick?: () => void }) {
   const { pathname } = useLocation();
+  const { state } = useStore();
   const w = useWaiting();
-  const inMore = MORE.some((m) => pathname.startsWith(m.to));
+  const { track, waiting } = useMemo(() => trackFor(state), [state]);
+  const more = [...waiting, ...MORE];
+  const inMore = more.some((m) => pathname.startsWith(m.to));
   const [moreOpen, setMoreOpen] = usePref("navMore", false);
   const showMore = moreOpen || inMore;
   const box = useRef<HTMLElement>(null), pill = useRef<HTMLSpanElement>(null);
-  usePill(box, pill, [pathname, showMore]);
+  usePill(box, pill, [pathname, showMore, track.length]);
 
   const row = (it: Item) => {
     const item = it.to === "/practice" && isRedo(pathname) ? { ...it, match: undefined, end: true } : it;
@@ -145,10 +152,12 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
         ))}
       </div>
 
-      <div className="flex flex-col gap-0.5">
-        <span className="px-3.5 pb-1.5 text-sm font-medium text-muted-foreground">Track</span>
-        {TRACK.map(row)}
-      </div>
+      {track.length > 0 && (
+        <div className="flex flex-col gap-0.5">
+          <span className="px-3.5 pb-1.5 text-sm font-medium text-muted-foreground">Track</span>
+          {track.map(row)}
+        </div>
+      )}
 
       <div className="flex flex-col gap-0.5">
         <button type="button" onClick={() => setMoreOpen(!showMore)} aria-expanded={showMore} aria-controls="nav-more"
@@ -156,7 +165,7 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
           More<ChevronDown className={cn("size-4 transition-transform duration-200 motion-reduce:transition-none", showMore && "rotate-180")} aria-hidden />
         </button>
         {showMore && (
-          <div id="nav-more" className="flex flex-col gap-0.5">{MORE.map(row)}</div>
+          <div id="nav-more" className="flex flex-col gap-0.5">{more.map(row)}</div>
         )}
       </div>
     </nav>

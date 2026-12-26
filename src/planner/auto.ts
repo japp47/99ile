@@ -12,10 +12,10 @@ import { buildDay, budgetFor, markBlockDone, type PlacedBlock } from "./engine";
  * drill. Each block is ticked once at most: `auto` remembers it, so a block the student unticks stays unticked.
  */
 
-/** How many of a kind a block asks for, from its name ("Three RCs", "Two LR sets", "Timed RC pair"). */
+/** How many of a kind a block asks for, from its name ("Three RCs", "Two LR sets", "Timed RC pair", "A second LR set"). */
 export function wanted(name: string): number {
   if (/\bthree\b/i.test(name)) return 3;
-  if (/\b(two|pair)\b/i.test(name)) return 2;
+  if (/\b(two|pair|second)\b/i.test(name)) return 2;
   return 1;
 }
 
@@ -54,6 +54,8 @@ export function siteWork(b: Pick<PlacedBlock, "id" | "name" | "ptype" | "go">, s
     const run = st.lrDrills.find((r) => r.d === d && r.kind === DRILL_OF[b.go!]);
     return run ? `${run.items.filter((i) => i.ok).length} of ${run.items.length} right` : null;
   }
+  if (b.id === "x-article") return st.rcAttempts.some((a) => a.d === d && a.set.startsWith("art-")) ? "Your own article's set" : null;
+  if (b.id === "redo") return st.practice.some((p) => p.d === d && p.sec === "VARC" && p.src === REDO_SRC) ? "Redone on the site" : null;
   if (b.id === "retake") {
     // A retake: an LR set taken again that day, or LR questions answered from the redo queue.
     const before = new Set(st.lrAttempts.filter((a) => a.d < d).map((a) => a.set));

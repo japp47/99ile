@@ -2,7 +2,7 @@
 
 Checks that the spec (`docs/feature.md`), the plan (`docs/plan.md`, `docs/architecture.md`) and the code agree, before the next step is built.
 Redo this check at the start of each step; add findings at the top of section 3 with the date.
-Last updated 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built). Before that, 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
+Last updated 27 Dec 2026 (live-site audit and fixes: A207 to A217, D122 to D126). Before that, 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built); 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
 
 ---
 
@@ -76,6 +76,36 @@ The research is a product review (sections 1 to 8), a backend plan, and a note o
 Thinking practice (Arcade, Manager Lab, DILR and Quant ideas), community, and reminders. **Adopted** as F56 to F78 with these changes: CAT Coach first, nothing moves DILR or Quant; the Arcade is one daily puzzle in four DILR-like kinds, generated and proved unique by code; Manager Lab becomes the manager track after CAT 2027, in two seasons (getting in, then ready for the MBA), with PI, GD and MBA-ready basics added; community starts from discussions under our own questions with a spoiler gate, then the doubt forum, then private groups, public communities last; reminders go to the inbox first and web push only where it works. **Not adopted:** Sudoku and chess, direct messages, a social feed, image uploads at first, public communities at launch, more than one reminder a day.
 
 ## 3. Consistency check: spec vs plan vs code
+
+### 27 Dec 2026, the live site audited as a new student, and fixed (D122 to D126; research `reports/What 99ile builds and markets first.md`)
+
+The owner asked for every fix before the next feature (Hold or Switch, F113). All built on `fix/live-site-audit` (4n-3 in `docs/implement.md`).
+
+| # | Finding | Impact | Fix (where) |
+|---|---|---|---|
+| A207 | Every shared link showed the same title, sentence and picture, because one `index.html` answers every address | A set sent on WhatsApp or posted on Reddit looked like an advert for the home page | One HTML file per public page, written after the build, and eight share pictures (`lib/pages.ts`, `scripts/pages.ts`, `scripts/og.html`) |
+| A208 | The Replay clip's preview never loaded: the CSP had no `media-src`, so `blob:` video was refused | The one thing made to be shared looked broken | `media-src 'self' blob:` in all three policies |
+| A209 | The Arena's sets ran off a phone's screen; two DI sets pushed the page sideways | Text could not be read; the page slid | One-column grid; the screen-reader table wrapped, since a table ignores `sr-only`'s width. All 59 sets checked at 390 px |
+| A210 | Nothing said whether visitors come back | No way to know if any change works | One count a day of how long since the first visit, in five wide buckets, worked out on the device (`visitName`); first set, clips and articles counted. The API already allows the names |
+| A211 | Links with `utm_source` were counted as the site they came from, or as nothing | Our own posts could not be told apart | `refName` reads `ref`, then `utm_source` |
+| A212 | "Prepare for CAT 2027, one day at a time" could be any coaching site's line | A visitor could not say what is different here | "Stuck between two options?", and a real question to answer right under it (`home/prove.ts`) |
+| A213 | The setup ended on a four-minute article | Someone who came to practise was given reading | The first step is the shortest passage (`practice/starter.ts`) |
+| A214 | A daily student ran out of RC on 13 Feb, LR on 9 Feb and DI on 12 Feb (simulated from 4 Jan); a passage could return after 3 days | Regulars leave when the plan repeats | One RC and one set a day, repeats spaced to about 27 days, past CAT sets and named retakes after ours: RC to 13 Mar, LR to 20 Mar, DI to 19 Feb and then 12 past sets. **After mid-March the plan needs about 5 to 7 new RCs, 4 LR and 3 DI a week** |
+| A215 | "Your week in review is ready" greeted first-time visitors | An empty page on day one | `reviewReady` needs an active day in that week |
+| A216 | A new student met about thirty links, half to empty pages; search did not know the Arena, Replay, Article to RC or any drill | The three things only 99ile has were the hardest to find | Tracking pages join the menu when they hold something; practice pages fold the minor rows for the first three days; search lists every tool |
+| A217 | Roadmap, updates and section text were from November (Article to RC under "Later", DI "through December") | The site looked unattended | Rewritten; CAT 2026 facts re-checked 26 Dec, all but XAT and SNAP dates as "reported" |
+
+**D122.** Each public page is a real file with its own head. The body stays the app's: this is for link previews and search titles, not a second rendering of the content. Sets get a file but stay out of the sitemap, because their text is drawn by script.
+
+**D123.** The home page's promise is the moment between two options, and the page lets a visitor try it before it explains anything. The year stays, in the line below, where the switch still animates (D93).
+
+**D124.** What the plan deals is ours first and lasts: one RC and one logic or data set a day, a second set only on Sundays, no repeat inside three weeks, then named past CAT sets and retakes. Courses and books are extras, never the core.
+
+**D125.** A visit is counted once a day per device as new, 1, 2 to 6, 7 to 29 or 30 and more days after the first. The dates never leave the device and the bucket is too wide to follow one person. Say so on the privacy page.
+
+**D126.** For fewer than three active days the menu and practice pages show the short list. Nothing is removed: everything is under one "More" and in search.
+
+**Still open:** Cloudflare's own analytics script is blocked by our CSP on every page (owner: turn it off in Cloudflare, or it fills the console); ten testers (A90); whether to drop D121's score calculator.
 
 ### 2 Dec 2026, after CAT 2026: stale pages, the re-plan and the USP (D117 to D120; research `reports/After CAT 2026 what 99ile builds.md`)
 

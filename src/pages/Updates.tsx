@@ -13,7 +13,7 @@ import { useGsap } from "../lib/motion";
  */
 
 const STATUS = { official: ["Official", "success"], reported: ["Reported", "warning"], expected: ["Expected", "warning"], tip: ["Tip", "default"] } as const;
-const EXAMS = ["All", ...new Set(UPDATES.map((u) => u.exam))];
+const EXAMS = ["All", ...(["CAT", "XAT", "SNAP", "NMAT", "Other"] as const).filter((x) => UPDATES.some((u) => u.exam === x))];
 /** The filter's tabs, each with how many updates it holds. */
 const TABS = EXAMS.map((id) => ({ id, label: id, count: id === "All" ? UPDATES.length : UPDATES.filter((u) => u.exam === id).length }));
 const MONTH = new Intl.DateTimeFormat("en-IN", { month: "short" });

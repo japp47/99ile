@@ -57,6 +57,7 @@ export default function ArticleWatcher() {
             words: p.paras.reduce((t, x) => t + words(x), 0), dropped: j.set!.dropped, questions: j.set!.questions.map((q) => ({ ...q, lines: q.lines ?? [] })), summary: j.set!.summary });
         });
         saveArticleText(id, p.paras);
+        void import("../lib/usage").then((m) => m.countFeature("article:made"));
         done(id, title);
         return;
       }

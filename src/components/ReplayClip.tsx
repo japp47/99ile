@@ -8,6 +8,8 @@ import { bestWay, makeVideo, type Made, type Way } from "./clipEncode";
 import { clipScenes, ENDING, FPS, type ClipEnding } from "../practice/clip";
 import type { BoardGroup, ReplayPuzzle, TrailStep } from "../practice/replay";
 import type { GridModel } from "../practice/solver";
+import { SITE_URL } from "../lib/domain";
+import { countFeature } from "../lib/usage";
 
 /**
  * "Make a clip" (F101, docs/design/replay-clips.md): a Replay as a 9:16 video or a picture, made in the browser.
@@ -65,6 +67,7 @@ export default function ReplayClip({ p, m, groups, trail, open, onOpenChange }: 
     try {
       const made = await makeVideo(way, { canvas, paint, frames: timing.frames, fps: FPS, signal: stop.current.signal, onProgress: (done) => setPhase({ at: "making", done }) });
       setPhase({ at: "made", made, url: URL.createObjectURL(made.blob) });
+      countFeature("clip:made");
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
       setPhase({ at: "failed", why: (e as Error).message || "The browser stopped making the video." });
@@ -87,7 +90,12 @@ export default function ReplayClip({ p, m, groups, trail, open, onOpenChange }: 
   const made = phase.at === "made" ? phase.made : null;
   const file = made ? new File([made.blob], name(made.kind), { type: made.blob.type }) : null;
   const canShare = !!file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
-  const share = () => { if (file) void navigator.share({ files: [file], title: p.title }).catch(() => undefined); };
+  // The link goes with the video: without it, whoever watched had no way to open the set (audit, 26 Dec 2026).
+  const page = `${SITE_URL}/practice/replay/${p.id}?ref=clip`;
+  const words = `${ending === "tease" ? "Can you place the last one?" : "Solved, clue by clue."} ${p.title}: ${page}`;
+  const share = () => { if (file) void navigator.share({ files: [file], title: p.title, text: words }).then(() => countFeature("clip:shared"), () => undefined); };
+  const [copied, setCopied] = useState(false);
+  const copy = () => void navigator.clipboard.writeText(page).then(() => { setCopied(true); countFeature("clip:link"); setTimeout(() => setCopied(false), 2500); }, () => undefined);
 
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) stop.current?.abort(); onOpenChange(o); }}>
@@ -129,6 +137,7 @@ export default function ReplayClip({ p, m, groups, trail, open, onOpenChange }: 
             {made && <Button variant={canShare ? "secondary" : "default"} onClick={() => save(made.blob, name(made.kind))}>Save the video</Button>}
             {phase.at === "failed" && <Button variant="secondary" onClick={reset}>Try again</Button>}
             <Button variant={way?.by === "none" ? "default" : "ghost"} onClick={picture} disabled={!fonts}>Save a picture</Button>
+            {(made || way?.by === "none") && <Button variant="ghost" onClick={copy}>{copied ? "Link copied" : "Copy the link"}</Button>}
           </div>
 
           {/* The clip itself, on a tray so its edges show against the panel. It never plays by itself. */}

@@ -2,7 +2,7 @@
 
 Branch-by-branch work for the features in `docs/feature.md`, in the order of `docs/plan.md`.
 Each entry is small enough for one pull request. The owner commits and pushes; each entry gives the branch and the commit message.
-Last updated 2 Dec 2026 (4n-1, after CAT 2026). Before that, 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
+Last updated 27 Dec 2026 (4n-3, the live-site fixes). Before that, 2 Dec 2026 (4n-1, after CAT 2026) and 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
 
 **Every branch, before it is called done:**
 - `npm run typecheck`, `npm test`, `npm run build`, `npm run size` (and `npm run catalog` after content changes).
@@ -375,6 +375,20 @@ Full entries are written here when a step comes within two steps of being built:
 
 ### 4a. Logical reasoning first (D37)
 **4a.1 LR set format and content, built 24 Oct 2026** on `feat/lr-sets`: `LrSet` and `LR_TYPE` in `practice/types.ts`; `content/lr/<type>.json` (one file per type) joined in `practice/lr/index.ts`; `loadLrFile` in `bank.ts`; `Need.lr` and `Content.lrSets` in `content.ts`; `LR_CATALOG` and `LR_FILE` from `npm run catalog`; `titaMatches` and `lrRight` in `practice/lrcheck.ts`. Tests: every set's shape and answers (`content.test.ts`), file and catalog agreement, the import guard, typed-answer matching. One original example set (`arr-round-table`).
+
+### 4n-3. The live-site fixes (feature F112, D122 to D126), built 27 Dec 2026
+`fix/live-site-audit` · `feat: give every page its own link preview, make practice last, and show a visitor what is different`
+Why: an audit of the live site as a new student (A207 to A217); the owner asked for every fix before the next feature.
+Data: one new localStorage key, `cat-prep-usage-seen` (first and last day, never sent). No migration, no API change.
+Files:
+- Link previews: `src/lib/titles.ts`, `src/lib/pages.ts`, `src/lib/meta.ts`, `scripts/pages.ts`, `scripts/og.html`, `scripts/og.mjs`, `public/og/`, `index.html`, `vite.config.ts` (pictures stay out of the offline cache), `src/lib/seo.ts`; the RC, LR and Replay players and Guides name their own tab.
+- Phones and clips: `public/_headers`, `Arena.tsx`, `DiChart.tsx`, `ReplayClip.tsx`.
+- Counting: `src/lib/usage.ts`, the four players, `ArticleWatcher.tsx`, `UsageView.tsx`, `Privacy.tsx`.
+- The plan: `sections/varc/plan.ts`, `sections/dilr/plan.ts`, `planner/go.ts`, `planner/auto.ts`, `planner/fit.ts`, `practice/daily.ts` (`SPACED_FROM`), `practice/weekopen.ts`.
+- First days: `practice/streak.ts`, `Sidebar.tsx`, `practice/rows.tsx` (`Rest`), `VarcPractice.tsx`, `DilrPractice.tsx`, `SearchPalette.tsx`.
+- Home: `Home.tsx`, `home/More.tsx`, `home/prove.ts`. Text: `roadmap.ts`, `updates.ts`, `exam.ts`, `sections/index.ts`.
+Tests: `titles.test.ts`, `pages.test.ts`, `prove.test.ts`, `streak.test.ts`, and new cases in the seo, usage, search, week, engine, go, auto, fit and plan tests.
+Done when: the checks pass; `dist` holds 155 pages; no set overflows at 390 px; the clip plays under the real CSP. **By hand after deploy:** paste a set's link into WhatsApp and see its own title and picture; `/admin` Usage shows "From a visit to a habit" filling from the next day.
 
 ### 4n-2. Usage counts (feature F49, D5), built 2 Dec 2026
 `feat/usage-counts` (or with `chore/after-cat-2026`) · `feat: count how the site is used as daily totals with no ids, and show them on the admin page`

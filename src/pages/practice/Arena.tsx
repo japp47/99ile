@@ -377,7 +377,7 @@ function Look({ d, setD, sets, onSubmit }: { d: Draft; setD: (f: (p: Draft) => D
       <PickStrip d={d} sets={sets} onOpen={(id) => setD((p) => ({ ...p, open: id, seen: [...new Set([...(p.seen ?? []), p.open, id])] }))} />
       {looked >= LOOK_NUDGE && <p className="-mt-2 text-base text-muted-foreground">Most toppers start solving by now.</p>}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
         <div className="flex flex-col gap-4 lg:order-1">
           <SetText set={open} />
           <section className="flex flex-col gap-3 rounded-lg bg-card px-5 py-5 sm:px-7" aria-label="The questions">

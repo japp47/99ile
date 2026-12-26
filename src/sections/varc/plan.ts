@@ -60,8 +60,22 @@ function practice(id: string, name: string, m: number, mm: number, pri: number, 
   if (links.some(([, u]) => u === L.crVA)) here.push(["VA drill here", "/practice/va"]);
   return B(id, name, m, mm, pri, ord, desc, [...here, ...links], { kind: "practice", ptype });
 }
+/** The course or the book, for a student with time left: practice on this site is the core, these are the extra. */
+const teach = (ctx: PlanCtx, ord: number): Block => ctx.ticks.gejo
+  ? B("book1", "Arun Sharma VARC book, next chapter", 45, 25, 0, ord, "Level 1 exercises first, then Level 2. Check every answer and note why the wrong options fail.", [["Find the book", L.arun]])
+  : B("course", "Gejo's VARC course, next module", 45, 25, 0, ord, "One free module with notes. When all 17 are done, tick the course in VARC, Learn, and this block switches to the prep book.", [["Open the course", L.gejo]]);
+const redoBlock = (m: number, mm: number, pri: number, ord: number): Block =>
+  B("redo", "Redo what you missed", m, mm, pri, ord, "The questions due today, answered again without looking back. With none due, re-read your last wrong answers and say why each one looked right.", [["Redo queue", "/practice/redo"], ["Error log", "/errors"]]);
+/** A set from the student's own reading (F34): it never runs out, and it uses none of the library. */
+const ownArticle = (ord: number): Block =>
+  B("x-article", "Turn today's article into an RC set", 20, 15, 0, ord, "Paste the article you just read and answer four questions on it, each with the line that decides it.", [["Make an RC set", "/practice/article"], ["Chrome extension", "/extension"]], { go: "/practice/article" });
 const book = (ord: number): Block => B("x-book", "Book from the reading list", 30, 20, 0, ord, "Read for the habit. No notes needed.", [["Reading list", L.readList]]);
 
+/**
+ * VARC's day plan. The core block is always practice on this site, and new passages are paced to the library: one RC a
+ * day in Foundation (the RC of the day), five or six a week in Build. It used to ask for eleven a week and led with an
+ * article or an outside course, so a daily student had read every passage in about six weeks (audit, 26 Dec 2026).
+ */
 export function varcTemplate(d: string, ctx: PlanCtx): DayTemplate {
   const info = phaseIn(ctx.road, d);
   if (info.kind !== "phase") return { base: [], extra: [] };
@@ -72,26 +86,26 @@ export function varcTemplate(d: string, ctx: PlanCtx): DayTemplate {
 
   if (ph === 1) {
     if (!we) {
-      base = [readBlock(d, early, 30, 15, 1, 1),
-        practice("rc1", "One RC, untimed", 20, 10, 2, 2, "RC", "Take your time. After answering, write why each wrong option is wrong.", [["Cracku RC bank", L.crRC]]),
+      base = [practice("rc1", "One RC, untimed", 20, 10, 1, 1, "RC", "Take your time, and mark the line that proves each answer. Then read why each wrong option is wrong.", [["Cracku RC bank", L.crRC]]),
+        readBlock(d, early, 30, 15, 2, 2),
         vocabBlock(10, 5, 3, 3, 1)];
     } else {
-      const core = ctx.ticks.gejo
-        ? B("book1", "Arun Sharma VARC book, next chapter", 45, 25, 1, 1, "Level 1 exercises first, then Level 2. Check every answer and note why the wrong options fail.", [["Find the book", L.arun]])
-        : B("course", "Gejo's VARC course, next module", 45, 25, 1, 1, "One module with notes. When all 17 are done, tick the course in VARC, Learn, and this block switches to the prep book.", [["Open the course", L.gejo]]);
-      base = [core, readBlock(d, early, 40, 20, 2, 2, true),
-        practice("rc3", "Three RCs, untimed", 40, 15, 3, 3, "RC", "Untimed. Before reading the options, say the main idea in one line.", [["Cracku RC bank", L.crRC]]),
-        vocabBlock(25, 10, 4, 4, 1)];
+      base = [practice("rc1", "One RC, untimed", 20, 10, 1, 1, "RC", "Before reading the options, say the main idea in one line. Then mark the line that proves each answer.", [["Cracku RC bank", L.crRC]]),
+        readBlock(d, early, 40, 20, 2, 2, true),
+        g === 6
+          ? practice("vafirst", "VA drill, untimed", 20, 12, 3, 3, "Para summary", "One question of each kind first, then the rest. Read the explanation of every one, right or wrong.", [["Cracku VA bank", L.crVA]])
+          : redoBlock(20, 10, 3, 3),
+        vocabBlock(20, 10, 4, 4, 1)];
     }
-    extra = [B("x-read", "Second article, different genre", 20, 15, 0, 5, "Pick a genre you find hard.", [["Bharath's Reading List", L.bharath], ["Arts & Letters Daily", ALDAILY]]),
+    extra = [...(we ? [teach(ctx, 5)] : []), ownArticle(5), B("x-read", "Second article, different genre", 20, 15, 0, 5, "Pick a genre you find hard.", [["Bharath's Reading List", L.bharath], ["Arts & Letters Daily", ALDAILY]]),
       practice("x-rc", "One more untimed RC", 20, 15, 0, 6, "RC", "Same method as above.", [["Cracku RC bank", L.crRC]]),
       book(7), errBlock(15, 10, 0, 8)];
   } else if (ph === 2) {
     if (!we) {
       const drills: Record<number, Block> = {
-        1: practice("drill", "RC drill: main idea and tone", 30, 20, 1, 1, "RC", "Two RCs, about 8 minutes each. Before the options, write the main idea in one line.", [["Cracku RC bank", L.crRC]]),
+        1: practice("drill", "RC drill: main idea and tone", 25, 15, 1, 1, "RC", "One RC in about 8 minutes. Before the options, write the main idea in one line; afterwards, compare it with ours.", [["Cracku RC bank", L.crRC]]),
         2: practice("drill", "Para jumble drill", 30, 20, 1, 1, "Para jumble", "8 questions. Find the opener, lock the mandatory pairs, then build the chain.", [["Cracku VA bank", L.crVA], ["Cracku PJ bank", L.crPJ]]),
-        3: practice("drill", "RC drill: inference", 30, 20, 1, 1, "RC", "Two RCs. For each correct inference, point to the line that supports it.", [["Cracku RC bank", L.crRC]]),
+        3: practice("drill", "RC drill: inference", 25, 15, 1, 1, "RC", "One RC in about 8 minutes. Mark the line that supports each inference before you submit.", [["Cracku RC bank", L.crRC]]),
         4: practice("drill", "Para summary and odd sentence out", 30, 20, 1, 1, "Para summary", "5 summaries and 5 odd-sentence questions. Paraphrase first, then read the options.", [["Cracku VA bank", L.crVA]]),
         5: practice("drill", "Sentence insertion and one RC", 30, 20, 1, 1, "Sentence insertion", "5 sentence insertion questions, then one RC.", [["Cracku VA bank", L.crVA], ["Cracku RC bank", L.crRC]]),
       };
@@ -99,15 +113,15 @@ export function varcTemplate(d: string, ctx: PlanCtx): DayTemplate {
     } else if (g === 6 && weekIndex(d) % 2 === 0) {
       base = [paperBlock(PRACTICE_PAPERS, "Timed paper", 40, 1, 1, ctx), analysisBlock(50, 25, 2, 2), readBlock(d, early, 40, 20, 3, 3, true), vocabBlock(20, 10, 4, 4, 2)];
     } else if (g === 6) {
-      base = [B("book2", "Arun Sharma VARC book, Level 2 or 3 chapter", 45, 25, 1, 1, "Work the exercises timed. Review every wrong option.", [["Find the book", L.arun]]),
-        practice("rcset", "Three RCs, 8 minutes each", 40, 25, 2, 2, "RC", "Timed. Review each wrong option afterwards.", [["Cracku RC bank", L.crRC]]),
+      base = [practice("rcset", "Two RCs, 8 minutes each", 35, 20, 1, 1, "RC", "Timed. Review each wrong option afterwards.", [["Cracku RC bank", L.crRC]]),
+        B("book2", "Arun Sharma VARC book, Level 2 or 3 chapter", 45, 25, 2, 2, "Work the exercises timed. Review every wrong option.", [["Find the book", L.arun]]),
         readBlock(d, early, 40, 20, 3, 3, true), errBlock(25, 10, 4, 4)];
     } else {
-      base = [practice("rcset", "Three RCs, 8 minutes each", 40, 25, 1, 1, "RC", "Timed. Review each wrong option afterwards.", [["Cracku RC bank", L.crRC]]),
+      base = [practice("rcset", "Two RCs, 8 minutes each", 35, 20, 1, 1, "RC", "Timed. Review each wrong option afterwards.", [["Cracku RC bank", L.crRC]]),
         practice("vaset", "VA set, 10 questions", 30, 15, 2, 2, "Para jumble", "Mix all four VA types. Log the type that cost you most.", [["Cracku VA bank", L.crVA]]),
         readBlock(d, early, 50, 20, 3, 3, true), errBlock(30, 10, 4, 4)];
     }
-    extra = [practice("x-rc", "Extra RC set", 25, 15, 0, 5, "RC", "Two RCs, timed.", [["Cracku RC bank", L.crRC]]),
+    extra = [ownArticle(5), practice("x-rc", "One more RC, timed", 25, 15, 0, 5, "RC", "8 minutes, then review every option.", [["Cracku RC bank", L.crRC]]),
       practice("x-pj", "Para jumble drill, 5 questions", 15, 10, 0, 6, "Para jumble", "TITA, so Practice until it is automatic.", [["Cracku VA bank", L.crVA]]),
       errBlock(15, 10, 0, 7), book(8)];
   } else if (ph === 3) {

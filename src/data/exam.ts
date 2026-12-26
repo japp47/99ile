@@ -171,7 +171,7 @@ export interface ExamSection {
 
 /** Pattern used in CAT 2024 and CAT 2025. Confirm against the CAT 2027 notification. */
 export const CAT_PATTERN: ExamSection[] = [
-  { id: "varc", name: "Verbal Ability and Reading Comprehension", questions: 24, minutes: 40, notes: "16 RC questions over 4 passages, 8 VA. The VA mix changes each year across para summary, sentence insertion, odd sentence out and para jumbles." },
+  { id: "varc", name: "Verbal Ability and Reading Comprehension", questions: 24, minutes: 40, notes: "16 RC questions over 4 passages, 8 VA. The VA mix changes each year: in CAT 2026, by coaching sites' solved papers, para jumbles, a cloze with four blanks and para summaries, with no odd sentence out." },
   { id: "dilr", name: "Data Interpretation and Logical Reasoning", questions: 22, minutes: 40, notes: "Five sets since CAT 2024: three of 4 questions and two of 5. Picking the two or three to solve matters more than speed." },
   { id: "quant", name: "Quantitative Ability", questions: 22, minutes: 40, notes: "Arithmetic and algebra carry the most weight, then geometry, numbers and modern maths." },
 ];

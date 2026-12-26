@@ -39,6 +39,9 @@ function varcToday(st: { rcAttempts: RcAttempt[]; vaAttempts: VaAttempt[]; redo:
 /** The practice page's next set: the next LR set, then the next DI set once every LR set is tried. */
 const nextLr = (lr: Parameters<typeof nextLrSet>[0]) => nextLrSet(lr) ?? nextDiSet(lr);
 
+/** "in January 2027" as a label of its own. */
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
 const isSection = (x: string | undefined): x is SectionId => !!x && x in SECTION_BY_ID;
 
 export default function PracticeHub() {
@@ -61,7 +64,7 @@ function Hub({ sec }: { sec: SectionDef }) {
   const status: Record<SectionId, { text: string; due: boolean }> = {
     varc: { text: left ? `${left} left today` : "Done for today", due: left > 0 },
     dilr: lrRedoDue ? { text: `${lrRedoDue} to redo`, due: true } : { text: `${LR_ORDER.length} sets${tried ? `, ${tried} tried` : ""}`, due: !!lrNext },
-    quant: { text: "From January", due: false },
+    quant: { text: cap(opensIn(SECTION_BY_ID.quant, varc.today)), due: false },
   };
 
   return (

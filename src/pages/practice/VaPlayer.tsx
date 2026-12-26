@@ -16,7 +16,7 @@ import { LETTERS, recordVa, vaError, vaErrorSrc } from "../../practice/record";
 import { answerLabel, cleanAnswer, customDrill, parseKey, scoreItem, sentenceAt, sumAt, VA_KIND, type VaItem, type VaKind } from "../../practice/va/build";
 import { paraText, type VaPara } from "../../practice/types";
 import { BreakNote, Choice, ChoiceGroup, ComeBack, Confirm, ElapsedTimer, TimeUp, ErrorCause, NotSure, PaletteCell, PlayerBar, ReportLink, ResumeNote, type Resume, ReviewChoice, ScoreCard, timeShown, useLeaveConfirmation, useShownAttempt, useStartQuestion } from "./common";
-import { countFeature } from "../../lib/usage";
+import { countFeature, countFirst } from "../../lib/usage";
 
 const SECS_PER_ITEM = 90;
 
@@ -73,7 +73,7 @@ function DrillAttempt(props: { items: VaItem[]; mode: "daily" | "custom"; draftK
 }
 
 function DrillSolve({ items, mode, draftKey, onDone, resume }: { items: VaItem[]; mode: "daily" | "custom"; draftKey: string; onDone: (id: string) => void; resume: Resume }) {
-  const { update } = useStore();
+  const { state, update } = useStore();
   const leave = useLeaveConfirmation(true);
   const [saved] = useState(() => {
     const d = readDraft<VaDraft>(draftKey);
@@ -127,6 +127,7 @@ function DrillSolve({ items, mode, draftKey, onDone, resume }: { items: VaItem[]
     writeDraft(draftKey, null);
     update((st) => recordVa(st, id, items, answers, (Date.now() - startAt) / 1000, mode, todayIso(), unsure, away));
     countFeature("va:run");
+    countFirst(state, "va");
     setConfirming(false);
     leave.allowNextNavigation(); // the review goes into the address (?review=): not a "leave"
     onDone(id);

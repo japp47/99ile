@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/japp47/CAT-Prep/server/internal/config"
+	"github.com/japp47/CAT-Prep/server/internal/dbtest"
 	"github.com/japp47/CAT-Prep/server/internal/ids"
 	"github.com/japp47/CAT-Prep/server/internal/notify"
 	"github.com/japp47/CAT-Prep/server/internal/store"
@@ -22,13 +23,15 @@ import (
 
 var notifyKey = []byte("0123456789abcdef0123456789abcdef")
 
-// notifyServer is apiServer with reminders configured and the practice hook on, as newV1 builds it.
+// notifyServer is apiServer with reminders configured and the practice hook on, as newV1 builds it. The reminder queue is
+// this test's alone until it ends: the tests of internal/notify run at the same time, on the same database.
 func notifyServer(t *testing.T) (*httptest.Server, *pgxpool.Pool) {
 	t.Helper()
 	owner := os.Getenv("TEST_DATABASE_URL")
 	if owner == "" {
 		t.Skip("TEST_DATABASE_URL not set")
 	}
+	dbtest.Alone(t, owner, dbtest.ReminderQueue)
 	ctx := context.Background()
 	admin, err := store.Open(ctx, owner)
 	if err != nil {

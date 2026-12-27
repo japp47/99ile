@@ -18,8 +18,8 @@ func TestWorkerMarksBouncedStudents(t *testing.T) {
 	if err := db.QueryRow(ctx, `select email from account.users where identity_id = $1`, a).Scan(&addr); err != nil {
 		t.Fatal(err)
 	}
-	// Bounce ids are unique per test run, as Gmail's are.
-	b1, b2 := "b1-"+a[:8], "b2-"+a[:8]
+	// Bounce ids are unique per test run, as Gmail's are (the end of an id is random; its start is the time).
+	b1, b2 := "b1-"+a[24:], "b2-"+a[24:]
 	reader, opened := fakeGmailInbox(t, BounceLabel, map[string]string{b1: "Someone <" + addr + ">", b2: ""}, http.StatusOK)
 	w := &Worker{Service: s, Bounces: reader, Log: silent}
 	w.checkBounces(ctx)

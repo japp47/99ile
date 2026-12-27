@@ -10,7 +10,7 @@ npm run typecheck      # the site, the extension, the scripts and the Pages Func
 npm test
 npm run build && npm run size
 ```
-CI runs the same list. For the server: `cd server && gofmt -l . && go vet ./... && go test ./...`, with `TEST_DATABASE_URL` for the integration tests.
+CI runs the same list. For the server: `cd server && gofmt -l . && go vet ./... && go test ./...`, with `TEST_DATABASE_URL` for the integration tests. Packages are tested at the same time on one database, so a test that plans or sends reminders first takes the queue for itself (`dbtest.Alone`; `testDB` and `notifyServer` do it).
 
 `src/pages.new.test.ts` and `src/pages.used.test.ts` open every page as a new student and as one with practice behind them, and fail on an error screen, a missing heading or anything React complains about. **A new page goes into `PAGES` in `src/test/pages.tsx`.**
 

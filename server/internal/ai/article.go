@@ -552,6 +552,11 @@ func (s *Service) ArticleHandler() http.Handler {
 func (s *Service) JobHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		d, _ := account.FromContext(r.Context())
+		job := r.PathValue("job")
+		if !ids.Valid(job) { // Postgres would call it an error of ours
+			httpx.WriteError(w, http.StatusNotFound, "not_found", "That set could not be found.")
+			return
+		}
 		var state, stage string
 		var out []byte
 		var msg *string
@@ -560,7 +565,7 @@ func (s *Service) JobHandler() http.Handler {
 		err := s.DB.QueryRow(r.Context(), `select j.state, j.stage, j.output, j.error,
 			(select count(*) from ai.jobs q where j.state = 'queued' and q.state in ('queued', 'running') and q.created_at < j.created_at)
 			from ai.jobs j where j.id = $1 and j.identity_id = $2`,
-			r.PathValue("job"), d.IdentityID).Scan(&state, &stage, &out, &msg, &ahead)
+			job, d.IdentityID).Scan(&state, &stage, &out, &msg, &ahead)
 		if errors.Is(err, pgx.ErrNoRows) {
 			httpx.WriteError(w, http.StatusNotFound, "not_found", "That set could not be found.")
 			return

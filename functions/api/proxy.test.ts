@@ -57,6 +57,21 @@ describe("api proxy", () => {
     expect(h.get("X-Client-Ip")).toBeNull();
   });
 
+  it("refuses a body over the server's limit without sending it on", async () => {
+    const seen = capture();
+    const send = (body: string, headers: Record<string, string> = {}) =>
+      onRequest({
+        request: new Request("https://99ile.pages.dev/api/v1/sync/push", { method: "POST", body, headers }),
+        env,
+      });
+    for (const res of [await send("x".repeat(65_537)), await send("{}", { "Content-Length": "70000" })]) {
+      expect(res.status).toBe(413);
+      expect((await res.json()).error.code).toBe("too_large");
+    }
+    expect(seen).toHaveLength(0);
+    expect((await send("x".repeat(65_536))).status).toBe(200);
+  });
+
   it("only forwards /api/v1, and answers JSON when the server is unset or down", async () => {
     capture();
     expect((await onRequest({ request: new Request("https://99ile.pages.dev/api/healthz"), env })).status).toBe(404);

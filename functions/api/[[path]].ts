@@ -26,17 +26,27 @@ const DROP = [
   "x-client-ip",
 ];
 
+/** The most the server takes in one request (httpx.BodyLimit in server/cmd/api/main.go). */
+const MAX_BODY = 65_536;
+
 const fail = (status: number, code: string, message: string) =>
   new Response(JSON.stringify({ error: { code, message } }), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 
+const tooBig = () => fail(413, "too_large", "That request is too big.");
+
 export async function onRequest({ request, env }: { request: Request; env: Env }): Promise<Response> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/v1/")) return fail(404, "not_found", "There is nothing at this address.");
   if (!env.API_ORIGIN)
     return fail(503, "sync_unavailable", "Sync is not available yet. Your progress is safe on this device.");
+
+  // Refused here, before it is read: past the server's limit there is no use sending it on.
+  if (Number(request.headers.get("Content-Length")) > MAX_BODY) return tooBig();
+  const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer();
+  if (body && body.byteLength > MAX_BODY) return tooBig(); // sent without saying how long it is
 
   const headers = new Headers(request.headers);
   DROP.forEach((h) => headers.delete(h));
@@ -51,7 +61,7 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     const res = await fetch(new URL(url.pathname.slice(4) + url.search, env.API_ORIGIN), {
       method: request.method,
       headers,
-      body: request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer(),
+      body,
       redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     });

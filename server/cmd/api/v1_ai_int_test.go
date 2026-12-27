@@ -519,6 +519,9 @@ func TestArticleSets(t *testing.T) {
 		t.Errorf("%d texts stored for one article", stored)
 	}
 	// A job is the student's own.
+	if code := a.get("/v1/ai/article/not-an-id", nil); code != http.StatusNotFound {
+		t.Fatalf("a malformed job id: %d, want 404", code)
+	}
 	if code := b.get("/v1/ai/article/"+job, nil); code != http.StatusNotFound {
 		t.Errorf("another student's job: %d", code)
 	}

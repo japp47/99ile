@@ -37,6 +37,7 @@ func TestLimitsMatchTheBrowser(t *testing.T) {
 		"the alphabet of codes":        {web + "lib/sync/codes.ts", `ALPHABET = "(\w+)"`, srv + "codes/codes.go", `alphabet = "(\w+)"`},
 		"characters in a link code":    {web + "lib/sync/codes.ts", `LINK_LEN = (\d+)`, srv + "codes/codes.go", `LinkLen\s+= (\d+)`},
 		"characters in a recovery one": {web + "lib/sync/codes.ts", `RECOVERY_LEN = (\d+)`, srv + "codes/codes.go", `RecoveryLen = (\d+)`},
+		"bytes in a request":           {"../../../functions/api/[[path]].ts", `MAX_BODY = ([\d_]+)`, "main.go", `maxBody = ([\d_]+)`},
 		"records in a push":            {web + "lib/sync/client.ts", `PUSH_ROWS = ([\d_]+)`, srv + "syncapi/syncapi.go", `MaxChanges = ([\d_]+)`},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { shortDate, todayIso } from "../../lib/date";
 import { ContentGate } from "../../components/Content";
 import { ArrowLink, Empty, LinkButton, Page, PageHeader, Section, Stat } from "../../components/kit";
-import { LR_GUIDE_BY_TYPE } from "../../sections/dilr/guides";
 import { useStore } from "../../lib/store";
 import type { Content } from "../../practice/content";
 import { lrRight } from "../../practice/lrcheck";
@@ -373,9 +372,7 @@ function LrRedo({
                     See how the whole set is solved
                   </ArrowLink>
                 )}
-                {LR_GUIDE_BY_TYPE.has(ref.set.type) && (
-                  <ArrowLink to={`/dilr?guide=${ref.set.type}`}>Read the guide for this type</ArrowLink>
-                )}
+                <ArrowLink to={`/dilr?guide=${ref.set.type}`}>Read the guide for this type</ArrowLink>
               </div>
             </>
           ) : (

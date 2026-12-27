@@ -49,7 +49,7 @@ export function usedStudent(today = todayIso()): AppState {
   const blank = newDraft("sec1", qs, now);
   recordSectional(st, "sec1", qs, blank.a, blank.t, 2400, today, CONTENT, now);
   st.vocab.push({ id: "w1", w: "sanguine", m: "hopeful", s: "She was sanguine about it.", b: 1, due: today });
-  st.days[today] = { done: {}, spent: {} };
+  st.days[today] = { done: { "varc:read": 45 }, spent: {} };
   st.settings.varc.wd = 60;
   return st;
 }

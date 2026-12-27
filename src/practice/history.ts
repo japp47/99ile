@@ -122,12 +122,13 @@ function planItems(st: AppState, d: string): Omit<HistoryItem, "search">[] {
     });
 }
 
-export function historyItems(st: AppState): HistoryItem[] {
+/** `st` is the save the rows are read from; `whole` the full one, which a day's plan is worked out from. */
+export function historyItems(st: AppState, whole = st): HistoryItem[] {
   const out: HistoryItem[] = [];
   const add = (x: Omit<HistoryItem, "search">) =>
     out.push({ ...x, search: (x.title + " " + x.detail).toLocaleLowerCase() });
 
-  Object.keys(st.days).forEach((d) => planItems(st, d).forEach(add));
+  Object.keys(st.days).forEach((d) => planItems(whole, d).forEach(add));
 
   const articleTitle = new Map(st.articles.map((x) => [x.id, x.title]));
   st.rcAttempts.forEach((a) => {
@@ -386,6 +387,32 @@ export function historyDays(st: AppState, items = historyItems(st)): HistoryDay[
       items: xs.sort((a, b) => order[a.kind] - order[b.kind]),
       minutes: dayMinutes(st, d, xs),
     }));
+}
+
+/**
+ * One day of `historyDays`, without building the others: Today asks for it on every tick, and after a year of practice
+ * the whole history took longer than everything else the tick does. Lists it does not cut down cost time, not truth.
+ */
+export function historyDay(st: AppState, d: string): HistoryDay | undefined {
+  const on = <T extends { d: string }>(rows: T[]) => rows.filter((x) => x.d === d);
+  const day: AppState = {
+    ...st,
+    days: st.days[d] ? { [d]: st.days[d] } : {},
+    rcAttempts: on(st.rcAttempts),
+    vaAttempts: on(st.vaAttempts),
+    crAttempts: on(st.crAttempts),
+    lrAttempts: on(st.lrAttempts),
+    lrDrills: on(st.lrDrills),
+    holdRuns: on(st.holdRuns),
+    speedRuns: on(st.speedRuns),
+    practice: on(st.practice),
+    sectionals: on(st.sectionals),
+    mocks: on(st.mocks),
+    weekReviews: on(st.weekReviews),
+    summaries: on(st.summaries),
+    errors: on(st.errors),
+  };
+  return historyDays(day, historyItems(day, st)).find((x) => x.d === d);
 }
 
 /** Minutes for a day: what was ticked off on Today, else the time measured in practice. */

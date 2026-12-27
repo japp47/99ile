@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
-import { ArticleSummarySheet } from "../components/ArticleSummary";
 import { ErrorText, Ext, Field, LinkButton, LinkButtons, Meta, Page, TextLink } from "../components/kit";
 import { IconSwitch } from "../components/Icons";
+import Optional, { LoadFailed } from "../components/Optional";
 import SyncPrompt from "../components/SyncPrompt";
 import { YearSwitch } from "../components/YearSwitch";
 import { API_ENABLED } from "../lib/api";
@@ -29,7 +29,9 @@ import {
   weekStart,
 } from "../lib/date";
 import { useFocus } from "../lib/focus";
+import { whenIdle } from "../lib/idle";
 import { useGsap } from "../lib/motion";
+import { lazyReady } from "../lib/pageLoad";
 import type { AppState } from "../lib/state";
 import { useStore } from "../lib/store";
 import {
@@ -45,7 +47,7 @@ import {
 } from "../planner/engine";
 import { goFor } from "../planner/go";
 import { siteWork } from "../planner/auto";
-import { daySummary, historyDays } from "../practice/history";
+import { daySummary, historyDay } from "../practice/history";
 import { holdNumber } from "../practice/hold";
 import { nextSteps } from "../practice/next";
 import { loadDraft, secsLeft } from "../practice/sectional";
@@ -56,7 +58,6 @@ import { why } from "../planner/fit";
 import { activityDays } from "../practice/streak";
 import type { SectionDef } from "../sections/types";
 import { useResources } from "../sections/useResources";
-import Optional from "@/components/Optional";
 import { field, wholeNumber } from "../lib/form";
 
 /**
@@ -67,6 +68,10 @@ import { field, wholeNumber } from "../lib/form";
  */
 
 const POP = "flex w-[min(92vw,22rem)] flex-col gap-4 rounded-2xl p-4";
+// Its writing guide and notices are not needed to show the day, so the sheet loads after it.
+const [ArticleSummarySheet, loadSheet] = lazyReady(() =>
+  import("../components/ArticleSummary").then((m) => ({ default: m.ArticleSummarySheet })),
+);
 const CHIP_MINS = [0, 30, 45, 60, 90, 120, 150, 180];
 
 function useToday() {
@@ -764,6 +769,9 @@ function DayBlocks({ blocks, d, today }: { blocks: DayBlock[]; d: string; today:
   const [open, setOpen] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [summing, setSumming] = useState<DayBlock | null>(null);
+  // Mounted from the first open on, so it also closes smoothly.
+  const [sheetUsed, setSheetUsed] = useState(false);
+  useEffect(() => whenIdle(loadSheet), []);
   const done = state.days[d]?.done ?? {};
   const left = blocks.filter((x) => !done[x.b.key]),
     finished = blocks.filter((x) => done[x.b.key]);
@@ -777,7 +785,10 @@ function DayBlocks({ blocks, d, today }: { blocks: DayBlock[]; d: string; today:
         today={today}
         open={open === k}
         onOpen={() => setOpen(open === k ? null : k)}
-        onSummary={() => setSumming(x)}
+        onSummary={() => {
+          setSumming(x);
+          setSheetUsed(true);
+        }}
       />
     );
   };
@@ -827,18 +838,22 @@ function DayBlocks({ blocks, d, today }: { blocks: DayBlock[]; d: string; today:
           <TimeControl key={s.id} sec={s} d={d} />
         ))}
       </div>
-      <ArticleSummarySheet
-        open={!!summing}
-        onOpenChange={(o) => {
-          if (!o) setSumming(null);
-        }}
-        d={d}
-        sources={(summing?.b.links ?? []).filter(([, u]) => !u.startsWith("/")).map(([l]) => l)}
-        saveLabel={summing && !done[summing.b.key] ? "Save and finish block" : "Save summary"}
-        onSave={(st) => {
-          if (summing && !st.days[d]?.done?.[summing.b.key]) markDone(st, d, summing.b, summing.sec);
-        }}
-      />
+      {sheetUsed && (
+        <Optional instead={<LoadFailed />}>
+          <ArticleSummarySheet
+            open={!!summing}
+            onOpenChange={(o) => {
+              if (!o) setSumming(null);
+            }}
+            d={d}
+            sources={(summing?.b.links ?? []).filter(([, u]) => !u.startsWith("/")).map(([l]) => l)}
+            saveLabel={summing && !done[summing.b.key] ? "Save and finish block" : "Save summary"}
+            onSave={(st) => {
+              if (summing && !st.days[d]?.done?.[summing.b.key]) markDone(st, d, summing.b, summing.sec);
+            }}
+          />
+        </Optional>
+      )}
     </section>
   );
 }
@@ -1055,7 +1070,7 @@ function SetupCard({ d }: { d: string }) {
 /** What was done on the day shown, in one line, linking to that day in History (F51). Nothing on an empty day. */
 function DoneLine({ d, isToday }: { d: string; isToday: boolean }) {
   const { state } = useStore();
-  const text = useMemo(() => daySummary(historyDays(state).find((x) => x.d === d)), [state, d]);
+  const text = useMemo(() => daySummary(historyDay(state, d)), [state, d]);
   if (!text) return null;
   return (
     <p className="text-base">
@@ -1100,7 +1115,7 @@ function NoPlan({ d }: { d: string }) {
 // The reminder offer loads only for a student who practised today and has not answered it (F65).
 const ReminderOffer = lazy(() => import("../components/Reminders").then((m) => ({ default: m.ReminderOffer })));
 const practisedToday = (st: AppState, today: string) =>
-  historyDays(st).some((x) => x.d === today && x.items.some((i) => i.kind === "practice" || i.kind === "tests"));
+  !!historyDay(st, today)?.items.some((i) => i.kind === "practice" || i.kind === "tests");
 
 export default function Today() {
   const today = useToday();

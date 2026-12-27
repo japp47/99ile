@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { addDays, dow } from "../lib/date";
 import { blankState, type AppState } from "../lib/state";
 import { CONTENT } from "./full";
-import { daySummary, filterDays, historyDays, historyItems, level, stripWeeks, studySoFar } from "./history";
+import { usedStudent } from "../test/student";
+import {
+  daySummary,
+  filterDays,
+  historyDay,
+  historyDays,
+  historyItems,
+  level,
+  stripWeeks,
+  studySoFar,
+} from "./history";
 import { recordCr, recordRc, recordRedoAnswer, recordVa } from "./record";
 import { parseKey } from "./va/build";
 import { buildDay, budgetFor } from "../planner/engine";
@@ -156,6 +166,15 @@ describe("History", () => {
     expect([level(0, 0), level(0, 1), level(19, 0), level(20, 0), level(45, 0), level(90, 0)]).toEqual([
       0, 1, 1, 2, 3, 4,
     ]);
+  });
+
+  it("builds one day the same as the whole history does", () => {
+    for (const st of [sample(), usedStudent("2026-12-20")]) {
+      const days = historyDays(st);
+      expect(days.length).toBeGreaterThan(0);
+      days.forEach((x) => expect(historyDay(st, x.d), x.d).toEqual(x));
+      expect(historyDay(st, "2025-01-01")).toBeUndefined();
+    }
   });
 
   it("lays the strip out in 12 Monday-first weeks ending today", () => {

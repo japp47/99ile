@@ -7,7 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
 /**
- * Writes dist/sw.js, a small service worker that precaches every built file so the site
+ * Writes dist/sw.js, a small service worker that precaches the built files so the site
  * opens without internet after the first visit. Its cache name is a hash of the files,
  * so each deploy replaces the old cache. No dependency: the file list comes from dist/.
  */
@@ -22,6 +22,9 @@ function offline(): Plugin {
     f === "_headers" ||
     f === "og.png" ||
     f.startsWith("og/") ||
+    // The PDF and QR code readers, a quarter of the site's weight, serve only what needs the internet anyway (making
+    // questions from an article, linking a phone), so they are fetched when used.
+    /^assets\/(pdf[-.]|jsQR-)/.test(f) ||
     f.endsWith(".map");
   const walk = (dir: string): string[] =>
     readdirSync(dir).flatMap((n) => {

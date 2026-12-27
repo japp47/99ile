@@ -5,6 +5,7 @@ import { RESOURCES } from "./resources";
 import { LR_GUIDES } from "./guides";
 
 describe("LR type guides (F21)", () => {
+  // The practice pages count on this: they link to a type's guide without loading the guides to ask if there is one.
   it("has a guide for every LR type that has sets, and none for a type that is unknown", () => {
     const withSets = new Set(LR_CATALOG.map((m) => m.type));
     withSets.forEach((t) =>

@@ -1,6 +1,5 @@
 import { addDays } from "../lib/date";
 import type { AppState, PracticeSet } from "../lib/state";
-import { LR_GUIDE_BY_TYPE } from "../sections/dilr/guides";
 import { CR_CATALOG, LR_CATALOG } from "./catalog.gen";
 import { clueReport } from "./lrdrill";
 import { CLUE_KIND, type ClueKind } from "./lrlogic";
@@ -263,7 +262,7 @@ export function skillMap(
       "Set types",
       types,
       (k) => LR_TYPE[k as LrType].label,
-      (k) => (LR_GUIDE_BY_TYPE.has(k as LrType) ? `/dilr?guide=${k}` : "/dilr/practice"),
+      (k) => `/dilr?guide=${k}`,
       tally,
       unfixed,
     ),

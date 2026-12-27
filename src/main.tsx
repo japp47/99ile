@@ -9,6 +9,7 @@ import { API_ENABLED } from "./lib/api";
 import { movedTo } from "./lib/domain";
 import { whenIdle } from "./lib/idle";
 import { takeReminderVisit } from "./lib/notify";
+import { fetchPages } from "./lib/pageLoad";
 import { Quiet } from "./components/Optional";
 import "./index.css";
 
@@ -52,7 +53,8 @@ const Broken = (
   </main>
 );
 
-if (!moved)
+if (!moved) {
+  fetchPages(router.state.matches.map((m) => m.route.element));
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <Quiet instead={Broken}>
@@ -65,3 +67,4 @@ if (!moved)
       </Quiet>
     </StrictMode>,
   );
+}

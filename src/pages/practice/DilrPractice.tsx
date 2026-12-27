@@ -10,7 +10,6 @@ import { usePref } from "../../lib/prefs";
 import type { LrAttempt, LrDrillRun } from "../../lib/state";
 import { useStore } from "../../lib/store";
 import { ArrowLink, LinkButton, Section, SwitchTabs, TextLink } from "../../components/kit";
-import { LR_GUIDE_BY_TYPE } from "../../sections/dilr/guides";
 import { arenaTrend, freshLeft } from "../../practice/arena";
 import { dueRedo, upcomingRedo } from "../../practice/redo";
 import { isDi, LR_TYPE, LR_TYPES, type LrMeta, type LrType } from "../../practice/types";
@@ -403,14 +402,12 @@ export default function DilrPractice({ next }: { next: LrMeta | undefined }) {
                 );
               })}
             </Rows>
-            {LR_GUIDE_BY_TYPE.has(t) && (
-              <div className="bg-card px-5 py-4 sm:px-6">
-                <ArrowLink to={`/dilr?guide=${t}`}>
-                  Read the guide first:{" "}
-                  {isDi(t) ? "what each picture hides and where to start" : "what to draw and where to start"}
-                </ArrowLink>
-              </div>
-            )}
+            <div className="bg-card px-5 py-4 sm:px-6">
+              <ArrowLink to={`/dilr?guide=${t}`}>
+                Read the guide first:{" "}
+                {isDi(t) ? "what each picture hides and where to start" : "what to draw and where to start"}
+              </ArrowLink>
+            </div>
           </TypeGroup>
         );
       })}

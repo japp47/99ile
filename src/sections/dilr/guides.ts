@@ -552,5 +552,3 @@ export const LR_GUIDES: LrGuide[] = [
     ],
   },
 ];
-
-export const LR_GUIDE_BY_TYPE = new Map(LR_GUIDES.map((g) => [g.id, g]));

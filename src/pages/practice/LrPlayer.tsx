@@ -18,7 +18,6 @@ import { DI_SLIPS, LR_SLIPS, LR_TIME_SINKS, type LrAttempt, type LrPostMortem } 
 import { useStore } from "../../lib/store";
 import { ContentGate } from "../../components/Content";
 import { ArrowLink, LinkButton, Page } from "../../components/kit";
-import { LR_GUIDE_BY_TYPE } from "../../sections/dilr/guides";
 import { CatCalculator } from "../../components/CatCalculator";
 import { DiFigure } from "../../components/DiChart";
 import { DiReview } from "../../components/DiReview";
@@ -638,12 +637,10 @@ function FullReview({ set, attempt }: { set: LrSet; attempt: LrAttempt }) {
         </ArrowLink>
       )}
       <LrWalkthrough steps={set.solution.steps} g={set.solution.diagram} />
-      {LR_GUIDE_BY_TYPE.has(set.type) && (
-        <ArrowLink to={`/dilr?guide=${set.type}`}>
-          Read the {LR_TYPE[set.type].label.charAt(0).toLowerCase() + LR_TYPE[set.type].label.slice(1)} guide: what to
-          draw, where to start, the traps
-        </ArrowLink>
-      )}
+      <ArrowLink to={`/dilr?guide=${set.type}`}>
+        Read the {LR_TYPE[set.type].label.charAt(0).toLowerCase() + LR_TYPE[set.type].label.slice(1)} guide: what to
+        draw, where to start, the traps
+      </ArrowLink>
       {set.solution.grid && (
         <section className="flex flex-col gap-3 rounded-lg bg-card p-5 sm:p-6" aria-label="Final table">
           <h2 className="text-heading font-semibold">The final table</h2>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,7 +14,7 @@ import InstallButton from "./InstallButton";
 import Optional, { LoadFailed } from "./Optional";
 import { IconChart, IconHome, IconPen, IconToday } from "./Icons";
 import ReminderBell, { ReminderLink } from "./ReminderBell";
-import { usePageLoading } from "../lib/pageLoad";
+import { lazyReady, PageSlot, usePageLoading } from "../lib/pageLoad";
 
 const WeekMailer = lazy(() => import("./WeekMailer"));
 const SaveNotice = lazy(() => import("./SaveNotice"));
@@ -26,7 +26,6 @@ import { DataNote, SyncNavRow } from "./SyncNav";
 import SiteHeader, { PRACTICE_PATH, SiteNavLink } from "./SiteHeader";
 import { SidebarNav } from "./Sidebar";
 import ThemeToggle, { type Theme as ThemeValue } from "./ThemeToggle";
-const SearchPalette = lazy(() => import("./SearchPalette"));
 // Watches an article set being made, on any page (F34); loaded only while one is.
 const ArticleWatcher = lazy(() => import("./ArticleWatcher"));
 
@@ -75,11 +74,12 @@ export function useTheme(key: "theme" | "panel-theme" = "theme"): [Theme, (t: Th
 const BOTTOM_BAR =
   "fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"; // taste-skill-ignore: the edge of a fixed bar
 
-// The phone menu loads on first use; loadMenu fetches it early (on idle, or when a finger lands on a menu button).
-const loadMenu = () => import("./MenuSheet");
+// The phone menu and search load on first use, and are fetched before that: when the browser is idle, or when a finger
+// lands on a menu button.
+const [MenuSheet, loadMenu] = lazyReady(() => import("./MenuSheet"));
+const [SearchPalette, loadSearch] = lazyReady(() => import("./SearchPalette"));
 const loadAllPages = () => import("./AllPages");
 const AllPages = lazy(loadAllPages);
-const MenuSheet = lazy(loadMenu);
 
 // Toasts only follow an action, so their code loads after the page.
 const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
@@ -171,7 +171,7 @@ export default function Layout() {
     if (!loc.hash && !(el && el !== main.current && main.current?.contains(el)))
       main.current?.focus({ preventScroll: true });
   }, [loc.pathname, loc.hash]);
-  // Fetch the menu when the browser is idle, so the first tap opens it at once. The toast code mounts then too:
+  // Fetch the menu and search when the browser is idle, so the first tap opens them at once. The toast code mounts then too:
   // toasts only ever follow an action, so nothing needs it while the page is loading.
   // A toast raised before then is not lost: the Toaster replays active toasts when it mounts. A first tap or key press
   // mounts it at once, since toasts follow actions.
@@ -183,7 +183,8 @@ export default function Layout() {
     window.addEventListener("pointerdown", ready, { once: true });
     window.addEventListener("keydown", ready, { once: true });
     const stop = whenIdle(() => {
-      void loadMenu();
+      loadMenu();
+      loadSearch();
       ready();
     });
     return () => {
@@ -308,9 +309,9 @@ export default function Layout() {
               <SaveNotice problem={problem} />
             </Optional>
           )}
-          <Suspense fallback={<PageSkeleton />}>
+          <PageSlot loading={<PageSkeleton />}>
             <Outlet />
-          </Suspense>
+          </PageSlot>
         </main>
         {showFooter && <SiteFooter />}
       </div>

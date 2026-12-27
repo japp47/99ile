@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, type MouseEvent } from "react";
+import { lazy, useEffect, type MouseEvent } from "react";
 import Optional from "@/components/Optional";
 import { Link, Outlet, useNavigate } from "react-router";
 import { ExternalLink, SunMoon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageSlot } from "../../lib/pageLoad";
 import { toast } from "sonner";
 import { useTheme, type Theme } from "../../components/Layout";
 import { Segmented } from "../../components/kit";
@@ -85,8 +86,8 @@ export default function PanelLayout() {
           </div>
         </header>
         <main id="main" className="flex min-w-0 flex-1 flex-col px-gutter pt-2 pb-6">
-          <Suspense
-            fallback={
+          <PageSlot
+            loading={
               <div className="flex flex-col gap-4">
                 <Skeleton className="h-8 w-2/3" />
                 <Skeleton className="h-40 w-full" />
@@ -94,7 +95,7 @@ export default function PanelLayout() {
             }
           >
             <Outlet />
-          </Suspense>
+          </PageSlot>
         </main>
         <Optional>
           <Background />

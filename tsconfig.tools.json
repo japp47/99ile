@@ -5,5 +5,5 @@
     "types": ["node", "vite/client"],
     "allowJs": false
   },
-  "include": ["vite.config.ts", "scripts", "functions", "extension/src"]
+  "include": ["vite.config.ts", "scripts", "functions", "extension/src", "pwa"]
 }

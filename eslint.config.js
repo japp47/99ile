@@ -64,7 +64,13 @@ export default defineConfig([
   },
   {
     // Outside tsconfig's "include": rules that need no type information.
-    files: ["functions/**/*.ts", "extension/**/*.{ts,mjs}", "scripts/**/*.{ts,mjs}", "pwa/*.js", "*.config.{ts,js}"],
+    files: [
+      "functions/**/*.ts",
+      "extension/**/*.{ts,mjs}",
+      "scripts/**/*.{ts,mjs}",
+      "pwa/**/*.{ts,js}",
+      "*.config.{ts,js}",
+    ],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: { ...globals.browser, ...globals.node, ...globals.serviceworker, chrome: "readonly" } },
   },

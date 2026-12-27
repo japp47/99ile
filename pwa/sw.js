@@ -11,8 +11,18 @@ const CACHE = "cat-prep-" + VERSION;
 const wrong = (url, res) =>
   /\.(m?js|css)$/.test(url.pathname) && (res.headers.get("content-type") || "").includes("text/html");
 
-// Each file straight from the network (not the browser's cache) and checked. One bad file fails the install: the
-// version before stays, and the browser tries again on a later visit.
+/**
+ * A built file the version before already holds. Its name carries a hash of what is in it, so the same name is the same
+ * file, and a deploy costs a student only what changed. Files with plain names (index.html, the fonts) are always
+ * asked for again, and so is anything stored wrong.
+ */
+const kept = async (f, url) => {
+  const hit = f.startsWith("assets/") && (await caches.match(url));
+  return hit && hit.ok && !wrong(url, hit) ? hit : null;
+};
+
+// Every other file straight from the network (not the browser's cache) and checked. One bad file fails the install:
+// the version before stays, and the browser tries again on a later visit.
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
@@ -21,7 +31,7 @@ self.addEventListener("install", (e) => {
         Promise.all(
           FILES.map(async (f) => {
             const url = new URL(BASE + f, self.location.origin);
-            const res = await fetch(url, { cache: "reload" });
+            const res = (await kept(f, url)) || (await fetch(url, { cache: "reload" }));
             if (!res.ok || wrong(url, res)) throw new Error("Not ready: " + f);
             await c.put(url, res);
           }),

@@ -64,7 +64,7 @@ interface SiteHeaderProps {
   onLoadPanel: () => unknown;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onLoadMenu: () => unknown;
+  onLoadMenu: () => void;
   onOpenMenu: () => void;
   onOpenSearch: () => void;
 }
@@ -207,7 +207,7 @@ export default function SiteHeader({
             aria-label="Open menu"
             aria-expanded={open}
             onPointerDown={() => {
-              void onLoadMenu();
+              onLoadMenu();
             }}
             onClick={onOpenMenu}
           >

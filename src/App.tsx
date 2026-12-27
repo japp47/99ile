@@ -199,7 +199,7 @@ function RouteError({ inside = false }: { inside?: boolean }) {
   );
 }
 
-/** Every page of the site, apart from the router so a test can open them all (src/pages.smoke.test.tsx). */
+/** Every page of the site, apart from the router so a test can open them all (src/test/pages.tsx). */
 export const routes = createRoutesFromElements(
   <Route element={<App />} errorElement={<RouteError />}>
     <Route

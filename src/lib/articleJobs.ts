@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { ArticleOrigin } from "../practice/articleText";
+import { readJson, writeJson } from "./storage";
 
 /**
  * The article set being made (F34, D104), shared by the article page and the watcher in the site's frame
@@ -28,12 +29,9 @@ const KEY = "cat-prep-article-pending";
 export const PENDING_FOR = 30 * 60_000;
 
 export function readPending(): Pending | null {
-  try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as Pending | null;
-    return p && Date.now() - p.at < PENDING_FOR ? p : null;
-  } catch {
-    return null;
-  }
+  const p = readJson(KEY) as Partial<Pending> | null;
+  const whole = !!p && typeof p.job === "string" && typeof p.at === "number" && Array.isArray(p.paras);
+  return whole && Date.now() - p.at! < PENDING_FOR ? (p as Pending) : null;
 }
 
 let state: JobState | null = null;
@@ -41,12 +39,7 @@ const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
 export function setPending(p: Pending | null): void {
-  try {
-    if (p) localStorage.setItem(KEY, JSON.stringify(p));
-    else localStorage.removeItem(KEY);
-  } catch {
-    /* the job still runs */
-  }
+  writeJson(KEY, p); // the job still runs when it cannot be kept
   if (p) state = { phase: "queued" };
   emit();
 }

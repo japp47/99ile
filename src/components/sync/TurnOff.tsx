@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { disable } from "@/lib/sync/runner";
-import { Confirm } from "@/pages/practice/common";
+import { Confirm } from "@/components/Confirm";
 
 /**
  * Turning sync off here: keep this device's copy (the usual choice) or clear it. Other devices keep everything.

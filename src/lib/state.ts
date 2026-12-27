@@ -46,9 +46,8 @@ export interface Mock {
 /**
  * One logged mistake. trap is what the wrong option did (from the content); cause is what happened to the student
  * (types below, picked by the student or pre-filled from data). trapWas and causeWas keep the first values when corrected.
- */
-/**
- * One Error log entry. Entries made from practice also name the question (q: its redo key, "rc:<set>:<i>", a VA key
+ *
+ * Entries made from practice also name the question (q: its redo key, "rc:<set>:<i>", a VA key
  * such as "pj:bees" or "cr:CR-01") and the attempt it was missed in (att: an RC, VA or CR attempt id), so the log can
  * open the question again (docs/feature.md F52). Older entries have neither; practice/errorlink.ts matches them.
  */
@@ -516,10 +515,10 @@ const flags = (o: unknown) => {
 /** CAT's "para completion" questions are sentence insertion; older saves used the old name. */
 const renamed = (t: string) => (t === "Para completion" ? "Sentence insertion" : t);
 const list = <T>(arr: unknown, f: (x: Obj) => T): T[] => (Array.isArray(arr) ? arr.filter(isObj).map(f) : []);
-/** The optional per-item fields of VA and CR attempts: the content version and the "Not sure" flag. */
 /** A break over 30 minutes taken mid-set (D83), in whole seconds; absent when there was none. */
 const awayOf = (x: Obj) =>
   Number.isFinite(x.away) && (x.away as number) > 0 ? { away: Math.round(x.away as number) } : {};
+/** The optional per-item fields of VA and CR attempts: the content version and the "Not sure" flag. */
 const extra = (i: Obj) => ({
   ...(typeof i.v === "string" && i.v ? { v: i.v } : {}),
   ...(i.unsure === true ? { unsure: true as const } : {}),

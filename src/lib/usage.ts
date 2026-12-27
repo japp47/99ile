@@ -9,6 +9,7 @@
  */
 import { api, API_ENABLED } from "./api";
 import { STORAGE_KEY, type AppState } from "./state";
+import { readJson, writeJson } from "./storage";
 
 export interface SetTime {
   id: string;
@@ -181,21 +182,11 @@ const on = (): boolean => {
 };
 
 function read(): Batch[] {
-  try {
-    const q = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(q) ? q : [];
-  } catch {
-    return [];
-  }
+  const q = readJson(KEY);
+  return Array.isArray(q) ? (q as Batch[]) : [];
 }
-function write(q: Batch[]) {
-  try {
-    if (q.length) localStorage.setItem(KEY, JSON.stringify(q));
-    else localStorage.removeItem(KEY);
-  } catch {
-    /* storage full or blocked: the counts are lost, nothing else */
-  }
-}
+/** With storage full or blocked the counts are lost, nothing else. */
+const write = (q: Batch[]) => writeJson(KEY, q.length ? q : null);
 
 let timer: ReturnType<typeof setTimeout> | undefined,
   listening = false,

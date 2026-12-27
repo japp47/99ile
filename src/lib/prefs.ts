@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 const EVENT = "cat-prep-pref";
-const read = <T>(full: string, initial: T): T => {
+/** The value kept under a key, or `initial` when there is none or it has another shape. */
+export const readPref = <T>(full: string, initial: T): T => {
   try {
     const raw = localStorage.getItem(full);
     if (raw == null) return initial;
@@ -22,14 +23,14 @@ const read = <T>(full: string, initial: T): T => {
  */
 export function usePref<T>(key: string, initial: T): [T, (v: T) => void] {
   const full = "cat-prep-pref:" + key;
-  const [v, setV] = useState<T>(() => read(full, initial));
+  const [v, setV] = useState<T>(() => readPref(full, initial));
   useEffect(() => {
     const on = (e: Event) => {
-      if ((e as CustomEvent<string>).detail === full) setV(read(full, initial));
+      if ((e as CustomEvent<string>).detail === full) setV(readPref(full, initial));
     };
     // Another tab or the extension's panel changed it: storage events reach every other page of the site.
     const other = (e: StorageEvent) => {
-      if (e.key === full || e.key === null) setV(read(full, initial));
+      if (e.key === full || e.key === null) setV(readPref(full, initial));
     };
     window.addEventListener(EVENT, on);
     window.addEventListener("storage", other);

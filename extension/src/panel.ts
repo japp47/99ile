@@ -88,9 +88,10 @@ async function tryPaint(id: number, what: string, texts: string[]): Promise<"ok"
     await chrome.scripting.executeScript({ target: { tabId: id }, files: ["reader.js"] });
     const [res] = await chrome.scripting.executeScript({
       target: { tabId: id },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- what reader.ts leaves on the page
       func: (w: string, t: string[]) => (globalThis as any).__ile99[w](t),
       args: [what, texts],
-    }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    });
     return res?.result === true ? "ok" : "missing";
   } catch {
     return "access";

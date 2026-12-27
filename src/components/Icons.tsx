@@ -29,11 +29,6 @@ export const IconChart = () => (
     <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
   </svg>
 );
-export const IconMenu = () => (
-  <svg viewBox="0 0 24 24" {...P} aria-hidden="true">
-    <path d="M4 7h16M4 12h16M4 17h16" />
-  </svg>
-);
 export const IconPen = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true">
     <path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -89,12 +84,6 @@ export const IconJournal = () => (
     <rect x="5" y="3" width="15" height="18" rx="2" />
     <path d="M9 8h7M9 12h7M9 16h4" />
     <path d="M5 7H3M5 12H3M5 17H3" />
-  </svg>
-);
-export const IconBell = () => (
-  <svg viewBox="0 0 24 24" {...P} aria-hidden="true">
-    <path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z" />
-    <path d="M10 21h4" />
   </svg>
 );
 /** Instagram, for the link to the page itself. lucide dropped its brand icons, so the mark is drawn here. */

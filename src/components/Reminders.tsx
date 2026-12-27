@@ -308,9 +308,9 @@ export function ReminderOffer({ place = "result" }: { place?: "result" | "today"
   const due = API_ENABLED && offer.state !== "done" && offer.declines < 3 && (offer.declines === 0 || offer.sets >= 3);
 
   // Each result screen is one finished set; a decline waits for three of them.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (place === "result" && offer.state === "declined") setOffer({ ...offer, sets: offer.sets + 1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each result screen
   }, []);
   useEffect(() => {
     if (!due || !syncOn) return;

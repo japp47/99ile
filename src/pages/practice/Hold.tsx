@@ -52,6 +52,14 @@ const CASE_SECS = 30;
 /** The argument arrives a word at a time; its clock starts when the last word has. */
 const WORD_MS = 45;
 
+/** What stands under one of the last two options: what the student did with it, or is doing. */
+function noteOn(i: number, mine: boolean, looking: boolean, run?: HoldRun): string | undefined {
+  if (run && i === run.last) return mine ? "You held this" : "You switched to this";
+  if (!mine) return undefined;
+  if (run) return "Your first answer";
+  return looking ? "You are holding this" : "Your answer";
+}
+
 /** Told until the first round is behind them; after that the three steps on the sheet are enough. */
 const RULES = "Pick an answer. We argue for another, soundly or with a trick. Then hold, or switch.";
 const useRules = () => {
@@ -323,23 +331,7 @@ function Round({ kase, q, mode, day, label, run, onDone, after }: RoundProps) {
                       right={run ? i === q.answer : undefined}
                       picked={step === "pick" && pick === i}
                       onPick={step === "pick" ? () => setPick(i) : undefined}
-                      note={
-                        !shown
-                          ? undefined
-                          : run
-                            ? i === run.last
-                              ? mine
-                                ? "You held this"
-                                : "You switched to this"
-                              : mine
-                                ? "Your first answer"
-                                : undefined
-                            : mine
-                              ? phase === "cheat"
-                                ? "You are holding this"
-                                : "Your answer"
-                              : undefined
-                      }
+                      note={shown ? noteOn(i, mine, phase === "cheat", run) : undefined}
                       text={o.t}
                     >
                       {rival && (

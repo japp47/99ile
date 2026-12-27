@@ -1,4 +1,4 @@
-import { asParagraphs, sentenceWith, withoutSite } from "./text";
+import { asParagraphs, MAX_TEXT, sentenceWith, withoutSite } from "./text";
 
 /**
  * The "Add to RC set" button (F53, D112): when the student finishes selecting text, a small button appears beside the
@@ -181,7 +181,7 @@ function selectionText(sel: Selection): string {
   const blocks = [...box.querySelectorAll(BLOCKS)]
     .filter((b) => !b.querySelector(BLOCKS))
     .map((b) => b.textContent ?? "");
-  return (blocks.length > 1 ? asParagraphs(blocks) : asParagraphs(sel.toString().split(/\n+/))).slice(0, 200_000);
+  return (blocks.length > 1 ? asParagraphs(blocks) : asParagraphs(sel.toString().split(/\n+/))).slice(0, MAX_TEXT);
 }
 
 const siteName = () =>

@@ -31,23 +31,24 @@ import {
   Choice,
   ChoiceGroup,
   ComeBack,
-  Confirm,
   ElapsedTimer,
-  TimeUp,
   ErrorCause,
+  LeaveNote,
   NotSure,
   PaletteCell,
   PlayerBar,
   ReportLink,
-  ResumeNote,
   type Resume,
+  ResumeNote,
   ReviewChoice,
   ScoreCard,
   timeShown,
+  TimeUp,
   useLeaveConfirmation,
   useShownAttempt,
   useStartQuestion,
 } from "./common";
+import { Confirm } from "@/components/Confirm";
 import { countFeature, countFirst } from "../../lib/usage";
 
 const SECS_PER_ITEM = 90;
@@ -308,7 +309,6 @@ function DrillSolve({
         onAction={restart}
         cancel="Keep this drill"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
         This clears your saved answers and elapsed time for this drill.
       </Confirm>
@@ -320,11 +320,8 @@ function DrillSolve({
         onAction={leave.onLeave}
         cancel="Keep practicing"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
-        Your answers, current question and elapsed time are saved. The timer pauses while you are away. Back within 30
-        minutes, you carry on; after longer, you choose to start fresh or carry on with this set's time not counted.
-        Unfinished sets keep for a day.
+        <LeaveNote kept="current question and elapsed time" />
       </Confirm>
       <p className="text-sm text-muted-foreground">Paragraphs are original practice material written for this site.</p>
     </Page>

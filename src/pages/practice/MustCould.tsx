@@ -28,6 +28,7 @@ import { seatRows, type Bin, type LrModel, type Seating } from "../../practice/l
 import { gridVars, labelOf, type Case, type GridModel } from "../../practice/solver";
 import type { LrSet } from "../../practice/types";
 import { PlayerBar } from "./common";
+import { andList } from "../../lib/text";
 
 /**
  * Must, could, cannot (F84, D48): a set whose clues leave two or three seatings, shown with its story and clues, and
@@ -61,8 +62,8 @@ function Pick({ d, asked, set, back }: { d: LrDrills; asked: string | null; set:
         "mcc",
         solved,
       ),
-    [],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+    [], // eslint-disable-line react-hooks/exhaustive-deps -- chosen once, when the page opens
+  );
   const drill = d.mcc[((first ? d.mcc.indexOf(first) : 0) + skip) % d.mcc.length];
   const model = drill && d.models.find((m) => m.set === drill.set);
   if (!drill || !model) return null;
@@ -109,8 +110,6 @@ const BINS: [Bin, string][] = [
   ["cannot", "Cannot"],
 ];
 const SAYS: Record<Bin, string> = { must: "must be true", could: "could be true", cannot: "cannot be true" };
-const listNums = (xs: number[]) =>
-  xs.length < 2 ? String(xs[0]) : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
 function Drill({
   drill,
@@ -213,7 +212,7 @@ function Drill({
         </ol>
         <p className="text-base font-semibold">
           {dropped
-            ? `Without clue ${listNums(drill.drop)}, these ${cases.length} ${noun}s fit.`
+            ? `Without clue ${andList(drill.drop)}, these ${cases.length} ${noun}s fit.`
             : `Even with every clue, ${cases.length} ${noun}s fit: the set leaves this open.`}
         </p>
       </section>
@@ -261,7 +260,7 @@ function Drill({
               </p>
               {kept >= 0 && (
                 <p className="measure text-base">
-                  With clue {listNums(drill.drop)} back, only {noun} {kept + 1} fits. That is the set's answer: the
+                  With clue {andList(drill.drop)} back, only {noun} {kept + 1} fits. That is the set's answer: the
                   left-out clue is what rules the other out.
                 </p>
               )}
@@ -349,7 +348,7 @@ function Seatings({
         </div>
         <p className="text-sm text-muted-foreground">
           {where}Marked:{" "}
-          {people.length ? `${listNames(people)} sit differently from one seating to the other` : "nothing moves"}. Only
+          {people.length ? `${andList(people)} sit differently from one seating to the other` : "nothing moves"}. Only
           statements about them can be Could.
         </p>
       </div>
@@ -494,8 +493,6 @@ function GridCases({ model, cases, lit, kept }: { model: GridModel; cases: Case[
     </div>
   );
 }
-
-const listNames = (xs: string[]) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 function Statement({
   n,

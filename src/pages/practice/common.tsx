@@ -1,33 +1,23 @@
 import { lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useBlocker, useSearchParams } from "react-router-dom";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { reportUrl } from "../../data/site";
 import { API_ENABLED } from "../../lib/api";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CAUSES } from "../../data/traps";
 import { useGsap } from "../../lib/motion";
 import { usePref } from "../../lib/prefs";
 import { CAUSE_IDS, type Cause } from "../../lib/state";
 import { useStore } from "../../lib/store";
-import { fmtSecs } from "../../practice/record";
+import { correctCause, fmtSecs } from "../../practice/record";
 import { Page, Tnum } from "../../components/kit";
 import { diffDays, iso, mediumDate, todayIso } from "../../lib/date";
-import { addAway, comeBack, dropCleared, peekCleared, readDraftAt, writeDraft } from "../../lib/draft";
+import { addAway, AWAY_MS, comeBack, dropCleared, peekCleared, readDraftAt, writeDraft } from "../../lib/draft";
 import KeepHint from "../../components/KeepHint";
 import { useInPanel } from "../../lib/panel";
 import Optional, { LoadFailed } from "@/components/Optional";
+import { Chips } from "@/components/Chips";
 
 /** Seconds since the component mounted, ticking once a second while `running`. */
 export function useElapsed(running: boolean, startAt: number) {
@@ -192,9 +182,7 @@ export function ErrorCause({ src }: { src: string }) {
   const pick = (c: Cause) => {
     update((st) => {
       const x = st.errors.find((y) => y.id === e.id);
-      if (!x || x.cause === c) return;
-      if (x.cause && !x.causeWas) x.causeWas = x.cause;
-      x.cause = c;
+      if (x) correctCause(x, c);
     });
     setSaved(true);
   };
@@ -208,23 +196,12 @@ export function ErrorCause({ src }: { src: string }) {
           </span>
         )}
       </p>
-      <ToggleGroup
-        type="single"
+      <Chips
+        label="Why did you miss it"
         value={e.cause ?? ""}
-        onValueChange={(v) => v && pick(v as Cause)}
-        aria-label="Why did you miss it"
-        className="flex flex-wrap justify-start gap-2"
-      >
-        {CAUSE_IDS.map((c) => (
-          <ToggleGroupItem
-            key={c}
-            value={c}
-            className="min-h-11 flex-none rounded-md bg-secondary px-3.5 text-base data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-primary/40"
-          >
-            {CAUSES[c]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        onChange={pick}
+        options={CAUSE_IDS.map((c) => [c, CAUSES[c]] as const)}
+      />
     </div>
   );
 }
@@ -486,6 +463,7 @@ export function QuestionNav({ cur, n, onGo }: { cur: number; n: number; onGo: (i
   );
 }
 
+/** One question in the palette, in the colour of its state. */
 export function PaletteCell({
   n,
   state,
@@ -611,49 +589,6 @@ export function ScoreCard({
   );
 }
 
-/** "Submit this set?" and similar: a real dialog instead of a box in the page. */
-export function Confirm({
-  open,
-  onOpenChange,
-  title,
-  children,
-  action,
-  onAction,
-  cancel = "Keep going",
-  danger,
-  actionClassName,
-}: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  title: string;
-  children: ReactNode;
-  action: string;
-  onAction: () => void;
-  cancel?: string;
-  danger?: boolean;
-  actionClassName?: string;
-}) {
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-heading">{title}</AlertDialogTitle>
-          <AlertDialogDescription>{children}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{cancel}</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => onAction()}
-            className={cn(danger && "bg-danger text-white hover:bg-danger/90", actionClassName)}
-          >
-            {action}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
 /**
  * A review opened from the Error log at one question (?q=3): the question to start on, and a ref for the question
  * block, which scrolls into view once so the student lands on it below the score card (docs/feature.md F52).
@@ -728,6 +663,15 @@ export interface Resume {
   away?: number;
   cleared?: number;
 }
+
+/** What happens to a set left half done, said when the student leaves it (D83). */
+export const LeaveNote = ({ kept }: { kept: string }) => (
+  <>
+    Your answers, {kept} are saved. The timer pauses while you are away. Back within {AWAY_MS / 60_000} minutes, you
+    carry on; after longer, you choose to start fresh or carry on with this set's time not counted. Unfinished sets keep
+    for a day.
+  </>
+);
 
 /**
  * The door to a practice set (D83, docs/design/resume-and-quick-pick.md). Back within 30 minutes, the set carries on.

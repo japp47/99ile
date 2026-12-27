@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ErrorText, Field, Segmented } from "../../components/kit";
-import { joinAnd, TARGET_CHOICES, VARC_TABLES } from "../../data/percentiles";
+import { TARGET_CHOICES, VARC_TABLES } from "../../data/percentiles";
 import { useStore } from "../../lib/store";
 import {
   describe,
@@ -16,6 +16,7 @@ import {
   pctText,
   VARC_QS,
 } from "../../practice/percentile";
+import { andList } from "../../lib/text";
 
 /** The percentile the student is aiming for in VARC. Progress draws it on the mock chart; Plan shows what it takes. */
 export function TargetPicker() {
@@ -37,7 +38,7 @@ export function TargetPicker() {
 /** What the target means in marks and in questions, in plain words. */
 export function TargetNeeds({ pct }: { pct: number }) {
   const n = needs(pct);
-  const years = joinAnd(VARC_TABLES.map((t) => t.year));
+  const years = andList(VARC_TABLES.map((t) => t.year));
   return (
     <div className="measure flex flex-col gap-2 text-base">
       <p>

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Chips } from "./Chips";
 import { cn } from "@/lib/utils";
 import { markPhrases, SUMMARY_CHECKS, summaryScore } from "../practice/summary";
 import { TONE_MEANS, toneVerdict } from "../practice/tone";
@@ -57,23 +57,13 @@ export function WriteCard({
         <span className="text-base font-semibold" id={countId + "t"}>
           The author's tone
         </span>
-        <ToggleGroup
-          type="single"
+        <Chips
+          labelledBy={countId + "t"}
           value={tone}
-          onValueChange={onTone}
-          aria-labelledby={countId + "t"}
-          className="flex flex-wrap justify-start gap-2"
-        >
-          {TONES.map((t) => (
-            <ToggleGroupItem
-              key={t}
-              value={t}
-              className="min-h-11 flex-none rounded-md bg-secondary px-3.5 text-base data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-primary/40"
-            >
-              {cap(t)}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          onChange={onTone}
+          options={TONES.map((t) => [t, cap(t)])}
+          optional
+        />
       </div>
     </div>
   );

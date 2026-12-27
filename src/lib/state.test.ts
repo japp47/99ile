@@ -84,3 +84,38 @@ describe("the CAT year in about (D87)", () => {
     expect(normalize({ about: { exam: 2027.5 } }).about.exam).toBeUndefined();
   });
 });
+
+describe("addresses in a save", () => {
+  const rec = {
+    id: "r",
+    d: "2026-10-18",
+    updatedAt: 1,
+    from: "next",
+    sec: "VARC",
+    skill: { kind: "type", key: "x" },
+    text: "t",
+    why: "w",
+    status: "open",
+  };
+  const summary = {
+    id: "s",
+    d: "2026-10-18",
+    src: "article",
+    text: "words",
+    tone: "",
+    checks: [],
+    words: 1,
+    updatedAt: 1,
+  };
+  it("a recommendation opens a page of this site only", () => {
+    const to = (v: unknown) => normalize({ recs: [{ ...rec, to: v }] }).recs[0].to;
+    expect(to("/practice/rc")).toBe("/practice/rc");
+    for (const bad of ["//evil.example", "/\\evil.example", "https://evil.example", "javascript:alert(1)", 5])
+      expect(to(bad)).toBeUndefined();
+  });
+  it("an article's link is a web address", () => {
+    const url = (v: unknown) => normalize({ summaries: [{ ...summary, url: v }] }).summaries[0].url;
+    expect(url("https://example.org/a")).toBe("https://example.org/a");
+    for (const bad of ["javascript:alert(1)", "data:text/html,x", 5]) expect(url(bad)).toBeUndefined();
+  });
+});

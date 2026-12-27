@@ -72,3 +72,6 @@ export function withoutSite(title: string, site = ""): string {
     ? m[1].trim()
     : t;
 }
+
+/** The most text sent to the panel at once, about 35,000 words. The site cuts at the same length (lib/panel.ts). */
+export const MAX_TEXT = 200_000;

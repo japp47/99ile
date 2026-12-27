@@ -4,6 +4,7 @@ import { ORIGIN_LABEL } from "./articleText";
 import type { OptionTrap } from "../data/traps";
 import { sentences } from "./sentences";
 import { TONES, words, type RcQType, type RcSet, type Tone } from "./types";
+import { readJson, writeJson } from "../lib/storage";
 
 /**
  * A student's article set (F34, D104) as the RC player knows a set. The entry (synced, no article text) holds the
@@ -52,39 +53,23 @@ const KEEP = 30;
 
 type TextStore = Record<string, { paras: string[]; at: number }>;
 const readStore = (): TextStore => {
-  try {
-    return JSON.parse(localStorage.getItem(TEXT_KEY) ?? "{}") as TextStore;
-  } catch {
-    return {};
-  }
+  const s = readJson(TEXT_KEY);
+  if (!s || typeof s !== "object" || Array.isArray(s)) return {};
+  return Object.fromEntries(Object.entries(s as TextStore).filter(([, v]) => Array.isArray(v?.paras)));
 };
 
+/** With storage full or blocked, the set still works on this visit. */
 export function saveArticleText(id: string, paras: string[]): void {
-  try {
-    const s = readStore();
-    s[id] = { paras, at: Date.now() };
-    // The newest 30 only: the questions, score and mistakes stay in the student's history either way.
-    const keep = Object.entries(s)
-      .sort((a, b) => b[1].at - a[1].at)
-      .slice(0, KEEP);
-    localStorage.setItem(TEXT_KEY, JSON.stringify(Object.fromEntries(keep)));
-  } catch {
-    /* storage full or blocked: the set still works on this visit */
-  }
+  const s = { ...readStore(), [id]: { paras, at: Date.now() } };
+  // The newest 30 only: the questions, score and mistakes stay in the student's history either way.
+  const keep = Object.entries(s)
+    .sort((a, b) => b[1].at - a[1].at)
+    .slice(0, KEEP);
+  writeJson(TEXT_KEY, Object.fromEntries(keep));
 }
 
 export function articleText(id: string): string[] | null {
   return readStore()[id]?.paras ?? null;
-}
-
-export function dropArticleText(id: string): void {
-  try {
-    const s = readStore();
-    delete s[id];
-    localStorage.setItem(TEXT_KEY, JSON.stringify(s));
-  } catch {
-    /* nothing to do */
-  }
 }
 
 /**

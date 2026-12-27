@@ -1,5 +1,5 @@
 import { uid } from "../lib/date";
-import type { AppState, ErrorEntry, RcAttempt, VaAttempt } from "../lib/state";
+import type { AppState, Cause, ErrorEntry, RcAttempt, VaAttempt } from "../lib/state";
 import { crRedoKey, queueMiss, rcRedoKey } from "./redo";
 import { contentHash, CR_TYPE, RC_QTYPE, rcVersion, vaVersion, type CrItem, type RcSet } from "./types";
 import { answerLabel, scoreItem, sumAt, VA_KIND, VA_KINDS, type VaItem } from "./va/build";
@@ -24,11 +24,6 @@ export function scoreRc(set: RcSet, ans: (number | null)[]) {
 }
 
 /**
- * Saves an RC attempt and logs it as a practice set so Progress picks it up.
- * Wrong and skipped questions go into the redo queue.
- * The caller makes the id, because a state updater may run more than once.
- */
-/**
  * A wrong answer goes into the Error log as soon as the set is submitted (D114), once per question: the student only
  * says why. Skipped questions are not logged on their own (skipping is often the right call in CAT); they keep their
  * "Add to Error log" button.
@@ -37,6 +32,19 @@ export function logMiss(st: AppState, e: ErrorEntry): void {
   if (!st.errors.some((x) => x.src === e.src)) st.errors.push(e);
 }
 
+/** Why a question was missed, as the student now sees it. The first reason is kept when they correct it. */
+export function correctCause(e: ErrorEntry, c: Cause | undefined): void {
+  if (e.cause === c) return;
+  if (e.cause && !e.causeWas) e.causeWas = e.cause;
+  if (c) e.cause = c;
+  else delete e.cause;
+}
+
+/**
+ * Saves an RC attempt and logs it as a practice set so Progress picks it up.
+ * Wrong and skipped questions go into the redo queue.
+ * The caller makes the id, because a state updater may run more than once.
+ */
 export function recordRc(
   st: AppState,
   id: string,

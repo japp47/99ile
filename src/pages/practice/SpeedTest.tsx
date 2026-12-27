@@ -9,7 +9,8 @@ import type { Content } from "../../practice/content";
 import { speedSetOfDay } from "../../practice/daily";
 import { fmtSecs, LETTERS } from "../../practice/record";
 import { setWords, type RcSet } from "../../practice/types";
-import { Choice, ChoiceGroup, Confirm, ScoreCard, useLeaveConfirmation } from "./common";
+import { Choice, ChoiceGroup, ScoreCard, useLeaveConfirmation } from "./common";
+import { Confirm } from "@/components/Confirm";
 
 /** CAT has about 2,000 words of RC; reading them in 10 minutes leaves time for the questions. */
 const EXAM_PACE = 200;
@@ -209,7 +210,6 @@ function SpeedPage({ c }: { c: Content }) {
         onAction={leave.onLeave}
         cancel="Keep reading"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
         This run is not saved. If you return, you will start a new test from the beginning.
       </Confirm>

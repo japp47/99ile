@@ -36,7 +36,6 @@ import NotFound from "../NotFound";
 import {
   Choice,
   ChoiceGroup,
-  Confirm,
   PaletteCell,
   QuestionNav,
   PlayerBar,
@@ -45,7 +44,9 @@ import {
   useLeaveConfirmation,
   useStartQuestion,
 } from "./common";
-import { PaneJump, Passage, PaneSwitch, ReviewQuestion, showQuestion, Split } from "./RcPlayer";
+import { Confirm } from "@/components/Confirm";
+import { PaneJump, PaneSwitch, showQuestion, Split } from "./panes";
+import { Passage, ReviewQuestion } from "./RcPlayer";
 import { ItemInput, ItemReview } from "./VaPlayer";
 
 const TR = "border-t align-top"; // taste-skill-ignore: rows of a real table
@@ -436,7 +437,6 @@ function Exam({ start, c, onQuit }: { start: Draft; c: Content; onQuit: () => vo
         onAction={leave.onLeave}
         cancel="Keep practicing"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
         Your answers are saved. The 40-minute clock keeps running while you are away, so you can resume only if time
         remains.

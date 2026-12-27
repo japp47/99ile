@@ -3,7 +3,7 @@ import { blankState } from "../lib/state";
 import { RC_SETS } from "./rc";
 import { CR_ITEMS } from "./cr";
 import { LR_SETS } from "./lr";
-import { recordCr, recordRc, rcErrorSrc } from "./record";
+import { correctCause, recordCr, recordRc, rcErrorSrc } from "./record";
 import { recordLr } from "./lrattempt";
 
 // D114: a wrong answer is in the Error log as soon as the set is submitted; a skipped one is not; a retake adds nothing twice.
@@ -31,5 +31,23 @@ describe("wrong answers go into the Error log on their own", () => {
     const lrRows = st.errors.filter((e) => e.sec === "DILR");
     expect(lrRows.length).toBeGreaterThan(0);
     expect(lrRows.every((e) => !e.why.startsWith("Skipped"))).toBe(true);
+  });
+});
+
+describe("correcting why a question was missed", () => {
+  it("keeps the first reason, whatever comes after it", () => {
+    const st = blankState();
+    const set = RC_SETS[0];
+    recordRc(st, "a1", set, [(set.questions[0].answer + 1) % 4], 400, 120, "library", "2026-11-19");
+    const e = st.errors[0];
+    delete e.cause;
+    correctCause(e, "slip");
+    expect(e).toMatchObject({ cause: "slip" });
+    expect(e.causeWas).toBeUndefined();
+    correctCause(e, "trap");
+    correctCause(e, "trap");
+    correctCause(e, undefined);
+    expect(e.cause).toBeUndefined();
+    expect(e.causeWas).toBe("slip");
   });
 });

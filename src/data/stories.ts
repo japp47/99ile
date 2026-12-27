@@ -1,4 +1,5 @@
-import { joinAnd, marksText, scoreAt, VARC_TABLES } from "./percentiles";
+import { marksText, scoreAt, VARC_TABLES } from "./percentiles";
+import { andList } from "../lib/text";
 
 export interface Topper {
   name: string;
@@ -99,7 +100,7 @@ export const BENCHMARKS = [...VARC_TABLES].reverse().map((t) => ({
   year: t.year,
   p99: marksText(scoreAt(t, 99) ?? NaN),
   p999: marksText(scoreAt(t, 99.9) ?? NaN),
-  src: "Average of " + joinAnd(t.sources.map((s) => s.name)),
+  src: "Average of " + andList(t.sources.map((s) => s.name)),
 }));
 
 export const PASSAGE_SOURCES = [

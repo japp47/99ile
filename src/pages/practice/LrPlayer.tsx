@@ -45,16 +45,16 @@ import {
   Choice,
   ChoiceGroup,
   ComeBack,
-  QuestionNav,
-  Confirm,
   ElapsedTimer,
   ErrorCause,
+  LeaveNote,
   NotSure,
   PaletteCell,
   PlayerBar,
+  QuestionNav,
   ReportLink,
-  ResumeNote,
   type Resume,
+  ResumeNote,
   ReviewChoice,
   ScoreCard,
   timeShown,
@@ -63,7 +63,8 @@ import {
   useShownAttempt,
   useStartQuestion,
 } from "./common";
-import { PaneJump, PaneSwitch, showQuestion, Split } from "./RcPlayer";
+import { Confirm } from "@/components/Confirm";
+import { PaneJump, PaneSwitch, showQuestion, Split } from "./panes";
 
 /**
  * One logical reasoning set (F23): the story and clues on one side; the scratch pad, then the question, on the other
@@ -572,11 +573,8 @@ function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => vo
         onAction={leave.onLeave}
         cancel="Keep solving"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
-        Your answers, scratch pad and time are saved. The timer pauses while you are away. Back within 30 minutes, you
-        carry on; after longer, you choose to start fresh or carry on with this set's time not counted. Unfinished sets
-        keep for a day.
+        <LeaveNote kept="scratch pad and time" />
       </Confirm>
     </Page>
   );

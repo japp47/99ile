@@ -40,6 +40,7 @@ import {
 import type { Case, GridModel } from "../../practice/solver";
 import { PlayerBar } from "./common";
 import Optional, { LoadFailed } from "@/components/Optional";
+import { andList } from "../../lib/text";
 
 /** One DILR Replay set (F57): watch the worked steps, do them one at a time, or solve alone (D66). */
 export default function ReplayPlayer() {
@@ -115,9 +116,7 @@ const ABOUT: Record<ReplayMode, string> = {
   solve: "Every clue at once, as in the exam. A hint names the clue to use next.",
 };
 const MODES: ReplayMode[] = ["watch", "steps", "solve"];
-const listNums = (xs: number[]) =>
-  xs.length < 2 ? String(xs[0]) : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
-const cluesWord = (xs: number[]) => `${xs.length === 1 ? "clue" : "clues"} ${listNums(xs)}`;
+const cluesWord = (xs: number[]) => `${xs.length === 1 ? "clue" : "clues"} ${andList(xs)}`;
 
 function Player({ p, all, back }: { p: ReplayPuzzle; all: ReplayPuzzle[]; back: string | null }) {
   const { state } = useStore();

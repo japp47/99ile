@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
+import { useMedia } from "../lib/useMedia";
 import { uid } from "../lib/date";
 import { readDraft, writeDraft } from "../lib/draft";
 import type { AppState } from "../lib/state";
@@ -17,25 +17,14 @@ import { SUMMARY_MAX_WORDS, words } from "../practice/types";
 import { TYPE_GUIDES } from "../sections/varc/guides";
 import { Field } from "./kit";
 import { Checklist, WriteCard } from "./Summary";
+import { Chips } from "./Chips";
 
 // A summary of an article read outside the site (docs/plan.md, step 2e, place 2). There is no model to compare
 // with, so the checklist is a self-check; step 3b lets the AI fill it in. Only on-demand pages import this file.
 
 /** Laptops get a side sheet, so the article tab stays in view; phones get a sheet from the bottom. */
-function useWide() {
-  const q = "(min-width: 1024px)";
-  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia(q).matches);
-  useEffect(() => {
-    const m = matchMedia(q),
-      on = () => setWide(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
+const WIDE = "(min-width: 1024px)";
 
-const CHIP =
-  "min-h-11 flex-none rounded-md bg-secondary px-3.5 text-base data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-primary/40";
 const METHOD = TYPE_GUIDES.find((g) => g.id === "summary-writing")?.method ?? [];
 
 interface Draft {
@@ -61,7 +50,7 @@ export function ArticleSummarySheet({
   /** Runs inside the same update as the save, e.g. to tick the reading block. */
   onSave?: (st: AppState) => void;
 }) {
-  const wide = useWide();
+  const wide = useMedia(WIDE);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -135,19 +124,13 @@ function Body({
             <span className="text-base font-semibold" id="art-from">
               Where from
             </span>
-            <ToggleGroup
-              type="single"
+            <Chips
+              labelledBy="art-from"
               value={from}
-              onValueChange={setFrom}
-              aria-labelledby="art-from"
-              className="flex flex-wrap justify-start gap-2"
-            >
-              {[...sources, "Somewhere else"].map((s) => (
-                <ToggleGroupItem key={s} value={s} className={CHIP}>
-                  {s}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+              onChange={setFrom}
+              options={[...sources, "Somewhere else"].map((x) => [x, x])}
+              optional
+            />
           </div>
         )}
         <Field label="Title or link, if you like">

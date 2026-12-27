@@ -16,7 +16,7 @@ import type { Account } from "@/lib/sync/client";
 import { SIGNIN_ENABLED } from "@/lib/api";
 import { SIGNIN_WORDS } from "@/lib/sync/words";
 import { botToken } from "@/lib/turnstile";
-import { Confirm } from "@/pages/practice/common";
+import { Confirm } from "@/components/Confirm";
 import { ago } from "./sync/ago";
 import TurnOff from "./sync/TurnOff";
 import Optional, { LoadFailed } from "@/components/Optional";

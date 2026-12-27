@@ -1,5 +1,6 @@
 import { todayIso } from "./date";
 import type { AppState } from "./state";
+import { andList } from "./text";
 
 /** Hands the student a text file under this name. */
 export function downloadFile(text: string, name: string, type = "text/plain") {
@@ -47,5 +48,5 @@ export function holds(st: AppState): string {
     n(st.errors.length, "mistake logged", "mistakes logged"),
     n(st.vocab.length, "word", "words"),
   ].filter(Boolean);
-  return parts.length < 2 ? parts.join("") : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+  return andList(parts);
 }

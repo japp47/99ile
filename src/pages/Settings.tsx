@@ -17,7 +17,7 @@ import { usePref } from "../lib/prefs";
 import { useInstall, type IosBrowser } from "../lib/pwa";
 import { useStore } from "../lib/store";
 import { blankState, normalize, type AppState } from "../lib/state";
-import { Confirm } from "./practice/common";
+import { Confirm } from "@/components/Confirm";
 import { API_ENABLED } from "../lib/api";
 import { loadLedger, saveLedger, timeOf } from "../lib/sync/ledger";
 import { mergeBackup, toRecords, untouchedKeys } from "../lib/sync/records";

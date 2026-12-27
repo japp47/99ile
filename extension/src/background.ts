@@ -1,4 +1,5 @@
-export {}; // a module, so its declarations stay its own
+import { MAX_TEXT } from "./text";
+
 /**
  * The extension's background (F53, D110, D112). Ways to start, each a click: the toolbar icon, the right-click menu,
  * Alt+Shift+R, and the "Add to RC set" button beside a selection. The panel is opened first, in the same turn as the
@@ -76,7 +77,7 @@ chrome.runtime.onMessage.addListener(
     const base = { title: s(m.title, 200), site: s(m.site, 100), link: s(m.link, 500) };
     if (m.type === "word")
       void hand(tabId, { type: "word", word: s(m.word, 60), sentence: s(m.sentence, 600), ...base });
-    else void addPart(tabId, { type: "article", ...base, text: s(m.text, 200_000), selection: true });
+    else void addPart(tabId, { type: "article", ...base, text: s(m.text, MAX_TEXT), selection: true });
     return true; // the reply comes after the panel opens
   },
 );
@@ -93,9 +94,10 @@ async function read(tabId: number, kind: Kind) {
     await chrome.scripting.executeScript({ target: { tabId }, files: ["reader.js"] });
     const [res] = await chrome.scripting.executeScript({
       target: { tabId },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- what reader.ts leaves on the page
       func: (k: Kind) => (globalThis as any).__ile99.read(k),
       args: [kind],
-    }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    });
     if (res?.result) msg = res.result;
     // From now on this page also gets the button beside a selection, until the student leaves it.
     await chrome.scripting.executeScript({ target: { tabId }, files: ["select.js"] }).catch(() => undefined);
@@ -115,6 +117,8 @@ async function addPart(tabId: number, a: Article) {
   const had: Parts | undefined = (await chrome.storage.session.get(key))[key];
   const same = had && had.link === a.link;
   const texts = [...(same ? had.texts : []), a.text].filter((t) => t.trim()).slice(-MAX_PARTS);
+  // Chrome keeps about 10 MB for all of this: the oldest parts go when together they pass what the panel takes.
+  while (texts.length > 1 && texts.reduce((n, t) => n + t.length, 0) > MAX_TEXT) texts.shift();
   const parts: Parts = { link: a.link, texts, title: same ? had.title : a.title, site: same ? had.site : a.site };
   await chrome.storage.session.set({ [key]: parts });
   await hand(tabId, {

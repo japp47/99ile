@@ -1,24 +1,12 @@
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
 import { usePref } from "../lib/prefs";
+import { useMedia } from "../lib/useMedia";
 
 export type Theme = "auto" | "light" | "dark";
 
-function useSystemDark() {
-  const query = "(prefers-color-scheme: dark)";
-  const [dark, setDark] = useState(() => typeof matchMedia === "function" && matchMedia(query).matches);
-  useEffect(() => {
-    const media = matchMedia(query),
-      update = () => setDark(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return dark;
-}
-
 export default function ThemeToggle() {
   const [theme, setTheme] = usePref<Theme>("theme", "auto");
-  const systemDark = useSystemDark();
+  const systemDark = useMedia("(prefers-color-scheme: dark)");
   const dark = theme === "dark" || (theme === "auto" && systemDark);
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
   return (

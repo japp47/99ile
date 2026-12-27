@@ -28,6 +28,7 @@ import { OPEN_CAP, seatRows } from "../../practice/lrlogic";
 import { labelOf, type Case, type GridModel } from "../../practice/solver";
 import type { LrSet } from "../../practice/types";
 import { PlayerBar, ScoreCard } from "./common";
+import { andList } from "../../lib/text";
 
 /** First move (F85): a set opens on an empty board; the student picks the clue to start with, then two more. */
 export default function FirstMove() {
@@ -58,8 +59,8 @@ function Pick({ d, asked, back }: { d: LrDrills; asked: string | null; back: str
         "first",
         solved,
       ),
-    [],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+    [], // eslint-disable-line react-hooks/exhaustive-deps -- chosen once, when the page opens
+  );
   const m = models[((first ? models.indexOf(first) : 0) + skip) % models.length];
   if (!m) return null;
   const from = skip ? null : back;
@@ -92,8 +93,6 @@ function Pick({ d, asked, back }: { d: LrDrills; asked: string | null; back: str
   );
 }
 
-const andList = (xs: number[]) =>
-  xs.length < 2 ? String(xs[0]) : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 const ways = (n: number) =>
   n === 1
     ? "1 way"

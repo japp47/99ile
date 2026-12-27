@@ -1,3 +1,5 @@
+import { andList } from "../lib/text";
+
 /**
  * VARC score against percentile, for the estimator in Progress, the target in Plan and the benchmark text on the VARC page.
  *
@@ -179,19 +181,15 @@ export const scoreAt = (t: PctTable, pct: number): number | undefined => t.point
 /** Marks to one decimal place, without a trailing ".0": 44, 40.8. */
 export const marksText = (n: number) => String(Math.round(n * 10) / 10);
 
-/** "2023, 2024 and 2025". */
-export const joinAnd = (xs: string[]) =>
-  xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
-
 /** The marks a percentile took in each year, written out for the VARC page, the updates and the sectional rules. */
 export function benchmark(pct: number) {
   const scores = VARC_TABLES.map((t) => scoreAt(t, pct) ?? NaN);
   return {
-    years: joinAnd(VARC_TABLES.map((t) => t.year)),
-    values: joinAnd(scores.map(marksText)),
+    years: andList(VARC_TABLES.map((t) => t.year)),
+    values: andList(scores.map(marksText)),
     /** A safe aim: the highest of the years, rounded up. */
     safe: Math.ceil(Math.max(...scores)),
-    sources: joinAnd([...new Set(VARC_TABLES.flatMap((t) => t.sources.map((s) => s.name)))]),
+    sources: andList([...new Set(VARC_TABLES.flatMap((t) => t.sources.map((s) => s.name)))]),
   };
 }
 

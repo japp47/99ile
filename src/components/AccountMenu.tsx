@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -12,6 +12,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMedia } from "@/lib/useMedia";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { SIGNIN_ENABLED } from "@/lib/api";
@@ -29,17 +30,7 @@ import TurnOff from "./sync/TurnOff";
  * off (continue with Google, or join another device with a code). A popover on wide screens, a bottom sheet on a
  * phone, after 21st.dev's User Menu (kuratlielia). Loaded only when first opened.
  */
-function useWide() {
-  const q = "(min-width: 640px)";
-  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia(q).matches);
-  useEffect(() => {
-    const m = matchMedia(q),
-      on = () => setWide(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
+const WIDE = "(min-width: 640px)";
 
 const rowClass =
   "group flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left text-base font-medium text-foreground/85 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none";
@@ -273,7 +264,7 @@ export default function AccountMenu({
   anchor: RefObject<HTMLButtonElement | null>;
 }) {
   const s = useSyncStatus();
-  const wide = useWide();
+  const wide = useMedia(WIDE);
   const [ask, setAsk] = useState(false);
   const close = () => onOpenChange(false);
   const signOut = () => {

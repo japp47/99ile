@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { API_ENABLED } from "../lib/api";
+import { useMedia } from "../lib/useMedia";
 import { LinkButton } from "./kit";
 import { Ellipsis, Menu, Share, SquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,21 +22,11 @@ const Icon = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-function useWide() {
-  const q = "(min-width: 640px)";
-  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia(q).matches);
-  useEffect(() => {
-    const m = matchMedia(q),
-      on = () => setWide(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
+const WIDE = "(min-width: 640px)";
 
 export default function InstallGuide({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { state } = useStore();
-  const wide = useWide();
+  const wide = useMedia(WIDE);
   const browser = iosBrowser();
   const ipad = !/iphone|ipod/i.test(navigator.userAgent);
   const device = ipad ? "iPad" : "iPhone";

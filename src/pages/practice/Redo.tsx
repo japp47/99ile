@@ -32,9 +32,11 @@ import { lastMistake } from "../../practice/errorlink";
 import { CAUSES } from "../../data/traps";
 import { CR_TYPE, RC_QTYPE } from "../../practice/types";
 import { cleanAnswer, scoreItem, VA_KIND } from "../../practice/va/build";
-import { Choice, ChoiceGroup, Confirm, useLeaveConfirmation } from "./common";
+import { Choice, ChoiceGroup, useLeaveConfirmation } from "./common";
+import { Confirm } from "@/components/Confirm";
 import { CrQuestion, CrReview } from "./CrPlayer";
-import { PaneJump, PaneSwitch, Passage, ReviewQuestion, showQuestion, Split } from "./RcPlayer";
+import { PaneJump, PaneSwitch, showQuestion, Split } from "./panes";
+import { Passage, ReviewQuestion } from "./RcPlayer";
 import { ItemInput, ItemReview } from "./VaPlayer";
 import { ReviewQuestion as LrReview, SetText } from "./LrPlayer";
 
@@ -304,7 +306,6 @@ function RedoQuestion({
         onAction={leave.onLeave}
         cancel="Keep practicing"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
         Your answer will be recorded when you check it. Leave now or stay and finish this question.
       </Confirm>

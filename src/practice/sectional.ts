@@ -6,6 +6,7 @@ import { queueMiss, rcRedoKey, resolveExam, type ExamRef } from "./redo";
 import { shuffle } from "./random";
 import { rcVersion, vaVersion, type RcMeta } from "./types";
 import { DAILY_MIX, scoreItem, VA_KIND, VA_KINDS } from "./va/build";
+import { readJson, writeJson } from "../lib/storage";
 
 /** CAT's VARC section: 4 passages of 4 questions, then 8 VA questions, in 40 minutes. */
 export const SECTIONAL_SECS = 40 * 60;
@@ -204,28 +205,18 @@ export function newDraft(id: string, qs: string[], now: number): Draft {
 export const secsLeft = (d: Draft, now: number) => Math.max(0, SECTIONAL_SECS - Math.floor((now - d.startedAt) / 1000));
 
 export function loadDraft(): Draft | null {
-  try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as Draft;
-    const n = d.qs?.length;
-    return n &&
-      [d.a, d.t, d.marked, d.seen].every((x) => Array.isArray(x) && x.length === n) &&
-      typeof d.startedAt === "number"
-      ? { ...d, cur: within(d.cur, n) }
-      : null;
-  } catch {
-    return null;
-  }
+  const d = readJson(DRAFT_KEY) as Draft | null;
+  const n = Array.isArray(d?.qs) ? d.qs.length : 0;
+  return d &&
+    n &&
+    typeof d.id === "string" &&
+    [d.a, d.t, d.marked, d.seen].every((x) => Array.isArray(x) && x.length === n) &&
+    typeof d.startedAt === "number"
+    ? { ...d, cur: within(d.cur, n) }
+    : null;
 }
-export function saveDraft(d: Draft | null): void {
-  try {
-    if (d) localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
-    else localStorage.removeItem(DRAFT_KEY);
-  } catch {
-    /* storage blocked: the sectional still works, it just will not survive a reload */
-  }
-}
+/** With storage blocked the sectional still works; it just does not survive a reload. */
+export const saveDraft = (d: Draft | null): void => writeJson(DRAFT_KEY, d);
 
 /** Palette state of one question, as the CAT screen shows it. */
 export type QStatus = "unseen" | "open" | "done" | "marked" | "doneMarked";

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { JobState } from "../lib/articleJobs";
+import { calm } from "../lib/motion";
 
 /**
  * The progress of an article set (F34), in plain words: a bar that moves with the real stage the server reports (in
@@ -43,8 +44,6 @@ function detail(stage: Stage): string {
       return "The free AI takes a few requests a minute. It carries on by itself.";
   }
 }
-
-const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** note: the last line; the extension's panel says the set opens there, the site says any page will tell. */
 export default function ArticleProgress({

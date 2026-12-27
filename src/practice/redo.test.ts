@@ -63,6 +63,11 @@ describe("redo queue", () => {
     expect(dueRedo(st.redo, "2026-10-17").map((r) => r.k)).toEqual([rcRedoKey(set.id, 0), rcRedoKey(set.id, 1)]);
     expect(upcomingRedo(st.redo, "2026-10-12")).toEqual([["2026-10-16", 1]]);
   });
+  it("knows a key that points at no question", () => {
+    expect(redoKeyExists(rcRedoKey(set.id, 0))).toBe(true);
+    for (const n of ["-1", "99", "x", "", "1.5"]) expect(redoKeyExists(`rc:${set.id}:${n}`), n).toBe(false);
+    for (const k of ["", "rc", "rc:gone:0", "toString:x"]) expect(redoKeyExists(k), k).toBe(false);
+  });
   it("resolves RC and VA keys", () => {
     const rc = resolveRedo(rcRedoKey(set.id, 3), CONTENT);
     expect(rc?.kind === "rc" && rc.qi).toBe(3);

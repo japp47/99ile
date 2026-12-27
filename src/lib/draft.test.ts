@@ -8,8 +8,18 @@ import {
   peekCleared,
   pruneDrafts,
   readDraftAt,
+  within,
   writeDraft,
 } from "./draft";
+
+describe("a saved place in a set", () => {
+  it("comes back inside the set, whatever was kept", () => {
+    expect(within(2, 4)).toBe(2);
+    expect(within(9, 4)).toBe(3);
+    expect(within(-1, 4)).toBe(0);
+    for (const bad of [undefined, null, "x", NaN, {}]) expect(within(bad, 4)).toBe(0);
+  });
+});
 
 describe("pruneDrafts", () => {
   it("keeps drafts younger than a day and drops older ones", () => {

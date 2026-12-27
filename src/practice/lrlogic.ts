@@ -248,10 +248,6 @@ export function settle(m: LrModel, s: Seating): Seating {
 
 /** must, could or cannot: in every case, in some, in none (F84). */
 export type Bin = "must" | "could" | "cannot";
-export function binOf(e: Expr, cases: Seating[], b: Board): Bin {
-  const n = cases.filter((s) => holds(e, (r) => s.get(r)!, b)).length;
-  return n === cases.length ? "must" : n ? "could" : "cannot";
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The clue translator (F83)

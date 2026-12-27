@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMedia } from "../lib/useMedia";
 import { useGsap } from "../lib/motion";
 import { usePref } from "../lib/prefs";
 
@@ -18,17 +19,7 @@ export interface GuideItem {
   body: () => ReactNode;
 }
 
-function useWide(): boolean {
-  const q = "(min-width: 64rem)";
-  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia(q).matches);
-  useEffect(() => {
-    const m = matchMedia(q),
-      on = () => setWide(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
+const WIDE = "(min-width: 64rem)";
 
 /** The open guide's title in two tones, then its body. */
 function Panel({ it }: { it: GuideItem }) {
@@ -53,7 +44,7 @@ export function GuideExplorer({
   prefKey: string;
   focus?: string | null;
 }) {
-  const wide = useWide();
+  const wide = useMedia(WIDE);
   const [saved, setSaved] = usePref<string>(prefKey, items[0]?.id ?? "");
   const valid = (id: string | null | undefined) => !!id && items.some((x) => x.id === id);
   const [cur, setCur] = useState(() => (valid(focus) ? focus! : valid(saved) ? saved : items[0]?.id));

@@ -126,6 +126,53 @@ describe("scoring and saving", () => {
     const back = normalize(JSON.parse(JSON.stringify(st)));
     expect(back.sectionals).toEqual(st.sectionals);
   });
+  it("counts a paper once however often it is handed in, and cleans up saves that have it twice", () => {
+    const blank = qs.map(() => "");
+    const st = blankState();
+    const handIn = (s: typeof st) =>
+      recordSectional(
+        s,
+        "s1",
+        qs,
+        blank,
+        blank.map(() => 10),
+        2400,
+        "2026-10-18",
+        CONTENT,
+        5,
+      );
+    handIn(st);
+    const once = JSON.parse(JSON.stringify(st)) as typeof st;
+    handIn(st);
+    expect(st).toEqual(once);
+
+    // The save such a student has: every copy with the same ids, beside a mock and a practice row of their own.
+    const other = blankState();
+    recordSectional(
+      other,
+      "s1",
+      qs,
+      right,
+      qs.map(() => 10),
+      900,
+      "2026-10-18",
+      CONTENT,
+      5,
+    );
+    const own = { id: "mine", d: "2026-10-19", sec: "VARC", n: "My mock", k: "Full", c: 10, w: 2 };
+    const kept = { ...other, mocks: [...other.mocks, own] };
+    const repeated = {
+      ...kept,
+      sectionals: [...other.sectionals, ...other.sectionals],
+      mocks: [...kept.mocks, ...other.mocks],
+      practice: [...other.practice, ...other.practice, ...other.practice],
+    };
+    const back = normalize(JSON.parse(JSON.stringify(repeated)));
+    const clean = normalize(JSON.parse(JSON.stringify(kept)));
+    expect(back.sectionals).toEqual(clean.sectionals);
+    expect(back.practice).toEqual(clean.practice);
+    expect(back.mocks).toEqual(clean.mocks);
+  });
 });
 
 describe("draft", () => {

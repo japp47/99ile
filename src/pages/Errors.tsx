@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { Bars } from "../components/Chart";
 import {
@@ -38,6 +37,8 @@ import { redoKeyExists } from "../practice/redo";
 import { shortDate, todayIso, uid } from "../lib/date";
 import { useStore } from "../lib/store";
 import { SECTION_LABELS, sectionByLabel } from "../sections";
+import { Chips } from "@/components/Chips";
+import { correctCause } from "../practice/record";
 
 /** At most this many questions go back into the redo queue from one button; the queue keeps the rest for later. */
 const RETRY_MAX = 10;
@@ -336,9 +337,7 @@ function EntryCause({ e, picking, setPicking }: { e: ErrorEntry; picking: boolea
   const pick = (c: Cause) => {
     update((st) => {
       const x = st.errors.find((y) => y.id === e.id);
-      if (!x || x.cause === c) return;
-      if (x.cause && !x.causeWas) x.causeWas = x.cause;
-      x.cause = c;
+      if (x) correctCause(x, c);
     });
     setPicking(false);
   };
@@ -360,23 +359,14 @@ function EntryCause({ e, picking, setPicking }: { e: ErrorEntry; picking: boolea
   return (
     <div className="flex flex-col gap-2">
       <p className="text-base">Why did you miss it?</p>
-      <ToggleGroup
-        type="single"
+      <Chips
+        label="Why did you miss it"
         value={e.cause ?? ""}
-        onValueChange={(v) => v && pick(v as Cause)}
-        aria-label="Why did you miss it"
-        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-start"
-      >
-        {CAUSE_IDS.map((c) => (
-          <ToggleGroupItem
-            key={c}
-            value={c}
-            className="h-auto min-h-11 justify-start rounded-md bg-secondary px-3.5 py-2 text-left text-base whitespace-normal sm:flex-none data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-primary/40"
-          >
-            {CAUSES[c]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        onChange={pick}
+        options={CAUSE_IDS.map((c) => [c, CAUSES[c]] as const)}
+        className="grid grid-cols-2 sm:flex"
+        itemClassName="h-auto justify-start py-2 text-left whitespace-normal"
+      />
       <Button variant="ghost" size="sm" className="self-start" onClick={() => setPicking(false)}>
         Not now
       </Button>
@@ -401,12 +391,7 @@ function EditEntry({ e, onDone }: { e: ErrorEntry; onDone: () => void }) {
         if (x.trapWas === undefined) x.trapWas = x.trap;
         x.trap = t;
       }
-      const c = cause === "none" ? undefined : (cause as Cause);
-      if (c !== x.cause) {
-        if (x.cause && !x.causeWas) x.causeWas = x.cause;
-        if (c) x.cause = c;
-        else delete x.cause;
-      }
+      correctCause(x, cause === "none" ? undefined : (cause as Cause));
       x.why = why.trim();
       x.fix = fix.trim();
     });

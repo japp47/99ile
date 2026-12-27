@@ -16,7 +16,6 @@ export const PanelContext = createContext(false);
 export const useInPanel = () => useContext(PanelContext);
 
 /** What the extension sends. `text` is the selection or the page's main text, paragraphs split by blank lines. */
-/** parts: how many selections were added up into this passage (D112), when it came from selections. */
 export interface ArticleIn {
   type: "article";
   title: string;
@@ -24,6 +23,7 @@ export interface ArticleIn {
   link: string;
   text: string;
   selection: boolean;
+  /** How many selections were added up into this passage (D112), when it came from selections. */
   parts?: number;
 }
 export interface WordIn {
@@ -110,8 +110,9 @@ export const useInbox = () =>
     () => null,
   );
 
-/** What the panel asks of the extension. */
 /**
+ * What the panel asks of the extension.
+ *
  * highlight: the deciding lines of a question, as written in the article; the extension marks them on the page.
  * mark: the paragraphs the set is made from, marked lightly on the page, which is where the student reads them.
  * clear-parts: the selections added up on the page are dropped: with their marks on starting over, keeping them once

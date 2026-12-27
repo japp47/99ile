@@ -1,5 +1,5 @@
 import { Readability } from "@mozilla/readability";
-import { asParagraphs, locate, sentenceWith, withoutSite } from "./text";
+import { asParagraphs, locate, MAX_TEXT, sentenceWith, withoutSite } from "./text";
 
 /**
  * Runs in the student's tab, and only after their click (activeTab): reads the article or the selection, finds a
@@ -37,7 +37,7 @@ function selectionText(sel: Selection): string {
 
 function readArticle() {
   const sel = getSelection();
-  const chosen = sel && !sel.isCollapsed ? selectionText(sel) : "";
+  const chosen = sel && !sel.isCollapsed ? selectionText(sel).slice(0, MAX_TEXT) : "";
   const base = { title: pageTitle().slice(0, 200), site: siteName().slice(0, 100), link: location.href.slice(0, 500) };
   if (wordCount(chosen) >= MIN_SELECTION_WORDS) return { type: "article", ...base, text: chosen, selection: true };
   const doc = document.cloneNode(true) as Document;
@@ -49,7 +49,7 @@ function readArticle() {
   const blocks = [...box.querySelectorAll(BLOCKS)]
     .filter((b) => !b.querySelector(BLOCKS))
     .map((b) => b.textContent ?? "");
-  const text = asParagraphs(blocks.length ? blocks : (art.textContent ?? "").split(/\n+/));
+  const text = asParagraphs(blocks.length ? blocks : (art.textContent ?? "").split(/\n+/)).slice(0, MAX_TEXT);
   if (wordCount(text) < MIN_PAGE_WORDS)
     return chosen ? { type: "article", ...base, text: chosen, selection: true } : { type: "unreadable" };
   return {

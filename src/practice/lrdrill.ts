@@ -21,6 +21,7 @@ import {
   type Misread,
 } from "./lrlogic";
 import { allCases, evalCond, gridCsp, namesOf, search, type Case, type Cond, type GridModel } from "./solver";
+import { andList } from "../lib/text";
 
 /**
  * The three LR drills (F83 to F85, D47): what each run shows and how runs add up. The content is in content/lrdrill/
@@ -71,12 +72,6 @@ export const openOf = (m: AnyModel, picked: number[]): number =>
   isGrid(m) ? search(gridCsp(m, picked, true), OPEN_CAP) : openCases(m, picked);
 
 export type DrillKind = LrDrillRun["kind"];
-export const DRILL: Record<DrillKind, { h: string; path: string }> = {
-  clue: { h: "Clue translator", path: "/practice/clues" },
-  mcc: { h: "Must, could, cannot", path: "/practice/must-could" },
-  first: { h: "First move", path: "/practice/first-move" },
-  replay: { h: "Replay", path: "/practice/replay" },
-};
 
 /** Clues in a translator run. Eight take about three minutes. */
 export const CLUE_RUN = 8;
@@ -275,8 +270,7 @@ export function movers(cases: Case[]): Set<string> {
 export function binWhy(per: boolean[], noun = "seating"): string {
   const yes = per.flatMap((t, i) => (t ? [i + 1] : [])),
     no = per.flatMap((t, i) => (t ? [] : [i + 1]));
-  const list = (xs: number[]) =>
-    xs.length === 1 ? `${noun} ${xs[0]}` : `${noun}s ${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+  const list = (xs: number[]) => `${noun}${xs.length === 1 ? "" : "s"} ${andList(xs)}`;
   if (!no.length) return `True in every ${noun}, so it must be true.`;
   if (!yes.length) return `False in every ${noun}, so it cannot be true.`;
   return `True in ${list(yes)} but false in ${list(no)}: true in some, so it could be true, but not must.`;

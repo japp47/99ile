@@ -84,9 +84,6 @@ export function isStaff(): Promise<StaffMe | null> {
   staff ??= staffMe().then((r) => (r.ok ? r.data : null));
   return staff;
 }
-export const forgetStaff = () => {
-  staff = null;
-};
 
 /**
  * Whether this signed-in person is staff, for the Admin links (account menu, You page). Asked once a session and only

@@ -1,4 +1,5 @@
 import { api, type ApiResult } from "./api";
+import { andList } from "./text";
 import { DOW } from "./date";
 
 /**
@@ -65,10 +66,6 @@ export function spokenTime(m: number): string {
   return `${h % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${h < 12 ? "am" : "pm"}`;
 }
 
-/** "Mon, Wed and Fri": plain words, never a bare list. */
-const spoken = (parts: string[]) =>
-  parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : (parts[0] ?? "");
-
 /** The reminder days as a student would say them: "every day", "on weekdays", "on Mon, Wed and Fri". */
 export function daysLine(days: number[]): string {
   const d = [...new Set(days.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
@@ -77,7 +74,7 @@ export function daysLine(days: number[]): string {
   if (d.length === 5 && [1, 2, 3, 4, 5].every((x) => d.includes(x))) return "on weekdays";
   if (d.length === 2 && d.includes(0) && d.includes(6)) return "at the weekend";
   if (d.length === 6) return `every day except ${DOW[[0, 1, 2, 3, 4, 5, 6].find((x) => !d.includes(x)) as number]}`;
-  return "on " + spoken(d.map((x) => DOW[x].slice(0, 3)));
+  return "on " + andList(d.map((x) => DOW[x].slice(0, 3)));
 }
 
 /**
@@ -103,7 +100,7 @@ export function whereLine(p: ReminderPrefs): string {
   if (p.thisDevice) parts.push("this device");
   if (others) parts.push(`${others} other ${others === 1 ? "device" : "devices"}`);
   if (p.email !== "off" && p.emailAddress) parts.push(p.emailAddress);
-  return spoken(parts);
+  return andList(parts);
 }
 
 /** Whether reminders are on hold, and until when. */

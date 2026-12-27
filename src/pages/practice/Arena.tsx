@@ -39,8 +39,10 @@ import { arenaResult } from "../../practice/mockreview";
 import { fmtSecs } from "../../practice/record";
 import { isDi, lrVersion, type LrSet } from "../../practice/types";
 import NotFound from "../NotFound";
-import { Confirm, PlayerBar, ScoreCard, Timer, useLeaveConfirmation } from "./common";
+import { PlayerBar, ScoreCard, Timer, useLeaveConfirmation } from "./common";
+import { Confirm } from "@/components/Confirm";
 import { answered, blankWork, LrSolve, SetText, type LrWork } from "./LrPlayer";
+import { readJson, writeJson } from "../../lib/storage";
 
 /**
  * The Set Selection Arena (F56, docs/design/arena.md): five unseen DILR sets under one 40-minute clock. The student
@@ -79,28 +81,20 @@ interface Draft {
 }
 
 function loadDraft(): Draft | null {
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY) ?? "null") as Draft | null;
-    return d &&
-      Array.isArray(d.sets) &&
-      d.sets.length === ARENA_SETS &&
-      d.sets.every((id) => META.has(id)) && // a set taken out of the library since
-      typeof d.startedAt === "number" &&
-      Array.isArray(d.visits)
-      ? d
-      : null;
-  } catch {
-    return null;
-  }
+  const d = readJson(KEY) as Draft | null;
+  return d &&
+    Array.isArray(d.sets) &&
+    d.sets.length === ARENA_SETS &&
+    d.sets.every((id) => META.has(id)) && // a set taken out of the library since
+    typeof d.startedAt === "number" &&
+    Array.isArray(d.visits) &&
+    !!d.work &&
+    typeof d.work === "object"
+    ? d
+    : null;
 }
-function saveDraft(d: Draft | null) {
-  try {
-    if (d) localStorage.setItem(KEY, JSON.stringify(d));
-    else localStorage.removeItem(KEY);
-  } catch {
-    /* storage blocked: the round still works, it just will not survive a reload */
-  }
-}
+/** With storage blocked the round still works; it just does not survive a reload. */
+const saveDraft = (d: Draft | null) => writeJson(KEY, d);
 
 const elapsed = (d: Draft, now = Date.now()) => Math.min(ARENA_SECS, Math.floor((now - d.startedAt) / 1000));
 
@@ -451,7 +445,6 @@ function Round({ start, c, ended, onAside }: { start: Draft; c: Content; ended: 
       onAction={leave.onLeave}
       cancel="Stay"
       danger
-      actionClassName="!text-white dark:!text-black"
     >
       The clock keeps running while you are away, as in the exam. Come back to Set Selection Arena before it ends to
       carry on.

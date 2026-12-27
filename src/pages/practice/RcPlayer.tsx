@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowRight, Check, ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { mediumDate, todayIso, uid } from "../../lib/date";
 import { readDraft, within, writeDraft } from "../../lib/draft";
-import { useFocus } from "../../lib/focus";
 import { setPage } from "../../lib/meta";
 import { rcName } from "../../lib/titles";
 import { usePref } from "../../lib/prefs";
@@ -49,24 +47,26 @@ import {
   Choice,
   ChoiceGroup,
   ComeBack,
-  QuestionNav,
-  Confirm,
   ElapsedTimer,
-  TimeUp,
   ErrorCause,
+  LeaveNote,
   NotSure,
   PaletteCell,
   PlayerBar,
+  QuestionNav,
   ReportLink,
-  ResumeNote,
   type Resume,
+  ResumeNote,
   ReviewChoice,
   ScoreCard,
   timeShown,
+  TimeUp,
   useLeaveConfirmation,
   useShownAttempt,
   useStartQuestion,
 } from "./common";
+import { PaneJump, PaneSwitch, showQuestion, Split } from "./panes";
+import { Confirm } from "@/components/Confirm";
 
 /** Words too common to be worth saving to flashcards. */
 const COMMON = new Set(
@@ -95,98 +95,6 @@ function RcRoute({ set }: { set: RcSet | undefined }) {
   return <Player key={set.id + ":" + (review ?? "") + ":" + (sp.get("n") ?? "")} set={set} reviewId={review} />;
 }
 
-/** Passage or question, for phones, where the two cannot sit side by side. */
-export function PaneSwitch({
-  pane,
-  setPane,
-  q,
-  p = "Passage",
-}: {
-  pane: "p" | "q";
-  setPane: (p: "p" | "q") => void;
-  q: string;
-  p?: string;
-}) {
-  // The extension's side panel shows no passage: it stays on the article's own page, highlighted (F53, D110).
-  if (useInPanel()) return null;
-  return (
-    <ToggleGroup
-      type="single"
-      value={pane}
-      onValueChange={(v) => v && setPane(v as "p" | "q")}
-      className="w-full rounded-lg bg-secondary p-1 lg:hidden"
-      aria-label="Show"
-    >
-      <ToggleGroupItem
-        value="p"
-        className="h-10 flex-1 rounded-md text-base data-[state=on]:bg-card data-[state=on]:font-semibold"
-      >
-        {p}
-      </ToggleGroupItem>
-      <ToggleGroupItem
-        value="q"
-        className="h-10 flex-1 rounded-md text-base data-[state=on]:bg-card data-[state=on]:font-semibold"
-      >
-        {q}
-      </ToggleGroupItem>
-    </ToggleGroup>
-  );
-}
-
-/** Passage beside the questions on a wide screen; one or the other on a phone. */
-export function Split({ pane, children }: { pane: "p" | "q"; children: [React.ReactNode, React.ReactNode] }) {
-  // In the extension's side panel the article beside it is the passage: only the questions side is shown.
-  if (useInPanel()) return <div className="flex min-w-0 flex-col gap-4">{children[1]}</div>;
-  return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-8">
-      <div
-        className={cn(
-          "min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto",
-          pane === "q" && "max-lg:hidden",
-        )}
-      >
-        {children[0]}
-      </div>
-      <div className={cn("flex min-w-0 flex-col gap-4", pane === "p" && "max-lg:hidden")}>{children[1]}</div>
-    </div>
-  );
-}
-
-/**
- * On a phone a long passage pushes the question out of reach, so a bar above the bottom navigation goes straight to it.
- * It sits higher while the focus timer bar is showing. Render it only while the passage pane is open.
- */
-export function PaneJump({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  const { run } = useFocus();
-  // The extension's side panel has no bottom bar and no focus bar: the jump sits at its bottom edge.
-  const panel = useInPanel();
-  return (
-    <>
-      <div className={cn("lg:hidden", run && !panel ? "h-40" : "h-20")} aria-hidden />
-      <div
-        className={cn(
-          "fixed inset-x-0 z-30 bg-background/95 px-gutter py-3 backdrop-blur-sm lg:hidden",
-          panel
-            ? "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
-            : run
-              ? "bottom-[calc(15rem+env(safe-area-inset-bottom))]"
-              : "bottom-[calc(4rem+env(safe-area-inset-bottom))]",
-        )}
-      >
-        <Button className="w-full" onClick={onClick}>
-          {children}
-          <ArrowRight aria-hidden />
-        </Button>
-      </div>
-    </>
-  );
-}
-/** Shows the question pane from the top, for screens that keep their question near the top. */
-export const showQuestion = (setPane: (p: "p" | "q") => void) => {
-  setPane("q");
-  window.scrollTo(0, 0);
-};
-
 interface RcDraft {
   ans: (number | null)[];
   marked: boolean[];
@@ -197,11 +105,11 @@ interface RcDraft {
   lines?: (LineRef | null)[];
 }
 
-/** One RC set: answering it, then reviewing it on the same page. */
 /** The line above a set's title: its genre and level, or, for a student's own article (F34), just that. */
 const kickerOf = (set: RcSet, what: string) =>
   set.id.startsWith("art-") ? `${what}, your article` : `${what}, ${genreIn(set.genre)}, ${set.difficulty}`;
 
+/** One RC set: answering it, then reviewing it on the same page. */
 export function Player({ set, reviewId }: { set: RcSet; reviewId: string | null }) {
   const { state } = useStore();
   // Right after a submit, a set with a model summary asks for the student's own first: the main-idea answer would give it away.
@@ -708,7 +616,6 @@ function Solve({ set, onDone, resume }: { set: RcSet; onDone: (id: string) => vo
         onAction={restart}
         cancel="Keep this attempt"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
         This clears your saved answers and elapsed time for this set.
       </Confirm>
@@ -720,11 +627,8 @@ function Solve({ set, onDone, resume }: { set: RcSet; onDone: (id: string) => vo
         onAction={leave.onLeave}
         cancel="Keep practicing"
         danger
-        actionClassName="!text-white dark:!text-black"
       >
-        Your answers, current question and elapsed time are saved. The timer pauses while you are away. Back within 30
-        minutes, you carry on; after longer, you choose to start fresh or carry on with this set's time not counted.
-        Unfinished sets keep for a day.
+        <LeaveNote kept="current question and elapsed time" />
       </Confirm>
     </Page>
   );

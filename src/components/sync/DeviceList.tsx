@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeviceInfo } from "@/lib/sync/client";
 import { devices, removeOne } from "@/lib/sync/runner";
-import { Confirm } from "@/pages/practice/common";
+import { Confirm } from "@/components/Confirm";
 import { ago } from "./ago";
 
 /** The browsers that sync this progress. Removing one stops its syncing; it keeps its own copy. */

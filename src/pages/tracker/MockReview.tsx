@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ContentGate } from "../../components/Content";
@@ -54,8 +53,11 @@ import { fmtSecs } from "../../practice/record";
 import { scorePaper } from "../../practice/sectional";
 import { VA_KIND, type VaKind } from "../../practice/va/build";
 import NotFound from "../NotFound";
-import { Confirm, PaletteCell, ScoreCard, type Cell } from "../practice/common";
+import { PaletteCell, ScoreCard, type Cell } from "../practice/common";
+import { Confirm } from "@/components/Confirm";
 import { KINDS } from "./Log";
+import { Chips } from "@/components/Chips";
+import { calm } from "../../lib/motion";
 
 const STEPS = ["Basics", "Questions", "Re-solve", "Where the marks went", "Actions"] as const;
 const BACK = { to: "/progress", label: "Progress" };
@@ -129,46 +131,6 @@ function PartSwitch({ w, set }: { w: Wiz; set: (p: Partial<Wiz>) => void }) {
         ] as [string, ReactNode];
       })}
     />
-  );
-}
-
-/** Chips for one choice, at least 44px tall, in the style of the summary tone chips. */
-function Chips<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-  className,
-  itemClassName,
-}: {
-  label: string;
-  value: T | "";
-  onChange: (v: T) => void;
-  options: [T, ReactNode][];
-  className?: string;
-  itemClassName?: string;
-}) {
-  return (
-    <ToggleGroup
-      type="single"
-      value={value}
-      onValueChange={(v) => v && onChange(v as T)}
-      aria-label={label}
-      className={cn("flex flex-wrap justify-start gap-2", className)}
-    >
-      {options.map(([v, l]) => (
-        <ToggleGroupItem
-          key={v}
-          value={v}
-          className={cn(
-            "min-h-11 flex-none rounded-md bg-secondary px-3.5 text-base data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-primary/40",
-            itemClassName,
-          )}
-        >
-          {l}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
   );
 }
 
@@ -567,11 +529,6 @@ const Key = ({ k }: { k: string }) => (
 );
 
 /**
- * The marking desk (D45): the question on the left, the paper's palette on the right and kept in view, like CAT's own
- * screen. Each result is one tap or one key (R, T, W, S, N; 1 to 9 for the cause; Y or G for a skip; arrows to move),
- * and after a complete answer it moves on to the next question by itself, unless the student turns that off.
- */
-/**
  * A review filled in on this site (a sectional, or an Arena round, D85): what the grid says first, where each question
  * can be seen with the student's answer, and a note for a question that needs one.
  */
@@ -614,6 +571,11 @@ function siteOf(src: Source, lr: AppState["lrAttempts"]): Site | undefined {
   };
 }
 
+/**
+ * The marking desk (D45): the question on the left, the paper's palette on the right and kept in view, like CAT's own
+ * screen. Each result is one tap or one key (R, T, W, S, N; 1 to 9 for the cause; Y or G for a skip; arrows to move),
+ * and after a complete answer it moves on to the next question by itself, unless the student turns that off.
+ */
 function Grid({ w, set, site }: { w: Wiz; set: (p: Partial<Wiz>) => void; site?: Site }) {
   const q = w.qs[w.cur];
   const [auto, setAuto] = usePref("mockAuto", true);
@@ -1515,7 +1477,10 @@ function Wizard({ src }: { src: Source }) {
   useEffect(() => {
     if (requestedQuestion === undefined || w.step !== 1) return;
     const timer = window.setTimeout(
-      () => document.getElementById("mock-review-question")?.scrollIntoView({ block: "start", behavior: "smooth" }),
+      () =>
+        document
+          .getElementById("mock-review-question")
+          ?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }),
       80,
     );
     return () => window.clearTimeout(timer);

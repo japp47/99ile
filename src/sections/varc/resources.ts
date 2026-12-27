@@ -1,8 +1,6 @@
 import type { Category, Priority, Resource } from "../types";
 import { amz, ggl, yt, L } from "./links";
 
-export { EARLY_SRC, L, ROTATION, type RotationDay } from "./links";
-
 /* Resource categories. "tab" is the VARC page tab the category shows on. */
 export const CATEGORIES: Category[] = [
   { id: "course", tab: "learn", n: "Start here", note: "" },

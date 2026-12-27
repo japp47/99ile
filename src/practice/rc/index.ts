@@ -30,4 +30,3 @@ export const RC_BY_FILE = {
   arts,
   "ai&technology": aiTechnology,
 } as unknown as Record<string, RcSet[]>;
-export const rcById = (id: string) => RC_SETS.find((s) => s.id === id);

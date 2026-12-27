@@ -40,6 +40,5 @@ export function storedBytes(): number {
 }
 
 export const MB = 1024 * 1024;
-/** Most browsers give a site about 5 MB here. Show the size from 2 MB, warn from 4 MB. */
-export const SHOW_SIZE = 2 * MB,
-  WARN_SIZE = 4 * MB;
+/** Most browsers give a site about 5 MB here: warn from 4 MB. */
+export const WARN_SIZE = 4 * MB;

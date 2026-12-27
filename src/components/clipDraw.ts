@@ -10,6 +10,7 @@ import {
 import { FORMAT } from "../practice/replay";
 import { stateAt, type ClipState, type Scene } from "../practice/clip";
 import type { GridModel } from "../practice/solver";
+import { andList } from "../lib/text";
 
 /**
  * Draws one frame of a Replay clip (F101, docs/design/replay-clips.md) on a 1080 × 1920 canvas: the title, the count
@@ -95,9 +96,6 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   ctx.roundRect(x, y, w, h, r);
   ctx.fill();
 }
-
-const listNums = (xs: number[]) =>
-  xs.length < 2 ? String(xs[0]) : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
 /** Where the board goes: each group's cell size and position, chosen so the cells are as large as the space allows. */
 interface Placed {
@@ -401,7 +399,7 @@ function drawText(
       // The clip stopped a step short: say which clues are left to use, not what they settle.
       const next = p.steps[s.at].use;
       para(`${left.toLocaleString("en-IN")} ways left. Can you get it to one?`, 50, 800, c.fg, 2, 1.22);
-      para(`Hint: ${next.length === 1 ? "clue" : "clues"} ${listNums(next)} finish it.`, 36, 400, c.mutedFg, 2);
+      para(`Hint: ${next.length === 1 ? "clue" : "clues"} ${andList(next)} finish it.`, 36, 400, c.mutedFg, 2);
     }
     para(done ? "Try another set on 99ile" : "Finish it on 99ile", 36, 600, c.fg, 1);
     ctx.font = font(36, 600);
@@ -415,7 +413,7 @@ function drawText(
   }
   const step = p.steps[s.at - 1];
   para(
-    `Step ${s.at} of ${p.steps.length}: ${step.use.length === 1 ? "clue" : "clues"} ${listNums(step.use)}`,
+    `Step ${s.at} of ${p.steps.length}: ${step.use.length === 1 ? "clue" : "clues"} ${andList(step.use)}`,
     40,
     600,
     c.fg,

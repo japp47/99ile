@@ -48,16 +48,16 @@ const monthYear = (t: string) => {
 };
 
 /**
- * You (docs/feature.md F81, part 1): who you are on 99ile, what you are preparing for, and your study so far, with
- * the account and sync in one place. Works for everyone: signed in, syncing with a code, or on this device only.
- */
-/**
  * The header's one action (Sign in, or Admin for staff). The secondary button is the accent tone, the same as the
  * header card, so here it takes the card surface to stand apart by tone.
  */
 const HEAD_ACTION =
   "col-span-2 w-fit justify-self-start bg-card hover:bg-background sm:col-span-1 lg:col-span-1 dark:ring-0";
 
+/**
+ * You (docs/feature.md F81, part 1): who you are on 99ile, what you are preparing for, and your study so far, with
+ * the account and sync in one place. Works for everyone: signed in, syncing with a code, or on this device only.
+ */
 export default function You() {
   const { state, update } = useStore();
   const s = useSyncStatus();

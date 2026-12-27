@@ -125,7 +125,6 @@ export function Empty({ children, action }: { children: ReactNode; action?: Reac
   );
 }
 
-/** A number with its label underneath, for scores and counts. */
 /**
  * Digits at equal widths, so a ticking clock or a column of numbers does not jiggle.
  * Use this instead of the tabular-nums class on text with punctuation: Schibsted Grotesk's

@@ -419,8 +419,3 @@ export async function deleteEverywhere(io: SyncIO): Promise<Outcome> {
   await io.apply(() => blankState());
   return { ok: true };
 }
-
-/** Stops syncing on this device without telling the server (used when it already said this device is gone). */
-export function turnOff(io: SyncIO) {
-  io.save({ ...io.load(), on: false });
-}

@@ -15,7 +15,10 @@ export const FORMAT: Record<ReplayFormat, { label: string; about: string }> = {
 export const FORMATS = Object.keys(FORMAT) as ReplayFormat[];
 
 /** One worked step: the clues it uses (numbers from 1) and what a topper would write beside them. */
-export interface ReplayStep { use: number[]; say: string }
+export interface ReplayStep {
+  use: number[];
+  say: string;
+}
 export interface ReplayPuzzle {
   id: string;
   format: ReplayFormat;
@@ -43,13 +46,20 @@ export const COUNT_CAP = 200_000;
 /** Up to this many arrangements are listed to read the cells off; above it each cell is tested on its own. */
 const LIST_CAP = 20_000;
 
-export const ways = (n: number, capped = false) => (capped ? `over ${COUNT_CAP.toLocaleString("en-IN")}` : n.toLocaleString("en-IN"));
+export const ways = (n: number, capped = false) =>
+  capped ? `over ${COUNT_CAP.toLocaleString("en-IN")}` : n.toLocaleString("en-IN");
 
 export type Mark = "in" | "out";
 export const cellKey = (name: string, v: Val) => `${name}=${v}`;
 
 /** One grid of the board: a row per value to fill, a column per choice. A league's results are one grid whose cells are named per row. */
-export interface BoardGroup { title: string; rows: { name: string; label: string }[]; cols: { v: Val; label: string }[]; perRow: boolean; distinct: boolean }
+export interface BoardGroup {
+  title: string;
+  rows: { name: string; label: string }[];
+  cols: { v: Val; label: string }[];
+  perRow: boolean;
+  distinct: boolean;
+}
 
 export function boardOf(m: GridModel): BoardGroup[] {
   const groups: BoardGroup[] = m.vars.map((g) => ({
@@ -59,15 +69,27 @@ export function boardOf(m: GridModel): BoardGroup[] {
     perRow: false,
     distinct: !!m.distinct?.some((d) => g.names.every((n) => d.includes(n))),
   }));
-  if (m.league) groups.push({ title: "Results", rows: matches(m.league).map(([name]) => ({ name, label: name })), cols: ["W", "D", "L"].map((v) => ({ v, label: v })), perRow: true, distinct: false });
+  if (m.league)
+    groups.push({
+      title: "Results",
+      rows: matches(m.league).map(([name]) => ({ name, label: name })),
+      cols: ["W", "D", "L"].map((v) => ({ v, label: v })),
+      perRow: true,
+      distinct: false,
+    });
   return groups;
 }
 
 /** A cell's label: the column's, or for a league match the result in words ("Aces won", "Draw"). */
-export const cellLabel = (m: GridModel, g: BoardGroup, name: string, v: Val) => (g.perRow ? labelOf(m, name, v) : g.cols.find((c) => c.v === v)!.label);
+export const cellLabel = (m: GridModel, g: BoardGroup, name: string, v: Val) =>
+  g.perRow ? labelOf(m, name, v) : g.cols.find((c) => c.v === v)!.label;
 
 /** What some clues settle: how many arrangements fit, and each cell that is placed in all of them or ruled out in all. */
-export interface Settled { count: number; capped: boolean; cells: Map<string, Mark> }
+export interface Settled {
+  count: number;
+  capped: boolean;
+  cells: Map<string, Mark>;
+}
 
 export function settledBy(m: GridModel, clues: number[]): Settled {
   const csp = gridCsp(m, clues);
@@ -75,25 +97,40 @@ export function settledBy(m: GridModel, clues: number[]): Settled {
   const cells = new Map<string, Mark>();
   const cases = allCases(csp, LIST_CAP);
   if (cases.length < LIST_CAP) {
-    vars.forEach(({ name, domain }) => domain.forEach((x) => {
-      const n = cases.filter((c) => c.get(name) === x).length;
-      if (n && n === cases.length) cells.set(cellKey(name, x), "in");
-      else if (!n) cells.set(cellKey(name, x), "out");
-    }));
+    vars.forEach(({ name, domain }) =>
+      domain.forEach((x) => {
+        const n = cases.filter((c) => c.get(name) === x).length;
+        if (n && n === cases.length) cells.set(cellKey(name, x), "in");
+        else if (!n) cells.set(cellKey(name, x), "out");
+      }),
+    );
     return { count: cases.length, capped: false, cells };
   }
   // Too many to list: a cell is ruled out when no arrangement has it, and placed when every other choice is ruled out.
   vars.forEach(({ name, domain }) => {
-    const out = domain.filter((x) => search({ ...csp, rules: [...csp.rules, { deps: [name], test: (g) => g(name) === x }] }, 1) === 0);
+    const out = domain.filter(
+      (x) => search({ ...csp, rules: [...csp.rules, { deps: [name], test: (g) => g(name) === x }] }, 1) === 0,
+    );
     out.forEach((x) => cells.set(cellKey(name, x), "out"));
-    if (out.length === domain.length - 1) cells.set(cellKey(name, domain.find((x) => !out.includes(x))!), "in");
+    if (out.length === domain.length - 1)
+      cells.set(
+        cellKey(
+          name,
+          domain.find((x) => !out.includes(x))!,
+        ),
+        "in",
+      );
   });
   const count = search(csp, COUNT_CAP);
   return { count, capped: count >= COUNT_CAP, cells };
 }
 
 /** The board before any clue and after each worked step, with the cells each step newly settles. */
-export interface TrailStep { clues: number[]; settled: Settled; fresh: string[] }
+export interface TrailStep {
+  clues: number[];
+  settled: Settled;
+  fresh: string[];
+}
 
 export function trailOf(p: ReplayPuzzle): TrailStep[] {
   const m = modelOf(p);
@@ -101,7 +138,8 @@ export function trailOf(p: ReplayPuzzle): TrailStep[] {
   const used: number[] = [];
   p.steps.forEach((s) => {
     used.push(...s.use);
-    const settled = settledBy(m, [...used]), before = out[out.length - 1].settled.cells;
+    const settled = settledBy(m, [...used]),
+      before = out[out.length - 1].settled.cells;
     out.push({ clues: [...used], settled, fresh: [...settled.cells.keys()].filter((k) => !before.has(k)) });
   });
   return out;
@@ -109,10 +147,14 @@ export function trailOf(p: ReplayPuzzle): TrailStep[] {
 
 /** The step (from 1) that cut the arrangements by the largest factor: the one to remember. */
 export function biggestCut(trail: TrailStep[]): number {
-  let best = 1, by = 0;
+  let best = 1,
+    by = 0;
   for (let i = 1; i < trail.length; i++) {
     const r = Math.log(trail[i - 1].settled.count) - Math.log(Math.max(1, trail[i].settled.count));
-    if (r > by) { by = r; best = i; }
+    if (r > by) {
+      by = r;
+      best = i;
+    }
   }
   return best;
 }
@@ -120,7 +162,13 @@ export function biggestCut(trail: TrailStep[]): number {
 /** The answer: the one arrangement that fits every clue. */
 export function answerOf(p: ReplayPuzzle): Case {
   const m = modelOf(p);
-  return allCases(gridCsp(m, m.clues.map((_, i) => i + 1)), 2)[0];
+  return allCases(
+    gridCsp(
+      m,
+      m.clues.map((_, i) => i + 1),
+    ),
+    2,
+  )[0];
 }
 
 /** The student's marks: "in" (a tick) or "out" (a cross) by cell. */
@@ -130,11 +178,20 @@ export type Shown = Map<string, Mark | "auto">;
 
 export function shownOf(groups: BoardGroup[], marks: Marks): Shown {
   const out: Shown = new Map(Object.entries(marks));
-  for (const g of groups) for (const r of g.rows) for (const c of g.cols) {
-    if (marks[cellKey(r.name, c.v)] !== "in") continue;
-    g.cols.forEach((o) => { const k = cellKey(r.name, o.v); if (!out.has(k)) out.set(k, "auto"); });
-    if (g.distinct) g.rows.forEach((o) => { const k = cellKey(o.name, c.v); if (!out.has(k)) out.set(k, "auto"); });
-  }
+  for (const g of groups)
+    for (const r of g.rows)
+      for (const c of g.cols) {
+        if (marks[cellKey(r.name, c.v)] !== "in") continue;
+        g.cols.forEach((o) => {
+          const k = cellKey(r.name, o.v);
+          if (!out.has(k)) out.set(k, "auto");
+        });
+        if (g.distinct)
+          g.rows.forEach((o) => {
+            const k = cellKey(o.name, c.v);
+            if (!out.has(k)) out.set(k, "auto");
+          });
+      }
   return out;
 }
 
@@ -152,14 +209,19 @@ const isOut = (s: Shown, k: string) => s.get(k) === "out" || s.get(k) === "auto"
 
 /** Marks that contradict the answer: a tick on a wrong cell, a cross on the right one (crosses from a wrong tick count once, with it). */
 export function wrongMarks(marks: Marks, answer: Case): string[] {
-  return Object.entries(marks).filter(([k, m]) => {
-    const [name, v] = splitKey(k);
-    const right = String(answer.get(name)) === v;
-    return m === "in" ? !right : right;
-  }).map(([k]) => k);
+  return Object.entries(marks)
+    .filter(([k, m]) => {
+      const [name, v] = splitKey(k);
+      const right = String(answer.get(name)) === v;
+      return m === "in" ? !right : right;
+    })
+    .map(([k]) => k);
 }
 
-export const splitKey = (k: string): [string, string] => { const i = k.lastIndexOf("="); return [k.slice(0, i), k.slice(i + 1)]; };
+export const splitKey = (k: string): [string, string] => {
+  const i = k.lastIndexOf("=");
+  return [k.slice(0, i), k.slice(i + 1)];
+};
 
 /** A row is known once its right cell is ticked or every other cell is crossed. */
 export function rowKnown(g: BoardGroup, name: string, shown: Shown, answer: Case): boolean {
@@ -183,7 +245,14 @@ export function stepCheck(groups: BoardGroup[], marks: Marks, answer: Case, sett
   const wrong = wrongMarks(marks, answer);
   const ahead = Object.keys(marks).filter((k) => !wrong.includes(k) && !settled.cells.has(k));
   const placed = [...settled.cells].filter(([, m]) => m === "in").map(([k]) => k);
-  const missed = placed.filter((k) => !isIn(shown, k) && !groups.some((g) => { const [n] = splitKey(k); return g.rows.some((r) => r.name === n) && rowKnown(g, n, shown, answer); }));
+  const missed = placed.filter(
+    (k) =>
+      !isIn(shown, k) &&
+      !groups.some((g) => {
+        const [n] = splitKey(k);
+        return g.rows.some((r) => r.name === n) && rowKnown(g, n, shown, answer);
+      }),
+  );
   return { wrong, ahead, placed, missed };
 }
 
@@ -194,12 +263,22 @@ export const marksOf = (s: Settled): Marks => Object.fromEntries(s.cells);
  * A hint for the board as marked: wrong marks first (nothing safe follows from them), else the first worked step whose
  * placements are not all on the board yet, named by its clues.
  */
-export function hintFor(groups: BoardGroup[], p: ReplayPuzzle, trail: TrailStep[], marks: Marks, answer: Case): { wrong: string[] } | { step: number; clues: number[] } | null {
+export function hintFor(
+  groups: BoardGroup[],
+  p: ReplayPuzzle,
+  trail: TrailStep[],
+  marks: Marks,
+  answer: Case,
+): { wrong: string[] } | { step: number; clues: number[] } | null {
   const wrong = wrongMarks(marks, answer);
   if (wrong.length) return { wrong };
   const shown = shownOf(groups, marks);
   for (let i = 1; i < trail.length; i++) {
-    const open = [...trail[i].settled.cells].some(([k, m]) => (m === "in" ? !isIn(shown, k) && !rowOf(groups, k, shown, answer) : !isOut(shown, k) && !rowOf(groups, k, shown, answer)));
+    const open = [...trail[i].settled.cells].some(([k, m]) =>
+      m === "in"
+        ? !isIn(shown, k) && !rowOf(groups, k, shown, answer)
+        : !isOut(shown, k) && !rowOf(groups, k, shown, answer),
+    );
     if (open) return { step: i, clues: p.steps[i - 1].use };
   }
   return null;

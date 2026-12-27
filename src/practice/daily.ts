@@ -15,7 +15,10 @@ export const DAILY_EPOCH = "2026-10-12";
  */
 export const SPACED_FROM = "2026-12-28";
 
-interface Dated { id: string; since?: string }
+interface Dated {
+  id: string;
+  since?: string;
+}
 
 /**
  * Picks `per` items for date d. The series runs in cycles: each cycle shuffles the items that
@@ -48,7 +51,9 @@ export function dailyPick<T extends Dated>(items: T[], d: string, salt: string, 
     return order(pool, cycle, prev[prev.length - 1].id).slice(pos * per, pos * per + per);
   }
 
-  let start = DAILY_EPOCH, prevLast: string | null = null, late: Set<string> | undefined;
+  let start = DAILY_EPOCH,
+    prevLast: string | null = null,
+    late: Set<string> | undefined;
   for (let cycle = 0; ; cycle++) {
     const pool = joined(start);
     const days = Math.max(1, Math.floor(pool.length / per));

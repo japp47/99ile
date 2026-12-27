@@ -1,5 +1,12 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { createBrowserRouter, createRoutesFromElements, Outlet, Route, useLocation, useRouteError } from "react-router-dom";
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Outlet,
+  Route,
+  useLocation,
+  useRouteError,
+} from "react-router-dom";
 import { isStaleChunk, reloadOnce, staleUrl } from "./lib/reload";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
@@ -83,7 +90,11 @@ function Title() {
     arrived.current = true;
     // One address per page for search engines, whichever address it was reached by (99ile.in is the only real one).
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
     link.href = canonicalUrl(pathname);
   }, [pathname]);
   return null;
@@ -97,7 +108,11 @@ function usePreload() {
   useEffect(() => {
     const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (net?.saveData || /2g/.test(net?.effectiveType ?? "")) return;
-    return whenIdle(() => { load.today(); load.practice(); load.progress(); }, 4000);
+    return whenIdle(() => {
+      load.today();
+      load.practice();
+      load.progress();
+    }, 4000);
   }, []);
 }
 
@@ -109,7 +124,9 @@ function usePageCount() {
   const { pathname } = useLocation();
   useEffect(() => {
     if (!API_ENABLED) return;
-    return whenIdle(() => { void import("./lib/usage").then((m) => m.countPage(pathname)); }, 1000);
+    return whenIdle(() => {
+      void import("./lib/usage").then((m) => m.countPage(pathname));
+    }, 1000);
   }, [pathname]);
 }
 
@@ -137,78 +154,104 @@ function RouteError() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 px-6 py-10">
       <h1 className="text-title font-bold">{stale ? "99ile was just updated" : "Something went wrong"}</h1>
-      <p className="text-base text-foreground/85">{stale ? "This page is from the version before. Reload to open the new one; your progress is safe on this device." : "This page could not open. Your progress is safe on this device. Reload, or go back to the home page."}</p>
+      <p className="text-base text-foreground/85">
+        {stale
+          ? "This page is from the version before. Reload to open the new one; your progress is safe on this device."
+          : "This page could not open. Your progress is safe on this device. Reload, or go back to the home page."}
+      </p>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" onClick={() => { const u = staleUrl(err); if (u) void fetch(u, { cache: "reload" }).finally(() => location.reload()); else location.reload(); }} className="h-11 rounded-md bg-primary px-5 text-base font-semibold text-primary-foreground">Reload</button>
-        <a href="/" className="text-base font-medium text-primary underline underline-offset-4">Home</a>
+        <button
+          type="button"
+          onClick={() => {
+            const u = staleUrl(err);
+            if (u) void fetch(u, { cache: "reload" }).finally(() => location.reload());
+            else location.reload();
+          }}
+          className="h-11 rounded-md bg-primary px-5 text-base font-semibold text-primary-foreground"
+        >
+          Reload
+        </button>
+        <a href="/" className="text-base font-medium text-primary underline underline-offset-4">
+          Home
+        </a>
       </div>
     </main>
   );
 }
 
-export const router = createBrowserRouter(createRoutesFromElements(
-  <Route element={<App />} errorElement={<RouteError />}>
-    <Route path="panel" element={<Suspense fallback={null}><PanelLayout /></Suspense>}>
-      <Route index element={<PanelHome />} />
-      <Route path="article" element={<PanelArticle />} />
-      <Route path="article/:id" element={<ArticlePractice />} />
-      <Route path="words" element={<PanelWords />} />
-    </Route>
-    <Route element={<Layout />}>
-      <Route index element={<Home />} />
-      <Route path="today" element={<Today />} />
-      <Route path="plan" element={<Plan />} />
-      <Route path="practice" element={<PracticeHub />} />
-      <Route path=":sec/practice" element={<PracticeHub />} />
-      <Route path="practice/library" element={<Library />} />
-      <Route path="practice/rc/:id" element={<RcPlayer />} />
-      <Route path="practice/article" element={<ArticleNew />} />
-      <Route path="practice/article/:id" element={<ArticlePractice />} />
-      <Route path="practice/lr/:id" element={<LrPlayer />} />
-      <Route path="practice/va" element={<VaPlayer />} />
-      <Route path="practice/cr" element={<CrPlayer />} />
-      <Route path="practice/clues" element={<ClueDrill />} />
-      <Route path="practice/must-could" element={<MustCould />} />
-      <Route path="practice/first-move" element={<FirstMove />} />
-      <Route path="practice/arena" element={<Arena />} />
-      <Route path="practice/replay" element={<Replay />} />
-      <Route path="practice/replay/:id" element={<ReplayPlayer />} />
-      <Route path="hold" element={<Hold />} />
-      <Route path="practice/hold" element={<HoldPractice />} />
-      <Route path="practice/speed" element={<SpeedTest />} />
-      <Route path="practice/redo" element={<Redo />} />
-      <Route path="practice/sectional" element={<Sectional />} />
-      <Route path="practice/sectional/:id" element={<SectionalReview />} />
-      <Route path="progress" element={<Progress />} />
-      <Route path="progress/mock-review" element={<MockReview />} />
-      <Route path="progress/mock-review/:id" element={<MockReview />} />
-      <Route path="review" element={<Review />} />
-      <Route path="review/:monday" element={<Review />} />
-      <Route path="history" element={<History />} />
-      <Route path="signin" element={<SignIn />} />
-      <Route path="you" element={<You />} />
-      <Route path="admin" element={<Admin />} />
-      <Route path="errors" element={<Errors />} />
-      <Route path="words" element={<Words />} />
-      <Route path="journal" element={<Journal />} />
-      <Route path="updates" element={<Updates />} />
-      <Route path="exams" element={<Exams />} />
-      <Route path="guides" element={<GuideList />} />
-      <Route path="guides/:id" element={<GuidePage />} />
-      <Route path="stories" element={<Stories />} />
-      <Route path="roadmap" element={<Roadmap />} />
-      <Route path="settings" element={<Settings />} />
-      <Route path="contact" element={<Contact />} />
-      <Route path="privacy" element={<Privacy />} />
-      <Route path="unsubscribe" element={<Unsubscribe />} />
-      <Route path="extension" element={<Extension />} />
-      <Route path="setup" element={<Setup />} />
-      {LinkPage && <Route path="link" element={<LinkPage />} />}
-      <Route path=":id" element={<Section />} />
-      <Route path="*" element={<NotFound />} />
-    </Route>
-  </Route>,
-), {
-  basename: import.meta.env.BASE_URL,
-  future: { v7_relativeSplatPath: true },
-});
+export const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<App />} errorElement={<RouteError />}>
+      <Route
+        path="panel"
+        element={
+          <Suspense fallback={null}>
+            <PanelLayout />
+          </Suspense>
+        }
+      >
+        <Route index element={<PanelHome />} />
+        <Route path="article" element={<PanelArticle />} />
+        <Route path="article/:id" element={<ArticlePractice />} />
+        <Route path="words" element={<PanelWords />} />
+      </Route>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="today" element={<Today />} />
+        <Route path="plan" element={<Plan />} />
+        <Route path="practice" element={<PracticeHub />} />
+        <Route path=":sec/practice" element={<PracticeHub />} />
+        <Route path="practice/library" element={<Library />} />
+        <Route path="practice/rc/:id" element={<RcPlayer />} />
+        <Route path="practice/article" element={<ArticleNew />} />
+        <Route path="practice/article/:id" element={<ArticlePractice />} />
+        <Route path="practice/lr/:id" element={<LrPlayer />} />
+        <Route path="practice/va" element={<VaPlayer />} />
+        <Route path="practice/cr" element={<CrPlayer />} />
+        <Route path="practice/clues" element={<ClueDrill />} />
+        <Route path="practice/must-could" element={<MustCould />} />
+        <Route path="practice/first-move" element={<FirstMove />} />
+        <Route path="practice/arena" element={<Arena />} />
+        <Route path="practice/replay" element={<Replay />} />
+        <Route path="practice/replay/:id" element={<ReplayPlayer />} />
+        <Route path="hold" element={<Hold />} />
+        <Route path="practice/hold" element={<HoldPractice />} />
+        <Route path="practice/speed" element={<SpeedTest />} />
+        <Route path="practice/redo" element={<Redo />} />
+        <Route path="practice/sectional" element={<Sectional />} />
+        <Route path="practice/sectional/:id" element={<SectionalReview />} />
+        <Route path="progress" element={<Progress />} />
+        <Route path="progress/mock-review" element={<MockReview />} />
+        <Route path="progress/mock-review/:id" element={<MockReview />} />
+        <Route path="review" element={<Review />} />
+        <Route path="review/:monday" element={<Review />} />
+        <Route path="history" element={<History />} />
+        <Route path="signin" element={<SignIn />} />
+        <Route path="you" element={<You />} />
+        <Route path="admin" element={<Admin />} />
+        <Route path="errors" element={<Errors />} />
+        <Route path="words" element={<Words />} />
+        <Route path="journal" element={<Journal />} />
+        <Route path="updates" element={<Updates />} />
+        <Route path="exams" element={<Exams />} />
+        <Route path="guides" element={<GuideList />} />
+        <Route path="guides/:id" element={<GuidePage />} />
+        <Route path="stories" element={<Stories />} />
+        <Route path="roadmap" element={<Roadmap />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="unsubscribe" element={<Unsubscribe />} />
+        <Route path="extension" element={<Extension />} />
+        <Route path="setup" element={<Setup />} />
+        {LinkPage && <Route path="link" element={<LinkPage />} />}
+        <Route path=":id" element={<Section />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Route>,
+  ),
+  {
+    basename: import.meta.env.BASE_URL,
+    future: { v7_relativeSplatPath: true },
+  },
+);

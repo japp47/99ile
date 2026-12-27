@@ -15,10 +15,19 @@ describe("DILR resources", () => {
     const cats = new Set(CATEGORIES.map((c) => c.id));
     RESOURCES.forEach((r) => expect(cats.has(r.c), r.id).toBe(true));
     const tabs = new Set(TABS.map((t) => t.id));
-    CATEGORIES.forEach((c) => { expect(tabs.has(c.tab), c.id).toBe(true); expect(RESOURCES.some((r) => r.c === c.id), c.id).toBe(true); });
+    CATEGORIES.forEach((c) => {
+      expect(tabs.has(c.tab), c.id).toBe(true);
+      expect(
+        RESOURCES.some((r) => r.c === c.id),
+        c.id,
+      ).toBe(true);
+    });
   });
   it("links only over https and says why each link is there", () => {
-    RESOURCES.forEach((r) => { expect(r.u, r.id).toMatch(/^https:\/\//); expect(r.w.length, r.id).toBeGreaterThan(20); });
+    RESOURCES.forEach((r) => {
+      expect(r.u, r.id).toMatch(/^https:\/\//);
+      expect(r.w.length, r.id).toBeGreaterThan(20);
+    });
   });
   it("lists the past CAT DI sets in order, each pointing at its paper on 2IIM and naming its slot", () => {
     const ladder = RESOURCES.filter((r) => r.c === "d-di-ladder");
@@ -36,10 +45,18 @@ describe("DILR resources", () => {
   });
   it("gives each Learn half its own guides and lists, and every Practice category a phase group", () => {
     PARTS.forEach((p) => {
-      expect(TOPICS.some((t) => t.part === p.id), p.id).toBe(true);
-      expect(CATEGORIES.some((c) => c.tab === "learn" && c.part === p.id), p.id).toBe(true);
+      expect(
+        TOPICS.some((t) => t.part === p.id),
+        p.id,
+      ).toBe(true);
+      expect(
+        CATEGORIES.some((c) => c.tab === "learn" && c.part === p.id),
+        p.id,
+      ).toBe(true);
     });
     CATEGORIES.filter((c) => c.part).forEach((c) => expect(c.tab, c.id).toBe("learn"));
-    CATEGORIES.filter((c) => c.tab === "practice").forEach((c) => expect(c.group && GROUPS[c.group], c.id).toBeTruthy());
+    CATEGORIES.filter((c) => c.tab === "practice").forEach((c) =>
+      expect(c.group && GROUPS[c.group], c.id).toBeTruthy(),
+    );
   });
 });

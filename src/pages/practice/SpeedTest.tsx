@@ -53,36 +53,69 @@ function SpeedPage({ c }: { c: Content }) {
     const list = pool.length ? pool : rcSets.filter((s) => s.id !== set.id);
     setSet(list[Math.floor(Math.random() * list.length)]);
   };
-  const begin = () => { startAt.current = Date.now(); setPhase("read"); window.scrollTo(0, 0); };
-  const doneReading = () => { readSecs.current = (Date.now() - startAt.current) / 1000; setPhase("recall"); window.scrollTo(0, 0); };
+  const begin = () => {
+    startAt.current = Date.now();
+    setPhase("read");
+    window.scrollTo(0, 0);
+  };
+  const doneReading = () => {
+    readSecs.current = (Date.now() - startAt.current) / 1000;
+    setPhase("recall");
+    window.scrollTo(0, 0);
+  };
   const finish = () => {
     const secs = readSecs.current;
-    if (secs < MIN_SECS) { setTooQuick(true); setPhase("intro"); setPicks([null, null]); return; }
+    if (secs < MIN_SECS) {
+      setTooQuick(true);
+      setPhase("intro");
+      setPicks([null, null]);
+      return;
+    }
     setTooQuick(false);
     const wpm = Math.round(words / Math.max(secs / 60, 0.1));
     const recall = set.recall.filter((r, i) => picks[i] === r.answer).length;
-    update((st) => { st.speedRuns.push({ id: uid(), d: today, set: set.id, words, secs: Math.round(secs), wpm, recall }); });
+    update((st) => {
+      st.speedRuns.push({ id: uid(), d: today, set: set.id, words, secs: Math.round(secs), wpm, recall });
+    });
     setResult({ wpm, secs, recall });
     setPhase("done");
   };
-  const again = () => { setPicks([null, null]); setResult(null); random(); setPhase("intro"); };
+  const again = () => {
+    setPicks([null, null]);
+    setResult(null);
+    random();
+    setPhase("intro");
+  };
 
   return (
     <Page width="read">
       <PageHeader title="Reading speed test" back={{ to: "/varc/practice", label: "VARC practice" }}>
-        Read one passage at your natural pace, then answer two recall questions. Speed only counts when you remember what you read.
+        Read one passage at your natural pace, then answer two recall questions. Speed only counts when you remember
+        what you read.
       </PageHeader>
 
       {phase === "intro" && (
         <div className="flex flex-col gap-5 rounded-lg bg-card p-5 sm:p-7">
-          {tooQuick && <p className="rounded-md bg-danger-soft px-4 py-3 text-base text-danger" role="alert">That was under {MIN_SECS} seconds, too quick to measure, so it was not saved. Read the whole passage, then tap Done reading.</p>}
+          {tooQuick && (
+            <p className="rounded-md bg-danger-soft px-4 py-3 text-base text-danger" role="alert">
+              That was under {MIN_SECS} seconds, too quick to measure, so it was not saved. Read the whole passage, then
+              tap Done reading.
+            </p>
+          )}
           <div className="flex flex-col gap-1">
             <h2 className="text-heading font-semibold">{set.title}</h2>
-            <Meta>{words} words, picked for today. The clock starts when the passage appears and stops when you tap Done reading.</Meta>
+            <Meta>
+              {words} words, picked for today. The clock starts when the passage appears and stops when you tap Done
+              reading.
+            </Meta>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button size="lg" onClick={begin}>Start reading</Button>
-            <Button size="lg" variant="secondary" onClick={random}>Pick another passage</Button>
+            <Button size="lg" onClick={begin}>
+              Start reading
+            </Button>
+            <Button size="lg" variant="secondary" onClick={random}>
+              Pick another passage
+            </Button>
           </div>
           <div className="flex flex-wrap gap-x-12 gap-y-3 pt-2">
             <Stat value={best ? best + " wpm" : "None yet"} label="Your best with full recall" />
@@ -93,8 +126,18 @@ function SpeedPage({ c }: { c: Content }) {
 
       {phase === "read" && (
         <>
-          <article className="flex flex-col gap-4 rounded-lg bg-card px-5 py-6 sm:px-8">{set.paras.map((p, i) => <p key={i} className="text-reading">{p}</p>)}</article>
-          <div><Button size="lg" onClick={doneReading}>Done reading</Button></div>
+          <article className="flex flex-col gap-4 rounded-lg bg-card px-5 py-6 sm:px-8">
+            {set.paras.map((p, i) => (
+              <p key={i} className="text-reading">
+                {p}
+              </p>
+            ))}
+          </article>
+          <div>
+            <Button size="lg" onClick={doneReading}>
+              Done reading
+            </Button>
+          </div>
         </>
       )}
 
@@ -103,28 +146,71 @@ function SpeedPage({ c }: { c: Content }) {
           <p className="text-base text-muted-foreground">The passage is hidden. Answer from memory.</p>
           {set.recall.map((r, qi) => (
             <div key={qi} className="flex flex-col gap-3">
-              <p className="text-lg leading-snug font-semibold">{qi + 1}. {r.q}</p>
+              <p className="text-lg leading-snug font-semibold">
+                {qi + 1}. {r.q}
+              </p>
               <ChoiceGroup label={"Options for recall question " + (qi + 1)}>
-                {r.options.map((o, i) => <Choice key={i} mark={LETTERS[i]} checked={picks[qi] === i} onClick={() => setPicks((p) => p.map((x, k) => (k === qi ? i : x)))}>{o}</Choice>)}
+                {r.options.map((o, i) => (
+                  <Choice
+                    key={i}
+                    mark={LETTERS[i]}
+                    checked={picks[qi] === i}
+                    onClick={() => setPicks((p) => p.map((x, k) => (k === qi ? i : x)))}
+                  >
+                    {o}
+                  </Choice>
+                ))}
               </ChoiceGroup>
             </div>
           ))}
-          <div><Button size="lg" disabled={picks.some((p) => p === null)} onClick={finish}>See my result</Button></div>
+          <div>
+            <Button size="lg" disabled={picks.some((p) => p === null)} onClick={finish}>
+              See my result
+            </Button>
+          </div>
         </div>
       )}
 
       {phase === "done" && result && (
-        <ScoreCard score={result.wpm} unit="wpm" parts={[["Recall", `${result.recall} of 2`], ["Time", fmtSecs(result.secs)], ["Words", words]]}>
+        <ScoreCard
+          score={result.wpm}
+          unit="wpm"
+          parts={[
+            ["Recall", `${result.recall} of 2`],
+            ["Time", fmtSecs(result.secs)],
+            ["Words", words],
+          ]}
+        >
           <p className="text-lg">{verdict(result.wpm, result.recall)}</p>
-          {set.recall.map((r, i) => picks[i] !== r.answer && <p key={i} className="text-base text-muted-foreground">Question {i + 1}: the answer was “{r.options[r.answer]}”.</p>)}
+          {set.recall.map(
+            (r, i) =>
+              picks[i] !== r.answer && (
+                <p key={i} className="text-base text-muted-foreground">
+                  Question {i + 1}: the answer was “{r.options[r.answer]}”.
+                </p>
+              ),
+          )}
           <div className="flex flex-wrap gap-3">
             <Button onClick={again}>Test again</Button>
-            {rcById(set.id) && <LinkButton to={`/practice/rc/${set.id}`} variant="secondary">Answer the RC questions on this passage</LinkButton>}
+            {rcById(set.id) && (
+              <LinkButton to={`/practice/rc/${set.id}`} variant="secondary">
+                Answer the RC questions on this passage
+              </LinkButton>
+            )}
           </div>
         </ScoreCard>
       )}
 
-      <Confirm open={leave.open} onOpenChange={leave.onOpenChange} title="Leave this test?" action="Leave test" onAction={leave.onLeave} cancel="Keep reading" danger actionClassName="!text-white dark:!text-black">
+      <Confirm
+        open={leave.open}
+        onOpenChange={leave.onOpenChange}
+        title="Leave this test?"
+        action="Leave test"
+        onAction={leave.onLeave}
+        cancel="Keep reading"
+        danger
+        actionClassName="!text-white dark:!text-black"
+      >
         This run is not saved. If you return, you will start a new test from the beginning.
       </Confirm>
 
@@ -132,10 +218,15 @@ function SpeedPage({ c }: { c: Content }) {
         <Section title="Your recent runs">
           <ul className="flex flex-col gap-1">
             {runs.slice(0, 8).map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md bg-card px-4 py-3">
+              <li
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md bg-card px-4 py-3"
+              >
                 <span className="flex flex-col">
                   <b className="text-base font-semibold tabular-nums">{r.wpm} wpm</b>
-                  <Meta>{shortDate(r.d)}, {rcById(r.set)?.title ?? r.set}, {fmtSecs(r.secs)}</Meta>
+                  <Meta>
+                    {shortDate(r.d)}, {rcById(r.set)?.title ?? r.set}, {fmtSecs(r.secs)}
+                  </Meta>
                 </span>
                 <Badge variant={r.recall === 2 ? "success" : "secondary"}>Recall {r.recall} of 2</Badge>
               </li>

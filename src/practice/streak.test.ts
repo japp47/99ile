@@ -15,7 +15,8 @@ describe("a student's first days", () => {
     expect([0, 1, 2, 3].map((n) => isNewcomer(withDays(n)))).toEqual([true, true, true, false]);
   });
   it("show no tracking page while it is empty, and lose none: the rest wait under More", () => {
-    const st = blankState(), { track, waiting } = trackFor(st);
+    const st = blankState(),
+      { track, waiting } = trackFor(st);
     expect(track).toEqual([]);
     expect(waiting).toEqual(TRACK);
     expect(new Set([...waiting, ...MORE].map((i) => i.to)).size).toBe(TRACK.length + MORE.length);

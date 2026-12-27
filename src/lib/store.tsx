@@ -19,7 +19,11 @@ const StoreCtx = createContext<Store | null>(null);
 let background: Promise<typeof import("./sync/background")> | null = null;
 function afterSave(st: AppState) {
   background ??= new Promise((done) => whenIdle(() => done(import("./sync/background"))));
-  void background.then((m) => m.onSaved(st)).catch(() => { /* chunk failed to load offline: try on the next save */ background = null; });
+  void background
+    .then((m) => m.onSaved(st))
+    .catch(() => {
+      /* chunk failed to load offline: try on the next save */ background = null;
+    });
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -50,7 +54,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (!r.needsSave) stored.current = r.st;
           return r.st;
         });
-      } catch { /* ignore a value we cannot read */ }
+      } catch {
+        /* ignore a value we cannot read */
+      }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

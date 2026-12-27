@@ -24,6 +24,7 @@ describe("codes", () => {
       "upi://pay?pa=x@bank",
       "ABCDEFGH",
       "",
-    ]) expect(parseLink(bad, origin), bad).toBeNull();
+    ])
+      expect(parseLink(bad, origin), bad).toBeNull();
   });
 });

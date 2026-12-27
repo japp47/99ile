@@ -19,7 +19,8 @@ const BASE = import.meta.env.BASE_URL;
 /** Why "Show me in the article" could not mark the line, in the student's terms. */
 const HIGHLIGHT_FAILED: Record<string, string> = {
   missing: "That line was not found on this page. Is the article's tab the one beside the panel?",
-  access: "99ile can't reach this page now. Turn on “Add to RC set as you select” below, or click the 99ile icon on the article, then try again.",
+  access:
+    "99ile can't reach this page now. Turn on “Add to RC set as you select” below, or click the 99ile icon on the article, then try again.",
   tab: "Open the article's tab beside the panel, then try again.",
 };
 
@@ -67,30 +68,51 @@ export default function PanelLayout() {
     <PanelContext.Provider value={true}>
       <div className="flex min-h-dvh flex-col bg-background" onClickCapture={outward}>
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-gutter">
-          <Link to="/panel" className="flex items-center gap-2 rounded-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" aria-label="99ile panel home">
+          <Link
+            to="/panel"
+            className="flex items-center gap-2 rounded-md text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            aria-label="99ile panel home"
+          >
             <img src={BASE + "favicon.svg"} alt="" className="size-8 shrink-0" width={32} height={32} />
             <span className="text-lg leading-none font-bold tracking-tight">99ile</span>
           </Link>
           <div className="flex items-center gap-1">
-          <PanelTheme value={theme} onChange={setTheme} />
-          <a href={BASE} className={ICON_BUTTON}
-            aria-label="Open 99ile in a new tab" title="Open 99ile in a new tab">
-            <ExternalLink className="size-5" aria-hidden />
-          </a>
+            <PanelTheme value={theme} onChange={setTheme} />
+            <a href={BASE} className={ICON_BUTTON} aria-label="Open 99ile in a new tab" title="Open 99ile in a new tab">
+              <ExternalLink className="size-5" aria-hidden />
+            </a>
           </div>
         </header>
         <main id="main" className="flex min-w-0 flex-1 flex-col px-gutter pt-2 pb-6">
-          <Suspense fallback={<div className="flex flex-col gap-4"><Skeleton className="h-8 w-2/3" /><Skeleton className="h-40 w-full" /></div>}><Outlet /></Suspense>
+          <Suspense
+            fallback={
+              <div className="flex flex-col gap-4">
+                <Skeleton className="h-8 w-2/3" />
+                <Skeleton className="h-40 w-full" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
-        <Suspense fallback={null}><Background /></Suspense>
-        <Suspense fallback={null}><Toaster /></Suspense>
-        {API_ENABLED && making && <Suspense fallback={null}><ArticleWatcher /></Suspense>}
+        <Suspense fallback={null}>
+          <Background />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Toaster />
+        </Suspense>
+        {API_ENABLED && making && (
+          <Suspense fallback={null}>
+            <ArticleWatcher />
+          </Suspense>
+        )}
       </div>
     </PanelContext.Provider>
   );
 }
 
-const ICON_BUTTON = "grid size-10 place-items-center rounded-md text-foreground/70 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+const ICON_BUTTON =
+  "grid size-10 place-items-center rounded-md text-foreground/70 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** The panel's theme: Chrome's by default (Chrome passes its light or dark mode to pages), or always light or dark. */
 function PanelTheme({ value, onChange }: { value: Theme; onChange: (t: Theme) => void }) {
@@ -101,8 +123,16 @@ function PanelTheme({ value, onChange }: { value: Theme; onChange: (t: Theme) =>
       </PopoverTrigger>
       <PopoverContent align="end" className="flex w-auto flex-col gap-3">
         <p className="text-base font-semibold">Panel theme</p>
-        <Segmented label="Panel theme" value={value} onChange={onChange}
-          options={[["auto", "Match Chrome"], ["light", "Light"], ["dark", "Dark"]]} />
+        <Segmented
+          label="Panel theme"
+          value={value}
+          onChange={onChange}
+          options={[
+            ["auto", "Match Chrome"],
+            ["light", "Light"],
+            ["dark", "Dark"],
+          ]}
+        />
       </PopoverContent>
     </Popover>
   );

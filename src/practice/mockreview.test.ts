@@ -1,18 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { blankState, normalize, type ArenaRound, type LrAttempt, type MockQ, type MockReview, type PracticeSet } from "../lib/state";
+import {
+  blankState,
+  normalize,
+  type ArenaRound,
+  type LrAttempt,
+  type MockQ,
+  type MockReview,
+  type PracticeSet,
+} from "../lib/state";
 import { CONTENT } from "./full";
 import {
-  acrossReviews, ARENA_RESULT, arenaResult, DEFAULT_LAYOUT, findings, fromArena, fromSectional, lost, proposeActions, questionsFor, toErrors, toPractice, typesOf,
-  gridResult, loggedAfter,
+  acrossReviews,
+  ARENA_RESULT,
+  arenaResult,
+  DEFAULT_LAYOUT,
+  findings,
+  fromArena,
+  fromSectional,
+  lost,
+  proposeActions,
+  questionsFor,
+  toErrors,
+  toPractice,
+  typesOf,
+  gridResult,
+  loggedAfter,
 } from "./mockreview";
 import { resolveExam } from "./redo";
 import { buildPaper, marksOf, scorePaper } from "./sectional";
 
 const review = (qs: MockQ[], extra: Partial<MockReview> = {}): MockReview => ({
-  id: "r1", d: "2026-10-20", updatedAt: 1, mock: "m1", sec: "VARC", from: "manual", name: "SimCAT 3", layout: DEFAULT_LAYOUT, qs, recs: [], ...extra,
+  id: "r1",
+  d: "2026-10-20",
+  updatedAt: 1,
+  mock: "m1",
+  sec: "VARC",
+  from: "manual",
+  name: "SimCAT 3",
+  layout: DEFAULT_LAYOUT,
+  qs,
+  recs: [],
+  ...extra,
 });
 /** A fully marked paper with some questions changed by grid number (1-based). */
-const grid = (changes: Record<number, Partial<MockQ>>): MockQ[] => questionsFor(DEFAULT_LAYOUT).map((q, i): MockQ => ({ ...q, st: "right", ...changes[i + 1] }));
+const grid = (changes: Record<number, Partial<MockQ>>): MockQ[] =>
+  questionsFor(DEFAULT_LAYOUT).map((q, i): MockQ => ({ ...q, st: "right", ...changes[i + 1] }));
 
 describe("mock review layout", () => {
   it("defaults to CAT's VARC: 16 RC questions, then 2 of each VA type", () => {
@@ -38,7 +70,11 @@ describe("mock review layout", () => {
 
 describe("where the marks went", () => {
   it("adds up: 3 per right answer, minus 1 per wrong MCQ, and a wrong TITA costs nothing extra", () => {
-    const qs = grid({ 1: { st: "wrong", cause: "slip" }, 23: { st: "wrong", cause: "trap" }, 5: { st: "skip", could: false } });
+    const qs = grid({
+      1: { st: "wrong", cause: "slip" },
+      23: { st: "wrong", cause: "trap" },
+      5: { st: "skip", could: false },
+    });
     const f = findings(review(qs));
     expect(f.right).toBe(21);
     expect(f.score).toBe(3 * 21 - 1);
@@ -47,8 +83,15 @@ describe("where the marks went", () => {
   });
   it("counts every lost question in exactly one group, and a good skip in none", () => {
     const qs = grid({
-      1: { st: "wrong", cause: "slip" }, 2: { st: "wrong", cause: "misread" }, 3: { st: "wrong", cause: "trap" }, 4: { st: "wrong" },
-      5: { st: "skip", could: true }, 6: { st: "skip", could: false }, 7: { st: "skip" }, 8: { st: "unseen" }, 9: { st: "wrong", cause: "guess" },
+      1: { st: "wrong", cause: "slip" },
+      2: { st: "wrong", cause: "misread" },
+      3: { st: "wrong", cause: "trap" },
+      4: { st: "wrong" },
+      5: { st: "skip", could: true },
+      6: { st: "skip", could: false },
+      7: { st: "skip" },
+      8: { st: "unseen" },
+      9: { st: "wrong", cause: "guess" },
     });
     const f = findings(review(qs));
     const lostQs = qs.filter((q) => q.st !== "right" && !(q.st === "skip" && q.could === false));
@@ -60,7 +103,11 @@ describe("where the marks went", () => {
     expect(f.groups.find((g) => g.key === "time")).toMatchObject({ n: 1, marks: 3 });
   });
   it("gives the score with no careless slips and the doable skips that were solved", () => {
-    const qs = grid({ 1: { st: "wrong", cause: "slip" }, 5: { st: "skip", could: true, solved: true }, 6: { st: "skip", could: true, solved: false } });
+    const qs = grid({
+      1: { st: "wrong", cause: "slip" },
+      5: { st: "skip", could: true, solved: true },
+      6: { st: "skip", could: true, solved: false },
+    });
     const f = findings(review(qs));
     expect(f.potential).toBe(f.score + 4 + 3);
     expect(f.doable).toBe(2);
@@ -68,7 +115,9 @@ describe("where the marks went", () => {
   });
   it("splits time only when it is known", () => {
     expect(findings(review(grid({}))).time).toBeUndefined();
-    const timed = grid({ 1: { st: "wrong", cause: "trap", secs: 90 }, 2: { st: "skip", could: false, secs: 40 } }).map((q) => ({ ...q, secs: q.secs ?? 60 }));
+    const timed = grid({ 1: { st: "wrong", cause: "trap", secs: 90 }, 2: { st: "skip", could: false, secs: 40 } }).map(
+      (q) => ({ ...q, secs: q.secs ?? 60 }),
+    );
     expect(findings(review(timed)).time).toEqual({ right: 22 * 60, wrong: 90, gaveUp: 40 });
   });
 });
@@ -77,10 +126,15 @@ describe("proposed actions", () => {
   it("needs two questions of a kind, and gives at most three, biggest first", () => {
     expect(proposeActions(review(grid({ 1: { st: "wrong", cause: "trap" } })), [])).toEqual([]);
     const qs = grid({
-      1: { st: "wrong", cause: "trap" }, 2: { st: "wrong", cause: "trap" }, 3: { st: "wrong", cause: "trap" },
-      17: { st: "wrong", cause: "slip" }, 18: { st: "wrong", cause: "slip" },
-      23: { st: "wrong", cause: "method" }, 24: { st: "wrong", cause: "method" },
-      9: { st: "skip", could: true }, 10: { st: "skip", could: true },
+      1: { st: "wrong", cause: "trap" },
+      2: { st: "wrong", cause: "trap" },
+      3: { st: "wrong", cause: "trap" },
+      17: { st: "wrong", cause: "slip" },
+      18: { st: "wrong", cause: "slip" },
+      23: { st: "wrong", cause: "method" },
+      24: { st: "wrong", cause: "method" },
+      9: { st: "skip", could: true },
+      10: { st: "skip", could: true },
     });
     const a = proposeActions(review(qs), []);
     expect(a).toHaveLength(3);
@@ -90,8 +144,15 @@ describe("proposed actions", () => {
   });
   it("turns a weak type into a drill, with the accuracy before", () => {
     const practice: PracticeSet[] = [{ id: "p", d: "2026-10-01", sec: "VARC", t: "Para jumble", a: 10, c: 4, src: "" }];
-    const a = proposeActions(review(grid({ 23: { st: "wrong", cause: "method" }, 24: { st: "wrong", cause: "method" } })), practice);
-    expect(a[0]).toMatchObject({ skill: { kind: "type", key: "Para jumble" }, to: "/practice/va?type=pj&n=6", before: { c: 4, n: 10 } });
+    const a = proposeActions(
+      review(grid({ 23: { st: "wrong", cause: "method" }, 24: { st: "wrong", cause: "method" } })),
+      practice,
+    );
+    expect(a[0]).toMatchObject({
+      skill: { kind: "type", key: "Para jumble" },
+      to: "/practice/va?type=pj&n=6",
+      before: { c: 4, n: 10 },
+    });
   });
 });
 
@@ -144,7 +205,10 @@ describe("from a sectional on this site", () => {
     });
     const t = qs.map((_, i) => (i === 0 ? 0 : i === 2 ? 200 : 60));
     const rows = scorePaper(qs, a, CONTENT);
-    const { layout, qs: mq } = fromSectional({ id: "s", d: "2026-10-20", qs, a, t, secs: 2400, c: 0, w: 0, updatedAt: 1 }, rows);
+    const { layout, qs: mq } = fromSectional(
+      { id: "s", d: "2026-10-20", qs, a, t, secs: 2400, c: 0, w: 0, updatedAt: 1 },
+      rows,
+    );
     expect(layout.rc).toEqual([4, 4, 4, 4]);
     expect(layout.va).toHaveLength(8);
     expect(mq[0]).toMatchObject({ st: "unseen", type: "rc" });
@@ -162,31 +226,88 @@ describe("state", () => {
   });
   it("keeps a review and a recommendation through a save, and drops bad fields", () => {
     const s = blankState();
-    s.mockReviews.push(review(grid({ 1: { st: "wrong", cause: "trap" }, 2: { st: "skip", could: true, solved: false } }), { planned: 20, group: "g1" }));
-    s.recs.push({ id: "x", d: "2026-10-20", updatedAt: 1, from: "mock", src: "r1", sec: "VARC", skill: { kind: "cause", key: "trap" }, text: "Name the trap.", why: "3 wrong.", to: "/practice", status: "open", before: { c: 1, n: 2 } });
+    s.mockReviews.push(
+      review(grid({ 1: { st: "wrong", cause: "trap" }, 2: { st: "skip", could: true, solved: false } }), {
+        planned: 20,
+        group: "g1",
+      }),
+    );
+    s.recs.push({
+      id: "x",
+      d: "2026-10-20",
+      updatedAt: 1,
+      from: "mock",
+      src: "r1",
+      sec: "VARC",
+      skill: { kind: "cause", key: "trap" },
+      text: "Name the trap.",
+      why: "3 wrong.",
+      to: "/practice",
+      status: "open",
+      before: { c: 1, n: 2 },
+    });
     const back = normalize(JSON.parse(JSON.stringify(s)));
     expect(back.mockReviews).toEqual(s.mockReviews);
     expect(back.recs).toEqual(s.recs);
-    const bad = normalize({ mockReviews: [{ id: "z", d: "2026-10-20", qs: [{ st: "maybe", type: "rc", cause: "aliens" }] }], recs: [{ id: "y", d: "2026-10-20", text: "x", to: "https://evil.example" }] });
+    const bad = normalize({
+      mockReviews: [{ id: "z", d: "2026-10-20", qs: [{ st: "maybe", type: "rc", cause: "aliens" }] }],
+      recs: [{ id: "y", d: "2026-10-20", text: "x", to: "https://evil.example" }],
+    });
     expect(bad.mockReviews[0].qs[0]).toEqual({ st: "unmarked", type: "rc" });
     expect(bad.recs[0].to).toBeUndefined();
   });
 });
 
 describe("from an Arena round on this site (D85)", () => {
-  const port = CONTENT.lrById("di-port-cargo")!, six = CONTENT.lrById("di-six-economies")!;
+  const port = CONTENT.lrById("di-port-cargo")!,
+    six = CONTENT.lrById("di-six-economies")!;
   const ids = ["di-port-cargo", "arr-six-colleagues", "di-monsoon-2025", "di-six-economies", "di-batch-enrolments"];
-  const wrongMcq = (port.questions[1].answer as number + 1) % 4;
+  const wrongMcq = ((port.questions[1].answer as number) + 1) % 4;
   const lr: LrAttempt[] = [
-    { id: "ap", d: "2026-11-05", set: port.id, ans: [port.questions[0].answer, wrongMcq, null, null, null], c: 1, w: 1, secs: 600, updatedAt: 1, qs: [200, 90, 30, 0, 0] },
-    { id: "as", d: "2026-11-05", set: six.id, ans: [six.questions[0].answer, null, null, null, null], c: 1, w: 0, secs: 500, updatedAt: 1, qs: [300, 0, 0, 0, 0] },
+    {
+      id: "ap",
+      d: "2026-11-05",
+      set: port.id,
+      ans: [port.questions[0].answer, wrongMcq, null, null, null],
+      c: 1,
+      w: 1,
+      secs: 600,
+      updatedAt: 1,
+      qs: [200, 90, 30, 0, 0],
+    },
+    {
+      id: "as",
+      d: "2026-11-05",
+      set: six.id,
+      ans: [six.questions[0].answer, null, null, null, null],
+      c: 1,
+      w: 0,
+      secs: 500,
+      updatedAt: 1,
+      qs: [300, 0, 0, 0, 0],
+    },
   ];
   const r: ArenaRound = {
-    id: "R1", d: "2026-11-05", updatedAt: 1, sets: ids, order: ["di-port-cargo", "di-six-economies", "di-monsoon-2025"], left: ["arr-six-colleagues", "di-batch-enrolments"],
-    guess: {}, look: 200, visits: [["di-port-cargo", 200, 800], ["di-six-economies", 800, 1300]], attempts: { "di-port-cargo": "ap", "di-six-economies": "as" }, secs: 2400,
+    id: "R1",
+    d: "2026-11-05",
+    updatedAt: 1,
+    sets: ids,
+    order: ["di-port-cargo", "di-six-economies", "di-monsoon-2025"],
+    left: ["arr-six-colleagues", "di-batch-enrolments"],
+    guess: {},
+    look: 200,
+    visits: [
+      ["di-port-cargo", 200, 800],
+      ["di-six-economies", 800, 1300],
+    ],
+    attempts: { "di-port-cargo": "ap", "di-six-economies": "as" },
+    secs: 2400,
   };
   const { layout, qs } = fromArena(r, lr, CONTENT.lrById);
-  const of = (set: number) => { const from = layout.sets!.slice(0, set).reduce((s, x) => s + x.n, 0); return qs.slice(from, from + layout.sets![set].n); };
+  const of = (set: number) => {
+    const from = layout.sets!.slice(0, set).reduce((s, x) => s + x.n, 0);
+    return qs.slice(from, from + layout.sets![set].n);
+  };
 
   it("lays the sets out in deal order with their review types and formats", () => {
     expect(layout.sets!.map((x) => x.type)).toEqual(["graphs", "arrangements", "tables", "graphs", "tables"]);
@@ -210,9 +331,28 @@ describe("from an Arena round on this site (D85)", () => {
   });
 
   it("logs the round as a DILR sectional result, and reviews of a round survive a save", () => {
-    expect(arenaResult(r, [{ c: 1, w: 1 }, { c: 1, w: 0 }])).toEqual({ id: "R1m", d: "2026-11-05", sec: "DILR", n: ARENA_RESULT, k: "Sectional", c: 2, w: 1 });
-    const review: MockReview = { id: "v", d: "2026-11-05", updatedAt: 1, mock: "R1m", sec: "DILR", from: "arena", att: "R1", name: ARENA_RESULT, layout, qs, recs: [] };
-    expect(normalize(JSON.parse(JSON.stringify({ mockReviews: [review] }))).mockReviews[0]).toMatchObject({ from: "arena", att: "R1" });
+    expect(
+      arenaResult(r, [
+        { c: 1, w: 1 },
+        { c: 1, w: 0 },
+      ]),
+    ).toEqual({ id: "R1m", d: "2026-11-05", sec: "DILR", n: ARENA_RESULT, k: "Sectional", c: 2, w: 1 });
+    const review: MockReview = {
+      id: "v",
+      d: "2026-11-05",
+      updatedAt: 1,
+      mock: "R1m",
+      sec: "DILR",
+      from: "arena",
+      att: "R1",
+      name: ARENA_RESULT,
+      layout,
+      qs,
+      recs: [],
+    };
+    expect(normalize(JSON.parse(JSON.stringify({ mockReviews: [review] }))).mockReviews[0]).toMatchObject({
+      from: "arena",
+      att: "R1",
+    });
   });
 });
-

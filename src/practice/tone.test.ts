@@ -14,7 +14,10 @@ describe("tone notes", () => {
     for (const s of withSummary) {
       const m = s.summary!;
       expect(m.toneCue, s.id).toBeTruthy();
-      expect(s.paras.some((p) => p.includes(m.toneCue!)), `${s.id}: the cue is not in the passage`).toBe(true);
+      expect(
+        s.paras.some((p) => p.includes(m.toneCue!)),
+        `${s.id}: the cue is not in the passage`,
+      ).toBe(true);
       expect(words(m.toneCue!), s.id).toBeLessThanOrEqual(30);
       expect(words(m.toneWhy ?? ""), s.id).toBeGreaterThanOrEqual(6);
       expect(words(m.toneWhy ?? ""), s.id).toBeLessThanOrEqual(30);

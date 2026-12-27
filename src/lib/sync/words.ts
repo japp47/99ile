@@ -12,7 +12,8 @@ export const SIGNIN_WORDS: Record<string, string> = {
 };
 
 /** A return page that stays on this site: a path with one leading slash. */
-export const safeBack = (p: string | null) => (p && p.startsWith("/") && !p.startsWith("//") && !p.includes("\\") ? p : "/");
+export const safeBack = (p: string | null) =>
+  p && p.startsWith("/") && !p.startsWith("//") && !p.includes("\\") ? p : "/";
 
 /**
  * Where Google should send the student back. Only /signin and the sync card on You (Settings forwards there) read the

@@ -25,21 +25,27 @@ export default function SyncRunner() {
     poke();
   }, [state]);
 
-  const io = useMemo<SyncIO>(() => ({
-    call: api,
-    getState: () => committed.current,
-    apply: (fn) => new Promise<void>((done) => {
-      waiting.current.push(done);
-      transform(fn);
-      setTimeout(done, 1000); // nothing changed, so no commit will come
+  const io = useMemo<SyncIO>(
+    () => ({
+      call: api,
+      getState: () => committed.current,
+      apply: (fn) =>
+        new Promise<void>((done) => {
+          waiting.current.push(done);
+          transform(fn);
+          setTimeout(done, 1000); // nothing changed, so no commit will come
+        }),
+      load: loadLedger,
+      save: saveLedger,
+      now: () => Date.now(),
     }),
-    load: loadLedger,
-    save: saveLedger,
-    now: () => Date.now(),
-  }), [transform]);
+    [transform],
+  );
 
   useEffect(() => start(io), [io]);
   // A page opened from a reminder is counted once sync is up (docs/design/notifications.md §8).
-  useEffect(() => { if (loadLedger().on) void reportReminderVisit(); }, []);
+  useEffect(() => {
+    if (loadLedger().on) void reportReminderVisit();
+  }, []);
   return null;
 }

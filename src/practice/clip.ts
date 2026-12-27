@@ -13,7 +13,10 @@ export const FPS = 30;
 export const OPEN_SECS = 3;
 export const CLOSE_SECS = 4;
 /** When, inside a step, the count starts to fall, how long it takes, and when its newly settled cells start to appear. */
-export const FALL_AT = 0.4, FALL_SECS = 0.8, CELLS_AT = 0.6, CELLS_SECS = 1.2;
+export const FALL_AT = 0.4,
+  FALL_SECS = 0.8,
+  CELLS_AT = 0.6,
+  CELLS_SECS = 1.2;
 
 export interface Scene {
   kind: "open" | "step" | "close";
@@ -31,9 +34,14 @@ export function stepSecs(p: ReplayPuzzle, step: number): number {
 }
 
 /** The last step a clip shows: the answer, or the one before it. */
-export const lastShown = (trail: TrailStep[], ending: ClipEnding) => Math.max(1, trail.length - 1 - (ending === "tease" ? 1 : 0));
+export const lastShown = (trail: TrailStep[], ending: ClipEnding) =>
+  Math.max(1, trail.length - 1 - (ending === "tease" ? 1 : 0));
 
-export function clipScenes(p: ReplayPuzzle, trail: TrailStep[], ending: ClipEnding): { scenes: Scene[]; secs: number; frames: number } {
+export function clipScenes(
+  p: ReplayPuzzle,
+  trail: TrailStep[],
+  ending: ClipEnding,
+): { scenes: Scene[]; secs: number; frames: number } {
   const scenes: Scene[] = [{ kind: "open", at: 0, start: 0, secs: OPEN_SECS }];
   let t = OPEN_SECS;
   for (let k = 1; k <= lastShown(trail, ending); k++) {
@@ -68,10 +76,14 @@ export function stateAt(trail: TrailStep[], scenes: Scene[], t: number): ClipSta
   for (const s of scenes) if (s.start <= t) scene = s;
   const local = t - scene.start;
   const now = trail[scene.at].settled;
-  if (scene.kind !== "step") return { scene, local, count: now.count, capped: now.capped, fall: 1, cells: trail[scene.at].fresh.length };
+  if (scene.kind !== "step")
+    return { scene, local, count: now.count, capped: now.capped, fall: 1, cells: trail[scene.at].fresh.length };
   const before = trail[scene.at - 1].settled;
   const fall = easeOut((local - FALL_AT) / FALL_SECS);
-  const count = fall >= 1 ? now.count : Math.round(Math.exp(Math.log(before.count) + (Math.log(now.count) - Math.log(before.count)) * fall));
+  const count =
+    fall >= 1
+      ? now.count
+      : Math.round(Math.exp(Math.log(before.count) + (Math.log(now.count) - Math.log(before.count)) * fall));
   const fresh = trail[scene.at].fresh.length;
   const cells = fresh * clamp01((local - CELLS_AT) / CELLS_SECS);
   return { scene, local, count, capped: before.capped && fall === 0, fall, cells };

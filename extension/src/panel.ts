@@ -35,8 +35,12 @@ addEventListener("message", (e: MessageEvent) => {
   if (e.origin !== SITE || e.source !== frame.contentWindow) return;
   const d = e.data as { src?: string; type?: string; lines?: unknown; paras?: unknown };
   if (d?.src !== "99ile-panel") return;
-  if (d.type === "ready") { ready = true; flush(); }
-  const strings = (v: unknown, max: number) => (Array.isArray(v) ? v.filter((l): l is string => typeof l === "string" && l.length <= 20_000).slice(0, max) : []);
+  if (d.type === "ready") {
+    ready = true;
+    flush();
+  }
+  const strings = (v: unknown, max: number) =>
+    Array.isArray(v) ? v.filter((l): l is string => typeof l === "string" && l.length <= 20_000).slice(0, max) : [];
   if (d.type === "highlight") void paint("highlight", strings(d.lines, 4), true);
   if (d.type === "mark") void paint("mark", strings(d.paras, 12), false);
   // Start over, or the set was made: the parts gathered on the page go, and so do their marks.
@@ -54,10 +58,16 @@ addEventListener("message", (e: MessageEvent) => {
 async function paint(what: "highlight" | "mark", texts: string[], answer: boolean) {
   const id = await beside();
   // An empty mark is allowed: it clears the passage's marks.
-  if (id === null || (!texts.length && what !== "mark")) { if (answer) post({ type: "highlighted", ok: false, reason: "tab" }); return; }
+  if (id === null || (!texts.length && what !== "mark")) {
+    if (answer) post({ type: "highlighted", ok: false, reason: "tab" });
+    return;
+  }
   // Once more after a moment on a miss: a page still settling (fonts, late content) can make the first try fail.
   let r = await tryPaint(id, what, texts);
-  if (r === "missing" && texts.length) { await new Promise((res) => setTimeout(res, 400)); r = await tryPaint(id, what, texts); }
+  if (r === "missing" && texts.length) {
+    await new Promise((res) => setTimeout(res, 400));
+    r = await tryPaint(id, what, texts);
+  }
   if (answer) post({ type: "highlighted", ok: r === "ok", ...(r === "ok" ? {} : { reason: r }) });
   // Chrome would not let 99ile into the page: offer the switch that would, even if it was put off before.
   if (r === "access") void showBar(true);
@@ -67,14 +77,20 @@ async function beside(): Promise<number | null> {
   try {
     const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (typeof t?.id === "number") return t.id;
-  } catch { /* fall back to the tab last read */ }
+  } catch {
+    /* fall back to the tab last read */
+  }
   return tabId;
 }
 
 async function tryPaint(id: number, what: string, texts: string[]): Promise<"ok" | "missing" | "access"> {
   try {
     await chrome.scripting.executeScript({ target: { tabId: id }, files: ["reader.js"] });
-    const [res] = await chrome.scripting.executeScript({ target: { tabId: id }, func: (w: string, t: string[]) => (globalThis as any).__ile99[w](t), args: [what, texts] }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId: id },
+      func: (w: string, t: string[]) => (globalThis as any).__ile99[w](t),
+      args: [what, texts],
+    }); // eslint-disable-line @typescript-eslint/no-explicit-any
     return res?.result === true ? "ok" : "missing";
   } catch {
     return "access";
@@ -82,9 +98,11 @@ async function tryPaint(id: number, what: string, texts: string[]): Promise<"ok"
 }
 
 void chrome.storage.session.get("pending").then((r: { pending?: { msg: unknown; tabId: number } }) => take(r.pending));
-chrome.storage.onChanged.addListener((ch: Record<string, { newValue?: { msg: unknown; tabId: number } }>, area: string) => {
-  if (area === "session" && ch.pending?.newValue) take(ch.pending.newValue);
-});
+chrome.storage.onChanged.addListener(
+  (ch: Record<string, { newValue?: { msg: unknown; tabId: number } }>, area: string) => {
+    if (area === "session" && ch.pending?.newValue) take(ch.pending.newValue);
+  },
+);
 
 // "Add to RC set as you select" (D112): off until the student turns it on here, when Chrome asks them once.
 const bar = document.getElementById("bar") as HTMLDivElement;

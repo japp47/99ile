@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import replayJson from "../../content/lrdrill/replay.json";
-import { CELLS_AT, CELLS_SECS, CLOSE_SECS, FALL_AT, FALL_SECS, FPS, OPEN_SECS, clipScenes, lastShown, stateAt, stepSecs } from "./clip";
+import {
+  CELLS_AT,
+  CELLS_SECS,
+  CLOSE_SECS,
+  FALL_AT,
+  FALL_SECS,
+  FPS,
+  OPEN_SECS,
+  clipScenes,
+  lastShown,
+  stateAt,
+  stepSecs,
+} from "./clip";
 import { trailOf, type ReplayPuzzle } from "./replay";
 
 const PUZZLES = replayJson as unknown as ReplayPuzzle[];
@@ -38,7 +50,8 @@ describe("replay clips (F101): the timeline", () => {
     it(`${p.id}: a step's count falls from the step before to its own, never outside them`, () => {
       const { scenes } = clipScenes(p, trail, "answer");
       for (const s of scenes.filter((x) => x.kind === "step")) {
-        const from = trail[s.at - 1].settled.count, to = trail[s.at].settled.count;
+        const from = trail[s.at - 1].settled.count,
+          to = trail[s.at].settled.count;
         expect(stateAt(trail, scenes, s.start).count).toBe(from);
         expect(stateAt(trail, scenes, s.start + FALL_AT + FALL_SECS + 0.01).count).toBe(to);
         for (let t = s.start; t < s.start + s.secs; t += 0.1) {

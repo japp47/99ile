@@ -4,7 +4,18 @@ import { CONTENT } from "./full";
 import { RC_SETS } from "./rc";
 import { CR_ITEMS } from "./cr";
 import { crError, recordCr, recordRc, recordRedoAnswer, recordVa, REDO_SRC } from "./record";
-import { answerRedo, dueRedo, queueMiss, rcRedoKey, redoKeyExists, redoPracticeType, resolveExam, resolveRedo, seedRedo, upcomingRedo } from "./redo";
+import {
+  answerRedo,
+  dueRedo,
+  queueMiss,
+  rcRedoKey,
+  redoKeyExists,
+  redoPracticeType,
+  resolveExam,
+  resolveRedo,
+  seedRedo,
+  upcomingRedo,
+} from "./redo";
 import { buildItem } from "./va/build";
 import { VA_PARAS } from "./va/paragraphs";
 
@@ -92,16 +103,43 @@ describe("recording practice fills the queue", () => {
 describe("saves from before the queue", () => {
   it("builds the queue from past attempts, leaving out questions later answered right", () => {
     const st = fresh();
-    st.rcAttempts.push({ id: "1", d: "2026-10-12", set: set.id, mode: "library", ans: wrongAt(0), c: 3, w: 1, secs: 1, first: 1 });
-    st.rcAttempts.push({ id: "2", d: "2026-10-13", set: set.id, mode: "library", ans: wrongAt(1), c: 3, w: 1, secs: 1, first: 1 });
+    st.rcAttempts.push({
+      id: "1",
+      d: "2026-10-12",
+      set: set.id,
+      mode: "library",
+      ans: wrongAt(0),
+      c: 3,
+      w: 1,
+      secs: 1,
+      first: 1,
+    });
+    st.rcAttempts.push({
+      id: "2",
+      d: "2026-10-13",
+      set: set.id,
+      mode: "library",
+      ans: wrongAt(1),
+      c: 3,
+      w: 1,
+      secs: 1,
+      first: 1,
+    });
     seedRedo(st, CONTENT);
     expect(st.redo.map((r) => r.k)).toEqual([rcRedoKey(set.id, 1)]);
     expect(st.redo[0].due).toBe("2026-10-14");
   });
   it("marks saves without a queue for seeding, and keeps a saved queue as it is", () => {
-    const old = { rcAttempts: [{ id: "1", d: "2026-10-12", set: set.id, mode: "library", ans: wrongAt(2), c: 3, w: 1, secs: 1, first: 1 }] };
+    const old = {
+      rcAttempts: [
+        { id: "1", d: "2026-10-12", set: set.id, mode: "library", ans: wrongAt(2), c: 3, w: 1, secs: 1, first: 1 },
+      ],
+    };
     expect(normalize(old).redoSeeded).toBe(false);
-    const saved = normalize({ ...old, redo: [{ k: rcRedoKey(set.id, 0), added: "2026-10-12", due: "2026-10-13", box: 0, tries: 0 }] });
+    const saved = normalize({
+      ...old,
+      redo: [{ k: rcRedoKey(set.id, 0), added: "2026-10-12", due: "2026-10-13", box: 0, tries: 0 }],
+    });
     expect(saved.redoSeeded).toBe(true);
     expect(saved.redo.map((r) => r.k)).toEqual([rcRedoKey(set.id, 0)]);
     expect(blankState().redoSeeded).toBe(true);
@@ -137,7 +175,15 @@ describe("critical reasoning in the redo queue", () => {
   });
   it("builds the queue from old attempts and takes out a question answered right later", () => {
     const st = fresh();
-    st.crAttempts.push({ id: "x", d: "2026-10-10", secs: 1, items: [{ k: key(0), a: 0, ok: false }, { k: key(1), a: 0, ok: false }] });
+    st.crAttempts.push({
+      id: "x",
+      d: "2026-10-10",
+      secs: 1,
+      items: [
+        { k: key(0), a: 0, ok: false },
+        { k: key(1), a: 0, ok: false },
+      ],
+    });
     st.crAttempts.push({ id: "y", d: "2026-10-12", secs: 1, items: [{ k: key(1), a: items[1].answer, ok: true }] });
     seedRedo(st, CONTENT);
     expect(st.redo.map((r) => r.k)).toEqual([key(0)]);

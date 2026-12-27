@@ -14,6 +14,9 @@ export function onSaved(st: AppState) {
   clearTimeout(timer);
   timer = setTimeout(() => {
     saveLedger(track(loadLedger(), st));
-    if (!asked && hasProgress(st)) { asked = true; void askToKeep(); }
+    if (!asked && hasProgress(st)) {
+      asked = true;
+      void askToKeep();
+    }
   }, 1500);
 }

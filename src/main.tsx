@@ -14,7 +14,9 @@ import { reloadOnce, staleUrl } from "./lib/reload";
 
 // A deploy renamed the code files while this tab was open: Vite reports the failed load here; a reload fetches the new
 // version (lib/reload.ts, at most once a minute).
-window.addEventListener("vite:preloadError", (e) => { if (reloadOnce(Date.now(), staleUrl(e.payload))) e.preventDefault(); });
+window.addEventListener("vite:preloadError", (e) => {
+  if (reloadOnce(Date.now(), staleUrl(e.payload))) e.preventDefault();
+});
 
 // The old address (99ile.pages.dev) only sends students to 99ile.in. Nothing boots there: no service worker, no store.
 const moved = movedTo(location);
@@ -30,16 +32,21 @@ const SyncRunner = API_ENABLED ? lazy(() => import("./components/SyncRunner")) :
 function Sync() {
   const [ready, setReady] = useState(false);
   useEffect(() => whenIdle(() => setReady(true)), []);
-  return SyncRunner && ready ? <Suspense fallback={null}><SyncRunner /></Suspense> : null;
+  return SyncRunner && ready ? (
+    <Suspense fallback={null}>
+      <SyncRunner />
+    </Suspense>
+  ) : null;
 }
 
-if (!moved) createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <StoreProvider>
-      {API_ENABLED && <Sync />}
-      <FocusProvider>
-        <RouterProvider router={router} future={{ v7_startTransition: true }} />
-      </FocusProvider>
-    </StoreProvider>
-  </StrictMode>,
-);
+if (!moved)
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <StoreProvider>
+        {API_ENABLED && <Sync />}
+        <FocusProvider>
+          <RouterProvider router={router} future={{ v7_startTransition: true }} />
+        </FocusProvider>
+      </StoreProvider>
+    </StrictMode>,
+  );

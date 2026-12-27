@@ -41,7 +41,8 @@ const cap = (n: number, most: number) => Math.max(0, Math.min(most, Math.round(n
 export function weekMail(st: AppState, today: string): WeekMail {
   const monday = weekStart(today);
   const f = weekFacts(st, monday, today);
-  const move = (m: (typeof f.improved)[number] | undefined) => (m && TYPES.has(m.type) ? { name: m.type, before: m.before, after: m.after } : null);
+  const move = (m: (typeof f.improved)[number] | undefined) =>
+    m && TYPES.has(m.type) ? { name: m.type, before: m.before, after: m.after } : null;
   const lf = f.lastFocus;
   return {
     monday,
@@ -57,7 +58,10 @@ export function weekMail(st: AppState, today: string): WeekMail {
     slipped: move(f.slipped[0]),
     trap: f.trap && TRAP_NAMES.has(f.trap.name) ? { name: f.trap.name, n: cap(f.trap.n, 5000) } : null,
     redo: { cleared: cap(f.redo.cleared, 5000), due: cap(f.redo.due, 5000) },
-    focus: lf && lf.rec.skill.kind === "type" && TYPES.has(lf.rec.skill.key) ? { name: lf.rec.skill.key, n: cap(lf.attempted, 5000), acc: lf.acc } : null,
+    focus:
+      lf && lf.rec.skill.kind === "type" && TYPES.has(lf.rec.skill.key)
+        ? { name: lf.rec.skill.key, n: cap(lf.attempted, 5000), acc: lf.acc }
+        : null,
   };
 }
 

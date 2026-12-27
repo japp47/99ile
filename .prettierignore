@@ -1,0 +1,26 @@
+# Written by `npm run catalog`: the generator decides how they look.
+src/practice/catalog.gen.ts
+src/practice/leads.gen.ts
+
+# Practice content. Each file keeps one question or set per block, laid out for reading and reviewing.
+content/
+
+# The inline script in index.html is allowed by its sha256 in public/_headers, so its bytes must not move.
+index.html
+public/
+
+# Drawn once by `npm run og`.
+scripts/og.html
+
+# Built files, other tools' files, and prose.
+dist/
+extension/dist/
+server/
+docs/
+reports/
+research_notes/
+.claude/
+.github/
+*.md
+package-lock.json
+skills-lock.json

@@ -29,10 +29,21 @@ export function loadLrFile(file: string): Promise<LrSet[]> {
 }
 export const loadVaParas = (): Promise<VaPara[]> => import("./va/paragraphs").then((m) => m.VA_PARAS);
 /** The LR drills' content (F83 to F85, F57): clues to read, set models, must-could-cannot drills and replay sets, in one chunk. */
-export const loadLrDrills = (): Promise<LrDrills> => Promise.all([
-  import("../../content/lrdrill/clues.json"), import("../../content/lrdrill/models.json"), import("../../content/lrdrill/mcc.json"), import("../../content/lrdrill/replay.json"),
-]).then(([c, m, x, r]) => ({ clues: c.default as ClueItem[], models: m.default as unknown as LrModel[], mcc: x.default as unknown as MccDrill[], replay: r.default as unknown as ReplayPuzzle[] }));
+export const loadLrDrills = (): Promise<LrDrills> =>
+  Promise.all([
+    import("../../content/lrdrill/clues.json"),
+    import("../../content/lrdrill/models.json"),
+    import("../../content/lrdrill/mcc.json"),
+    import("../../content/lrdrill/replay.json"),
+  ]).then(([c, m, x, r]) => ({
+    clues: c.default as ClueItem[],
+    models: m.default as unknown as LrModel[],
+    mcc: x.default as unknown as MccDrill[],
+    replay: r.default as unknown as ReplayPuzzle[],
+  }));
 /** Hold or Switch's cases (F113): the daily ones argue about critical reasoning questions, the practice ones about RC questions. */
 export const loadHold = (part: "cr" | "rc"): Promise<HoldCase[]> =>
-  (part === "cr" ? import("../../content/hold/cr.json") : import("../../content/hold/rc.json")).then((m) => m.default as HoldCase[]);
+  (part === "cr" ? import("../../content/hold/cr.json") : import("../../content/hold/rc.json")).then(
+    (m) => m.default as HoldCase[],
+  );
 export const loadCrItems = (): Promise<CrItem[]> => import("./cr").then((m) => m.CR_ITEMS);

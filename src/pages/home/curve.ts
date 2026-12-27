@@ -16,8 +16,11 @@ export function curveColumns(cols: number, rows: number): { z: number; n: number
 
 /** The share of takers below z, as a whole percentile from 1 to 99 (erf by Abramowitz and Stegun 7.1.26). */
 export function percentileAt(z: number): number {
-  const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
-  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  const x = Math.abs(z) / Math.SQRT2,
+    t = 1 / (1 + 0.3275911 * x);
+  const erf =
+    1 -
+    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
   const phi = 0.5 * (1 + (z < 0 ? -erf : erf));
   return Math.min(99, Math.max(1, Math.round(phi * 100)));
 }
@@ -25,5 +28,5 @@ export function percentileAt(z: number): number {
 /** 1st, 2nd, 3rd, 4th, 11th, 21st… */
 export function ordinal(n: number): string {
   const teen = n % 100 >= 11 && n % 100 <= 13;
-  return n + (teen ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return n + (teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th"));
 }

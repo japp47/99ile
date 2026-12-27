@@ -9,7 +9,11 @@ import { goFor } from "./go";
 import { PLAN_START } from "../data/exam";
 
 /** A student who started with the plan, on 17 October 2026: these days fall on their road. */
-const fromStart = () => { const s = blankState(); s.since = PLAN_START; return s; };
+const fromStart = () => {
+  const s = blankState();
+  s.since = PLAN_START;
+  return s;
+};
 const DILR = SECTION_BY_ID.dilr;
 const WEEKDAY = "2026-10-19"; // Monday, Foundation phase
 const SATURDAY = "2026-10-24";
@@ -50,7 +54,8 @@ describe("buildDay", () => {
     expect(buildDay(VARC, fromStart(), WEEKDAY, 0, opts)).toEqual([]);
   });
   it("offers the course as an extra on a long weekend, never as the core, and the book once the course is ticked", () => {
-    const st = fromStart(), ids = () => buildDay(VARC, st, SATURDAY, 180, opts).map((b) => b.id);
+    const st = fromStart(),
+      ids = () => buildDay(VARC, st, SATURDAY, 180, opts).map((b) => b.id);
     expect(buildDay(VARC, st, SATURDAY, 120, opts)[0]).toMatchObject({ id: "rc1", pri: 1 });
     expect(ids()).toContain("course");
     st.ticks.gejo = 1;
@@ -59,7 +64,9 @@ describe("buildDay", () => {
   });
   it("leads every Foundation and Build day with practice on this site, except a past-paper Saturday", () => {
     for (let i = 0; i < 150; i++) {
-      const d = addDays("2027-01-04", i), st = fromStart(), core = buildDay(VARC, st, d, 60, opts).find((b) => b.pri === 1)!;
+      const d = addDays("2027-01-04", i),
+        st = fromStart(),
+        core = buildDay(VARC, st, d, 60, opts).find((b) => b.pri === 1)!;
       if (core.kind !== "paper") expect(goFor(core, st, d)?.to, `${d} ${core.name}`).toMatch(/^\/practice\/(rc|va)/);
     }
   });
@@ -67,11 +74,18 @@ describe("buildDay", () => {
   // daily student out of them in weeks; raise the ceilings only when the library has grown.
   it("asks for at most eight new passages and eight new sets a week in Foundation and Build", () => {
     for (let w = 0; w < 20; w++) {
-      let rc = 0, sets = 0;
+      let rc = 0,
+        sets = 0;
       for (let i = 0; i < 7; i++) {
-        const d = addDays("2027-01-04", w * 7 + i), st = fromStart(), we = [0, 6].includes(new Date(d + "T12:00Z").getUTCDay());
-        buildDay(VARC, st, d, we ? 80 : 40, opts).filter((b) => b.ptype === "RC").forEach((b) => (rc += wanted(b.name)));
-        buildDay(DILR, st, d, we ? 40 : 20, opts).filter((b) => b.go === "lr-next" || b.go === "di-next").forEach(() => sets++);
+        const d = addDays("2027-01-04", w * 7 + i),
+          st = fromStart(),
+          we = [0, 6].includes(new Date(d + "T12:00Z").getUTCDay());
+        buildDay(VARC, st, d, we ? 80 : 40, opts)
+          .filter((b) => b.ptype === "RC")
+          .forEach((b) => (rc += wanted(b.name)));
+        buildDay(DILR, st, d, we ? 40 : 20, opts)
+          .filter((b) => b.go === "lr-next" || b.go === "di-next")
+          .forEach(() => sets++);
       }
       expect(rc, `RCs in week ${w + 1}`).toBeLessThanOrEqual(8);
       expect(sets, `sets in week ${w + 1}`).toBeLessThanOrEqual(8);
@@ -105,7 +119,12 @@ describe("carry over", () => {
     const st = fromStart();
     st.since = "2026-10-17";
     const today = "2026-10-21";
-    expect(missedDays(VARC, st, today).map((x) => x.date)).toEqual(["2026-10-20", "2026-10-19", "2026-10-18", "2026-10-17"]);
+    expect(missedDays(VARC, st, today).map((x) => x.date)).toEqual([
+      "2026-10-20",
+      "2026-10-19",
+      "2026-10-18",
+      "2026-10-17",
+    ]);
     const carry = buildDay(VARC, st, today, 60, { today }).find((b) => b.carryFrom)!;
     expect(carry.carryFrom).toBe("2026-10-20");
     markBlockDone(st, today, VARC.id, carry.key, carry.mins, carry.carryFrom);
@@ -141,7 +160,11 @@ describe("carry over", () => {
 describe("normalize", () => {
   it("survives junk and keeps valid fields", () => {
     expect(normalize("nope").settings.varc.wd).toBe(60);
-    const st = normalize({ settings: { varc: { wd: 9999, we: 30, dow: [null, 40] } }, days: { bad: {}, "2026-10-19": { min: { varc: 20 } } }, mocks: [null, { c: "5" }] });
+    const st = normalize({
+      settings: { varc: { wd: 9999, we: 30, dow: [null, 40] } },
+      days: { bad: {}, "2026-10-19": { min: { varc: 20 } } },
+      mocks: [null, { c: "5" }],
+    });
     expect(st.settings.varc.wd).toBe(600);
     expect(st.settings.varc.we).toBe(30);
     expect(st.settings.varc.dow[1]).toBe(40);

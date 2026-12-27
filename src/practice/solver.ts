@@ -10,13 +10,20 @@ export type Val = string | number;
 export type Case = Map<string, Val>;
 
 /** A rule over some names: tested once every name it reads has a value. */
-export interface CRule { deps: string[]; test: (get: (name: string) => Val) => boolean }
+export interface CRule {
+  deps: string[];
+  test: (get: (name: string) => Val) => boolean;
+}
 
 /**
  * A puzzle for the search. `vars` in the order to fill them (names the rules read first cuts the search early);
  * `distinct` groups whose names must all take different values (people in seats, say).
  */
-export interface Csp { vars: { name: string; domain: Val[] }[]; distinct: string[][]; rules: CRule[] }
+export interface Csp {
+  vars: { name: string; domain: Val[] }[];
+  distinct: string[][];
+  rules: CRule[];
+}
 
 /**
  * Fills the values one at a time, depth first, testing each rule at the depth where its last name is filled. Stops
@@ -39,7 +46,11 @@ export function search(csp: Csp, cap = 1000, leaf?: (c: Case) => void): number {
   let found = 0;
   const fill = (i: number): void => {
     if (found >= cap) return;
-    if (i === csp.vars.length) { found++; leaf?.(new Map(at)); return; }
+    if (i === csp.vars.length) {
+      found++;
+      leaf?.(new Map(at));
+      return;
+    }
     const v = csp.vars[i];
     for (const x of v.domain) {
       if (groups[i].some((g) => g.some((o) => o !== v.name && at.has(o) && at.get(o) === x))) continue;
@@ -74,7 +85,10 @@ export type Term =
   | { v: string }
   | { sum: Term[] }
   | { count: Cond[] }
-  | { wins: string } | { draws: string } | { losses: string } | { points: string };
+  | { wins: string }
+  | { draws: string }
+  | { losses: string }
+  | { points: string };
 
 /**
  * A condition. `is` / `isnt` test one value; the comparisons take two terms; `iff` is "exactly when" (a truth-teller's
@@ -83,7 +97,12 @@ export type Term =
 export type Cond =
   | { is: [string, Val] }
   | { isnt: [string, Val] }
-  | { eq: [Term, Term] } | { ne: [Term, Term] } | { lt: [Term, Term] } | { le: [Term, Term] } | { gt: [Term, Term] } | { ge: [Term, Term] }
+  | { eq: [Term, Term] }
+  | { ne: [Term, Term] }
+  | { lt: [Term, Term] }
+  | { le: [Term, Term] }
+  | { gt: [Term, Term] }
+  | { ge: [Term, Term] }
   | { not: Cond }
   | { and: Cond[] }
   | { or: Cond[] }
@@ -97,7 +116,11 @@ export type Cond =
  * A league: every team plays every other once. Each match is a value named "X v Y" (X before Y in `teams`), "W" when X
  * won, "D" a draw, "L" when Y won.
  */
-export interface League { teams: string[]; win: number; draw: number }
+export interface League {
+  teams: string[];
+  win: number;
+  draw: number;
+}
 
 /** How a case is shown: one row per value, its label for each choice (people as truth-teller or liar, say). */
 export interface GridModel {
@@ -130,16 +153,23 @@ export function matches(l: League): [string, string, string][] {
 
 /** A team's result in one match, from the match's value: W, D or L for that team. */
 function resultFor(l: League, team: string, get: (n: string) => Val): ("W" | "D" | "L")[] {
-  return matches(l).filter(([, a, b]) => a === team || b === team).map(([n, a]) => {
-    const x = get(n) as "W" | "D" | "L";
-    return a === team || x === "D" ? x : x === "W" ? "L" : "W";
-  });
+  return matches(l)
+    .filter(([, a, b]) => a === team || b === team)
+    .map(([n, a]) => {
+      const x = get(n) as "W" | "D" | "L";
+      return a === team || x === "D" ? x : x === "W" ? "L" : "W";
+    });
 }
 
 /** The names a term or condition reads. */
 export function namesOf(x: Term | Cond, l?: League): string[] {
   const out = new Set<string>();
-  const team = (t: string) => { if (!l) throw new Error("League figures need a league"); matches(l).forEach(([n, a, b]) => { if (a === t || b === t) out.add(n); }); };
+  const team = (t: string) => {
+    if (!l) throw new Error("League figures need a league");
+    matches(l).forEach(([n, a, b]) => {
+      if (a === t || b === t) out.add(n);
+    });
+  };
   const walk = (y: Term | Cond): void => {
     if (typeof y === "number") return;
     if ("v" in y) out.add(y.v);
@@ -156,8 +186,10 @@ export function namesOf(x: Term | Cond, l?: League): string[] {
     else if ("or" in y) y.or.forEach(walk);
     else if ("xor" in y) y.xor.forEach(walk);
     else if ("iff" in y) y.iff.forEach(walk);
-    else if ("if" in y) { walk(y.if); walk(y.then); }
-    else if ("beat" in y || "drew" in y) {
+    else if ("if" in y) {
+      walk(y.if);
+      walk(y.then);
+    } else if ("beat" in y || "drew" in y) {
       const [a, b] = "beat" in y ? y.beat : y.drew;
       if (!l) throw new Error("Match results need a league");
       const m = matches(l).find(([, p, q]) => (p === a && q === b) || (p === b && q === a));
@@ -165,7 +197,8 @@ export function namesOf(x: Term | Cond, l?: League): string[] {
       out.add(m[0]);
     } else {
       const [p, q] = Object.values(y)[0] as [Term, Term];
-      walk(p); walk(q);
+      walk(p);
+      walk(q);
     }
   };
   walk(x);
@@ -175,12 +208,16 @@ export function namesOf(x: Term | Cond, l?: League): string[] {
 /** A term's number. A value that is not a number counts as 0 (so a sum over in-or-out values stays honest). */
 export function evalTerm(t: Term, get: (n: string) => Val, l?: League): number {
   if (typeof t === "number") return t;
-  if ("v" in t) { const x = get(t.v); return typeof x === "number" ? x : 0; }
+  if ("v" in t) {
+    const x = get(t.v);
+    return typeof x === "number" ? x : 0;
+  }
   if ("sum" in t) return t.sum.reduce<number>((s, x) => s + evalTerm(x, get, l), 0);
   if ("count" in t) return t.count.filter((c) => evalCond(c, get, l)).length;
   const team = "wins" in t ? t.wins : "draws" in t ? t.draws : "losses" in t ? t.losses : t.points;
   const rs = resultFor(l!, team, get);
-  const w = rs.filter((r) => r === "W").length, d = rs.filter((r) => r === "D").length;
+  const w = rs.filter((r) => r === "W").length,
+    d = rs.filter((r) => r === "D").length;
   if ("wins" in t) return w;
   if ("draws" in t) return d;
   if ("losses" in t) return rs.length - w - d;
@@ -204,8 +241,19 @@ export function evalCond(c: Cond, get: (n: string) => Val, l?: League): boolean 
     return m[1] === a ? x === "W" : x === "L";
   }
   const [op, [p, q]] = Object.entries(c)[0] as ["eq" | "ne" | "lt" | "le" | "gt" | "ge", [Term, Term]];
-  const x = evalTerm(p, get, l), y = evalTerm(q, get, l);
-  return op === "eq" ? x === y : op === "ne" ? x !== y : op === "lt" ? x < y : op === "le" ? x <= y : op === "gt" ? x > y : x >= y;
+  const x = evalTerm(p, get, l),
+    y = evalTerm(q, get, l);
+  return op === "eq"
+    ? x === y
+    : op === "ne"
+      ? x !== y
+      : op === "lt"
+        ? x < y
+        : op === "le"
+          ? x <= y
+          : op === "gt"
+            ? x > y
+            : x >= y;
 }
 
 /** Every value of a grid model with its choices: the declared groups, then one per league match. */
@@ -227,8 +275,14 @@ export function gridCsp(m: GridModel, clues: number[], only = false): Csp {
   const named = [...new Set(cs.flatMap((c) => namesOf(c, m.league)))];
   const all = gridVars(m);
   const facts = (m.facts ?? []).filter((f) => !only || namesOf(f, m.league).every((n) => named.includes(n)));
-  const vars = only ? all.filter((v) => named.includes(v.name)) : orderVars(all, [...named, ...new Set(facts.flatMap((f) => namesOf(f, m.league)))]);
-  return { vars: orderVars(vars, named), distinct: (m.distinct ?? []).map((g) => g.filter((n) => vars.some((v) => v.name === n))), rules: [...facts, ...cs].map((c) => rule(c, m.league)) };
+  const vars = only
+    ? all.filter((v) => named.includes(v.name))
+    : orderVars(all, [...named, ...new Set(facts.flatMap((f) => namesOf(f, m.league)))]);
+  return {
+    vars: orderVars(vars, named),
+    distinct: (m.distinct ?? []).map((g) => g.filter((n) => vars.some((v) => v.name === n))),
+    rules: [...facts, ...cs].map((c) => rule(c, m.league)),
+  };
 }
 
 /** A grid model's label for a value's choice: the declared label, a league match's result in words, else the choice. */

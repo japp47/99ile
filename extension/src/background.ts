@@ -10,8 +10,20 @@ declare const chrome: any; // eslint-disable-line @typescript-eslint/no-explicit
 declare const __SITE__: string;
 
 type Kind = "article" | "word";
-interface Article { type: "article"; title: string; site: string; link: string; text: string; selection: boolean }
-interface Parts { link: string; texts: string[]; title: string; site: string }
+interface Article {
+  type: "article";
+  title: string;
+  site: string;
+  link: string;
+  text: string;
+  selection: boolean;
+}
+interface Parts {
+  link: string;
+  texts: string[];
+  title: string;
+  site: string;
+}
 
 const SELECT_ID = "ile99-select";
 const ALL = { origins: ["<all_urls>"] };
@@ -33,28 +45,41 @@ chrome.permissions.onRemoved.addListener(() => void syncSelectButton());
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
 
 chrome.action.onClicked.addListener((tab: { id?: number }) => start(tab, "article"));
-chrome.commands.onCommand.addListener((cmd: string, tab?: { id?: number }) => { if (cmd === "make-set" && tab) start(tab, "article"); });
-chrome.contextMenus.onClicked.addListener((info: { menuItemId: string; selectionText?: string }, tab?: { id?: number }) => {
-  if (!tab) return;
-  // More than three words is a passage, not a word.
-  const many = (info.selectionText ?? "").trim().split(/\s+/).length > 3;
-  start(tab, info.menuItemId === "word" && !many ? "word" : "article");
+chrome.commands.onCommand.addListener((cmd: string, tab?: { id?: number }) => {
+  if (cmd === "make-set" && tab) start(tab, "article");
 });
+chrome.contextMenus.onClicked.addListener(
+  (info: { menuItemId: string; selectionText?: string }, tab?: { id?: number }) => {
+    if (!tab) return;
+    // More than three words is a passage, not a word.
+    const many = (info.selectionText ?? "").trim().split(/\s+/).length > 3;
+    start(tab, info.menuItemId === "word" && !many ? "word" : "article");
+  },
+);
 
 // The button beside a selection (select.ts), and the panel starting over or having made its set.
-chrome.runtime.onMessage.addListener((m: Record<string, unknown>, sender: { tab?: { id?: number }; id?: string }, reply: (r: unknown) => void) => {
-  if (sender.id !== chrome.runtime.id || m?.to !== "ile99") return;
-  if (m.type === "clear-parts" && typeof m.tabId === "number") { void chrome.storage.session.remove("parts:" + m.tabId); return; }
-  const tabId = sender.tab?.id;
-  if (tabId === undefined || (m.type !== "add" && m.type !== "word")) return;
-  // Opened in the click's turn when Chrome allows it; when it does not, the button says to click the icon.
-  chrome.sidePanel.open({ tabId }).then(() => reply({ opened: true }), () => reply({ opened: false }));
-  const s = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
-  const base = { title: s(m.title, 200), site: s(m.site, 100), link: s(m.link, 500) };
-  if (m.type === "word") void hand(tabId, { type: "word", word: s(m.word, 60), sentence: s(m.sentence, 600), ...base });
-  else void addPart(tabId, { type: "article", ...base, text: s(m.text, 200_000), selection: true });
-  return true; // the reply comes after the panel opens
-});
+chrome.runtime.onMessage.addListener(
+  (m: Record<string, unknown>, sender: { tab?: { id?: number }; id?: string }, reply: (r: unknown) => void) => {
+    if (sender.id !== chrome.runtime.id || m?.to !== "ile99") return;
+    if (m.type === "clear-parts" && typeof m.tabId === "number") {
+      void chrome.storage.session.remove("parts:" + m.tabId);
+      return;
+    }
+    const tabId = sender.tab?.id;
+    if (tabId === undefined || (m.type !== "add" && m.type !== "word")) return;
+    // Opened in the click's turn when Chrome allows it; when it does not, the button says to click the icon.
+    chrome.sidePanel.open({ tabId }).then(
+      () => reply({ opened: true }),
+      () => reply({ opened: false }),
+    );
+    const s = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+    const base = { title: s(m.title, 200), site: s(m.site, 100), link: s(m.link, 500) };
+    if (m.type === "word")
+      void hand(tabId, { type: "word", word: s(m.word, 60), sentence: s(m.sentence, 600), ...base });
+    else void addPart(tabId, { type: "article", ...base, text: s(m.text, 200_000), selection: true });
+    return true; // the reply comes after the panel opens
+  },
+);
 
 function start(tab: { id?: number }, kind: Kind) {
   if (tab.id === undefined) return;
@@ -66,7 +91,11 @@ async function read(tabId: number, kind: Kind) {
   let msg: unknown = { type: "unreadable" };
   try {
     await chrome.scripting.executeScript({ target: { tabId }, files: ["reader.js"] });
-    const [res] = await chrome.scripting.executeScript({ target: { tabId }, func: (k: Kind) => (globalThis as any).__ile99.read(k), args: [kind] }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: (k: Kind) => (globalThis as any).__ile99.read(k),
+      args: [kind],
+    }); // eslint-disable-line @typescript-eslint/no-explicit-any
     if (res?.result) msg = res.result;
     // From now on this page also gets the button beside a selection, until the student leaves it.
     await chrome.scripting.executeScript({ target: { tabId }, files: ["select.js"] }).catch(() => undefined);
@@ -88,7 +117,15 @@ async function addPart(tabId: number, a: Article) {
   const texts = [...(same ? had.texts : []), a.text].filter((t) => t.trim()).slice(-MAX_PARTS);
   const parts: Parts = { link: a.link, texts, title: same ? had.title : a.title, site: same ? had.site : a.site };
   await chrome.storage.session.set({ [key]: parts });
-  await hand(tabId, { type: "article", title: parts.title, site: parts.site, link: a.link, text: texts.join("\n\n"), selection: true, parts: texts.length });
+  await hand(tabId, {
+    type: "article",
+    title: parts.title,
+    site: parts.site,
+    link: a.link,
+    text: texts.join("\n\n"),
+    selection: true,
+    parts: texts.length,
+  });
 }
 
 const hand = (tabId: number, msg: unknown) => chrome.storage.session.set({ pending: { msg, tabId, at: Date.now() } });
@@ -98,7 +135,16 @@ async function syncSelectButton() {
   const on: boolean = await chrome.permissions.contains(ALL);
   const have = (await chrome.scripting.getRegisteredContentScripts({ ids: [SELECT_ID] })).length > 0;
   if (on && !have) {
-    await chrome.scripting.registerContentScripts([{ id: SELECT_ID, js: ["select.js"], matches: ["<all_urls>"], excludeMatches: [__SITE__ + "/*"], runAt: "document_idle", persistAcrossSessions: true }]);
+    await chrome.scripting.registerContentScripts([
+      {
+        id: SELECT_ID,
+        js: ["select.js"],
+        matches: ["<all_urls>"],
+        excludeMatches: [__SITE__ + "/*"],
+        runAt: "document_idle",
+        persistAcrossSessions: true,
+      },
+    ]);
   } else if (!on && have) {
     await chrome.scripting.unregisterContentScripts({ ids: [SELECT_ID] });
   }

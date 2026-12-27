@@ -8,12 +8,28 @@ import { answerRedo, queueMiss } from "./redo";
 import { rcError } from "./record";
 
 const set = CONTENT.rcSets[0];
-const entry = (id: string, d: string, x: Partial<ErrorEntry> = {}): ErrorEntry => ({ id, d, sec: "VARC", t: "RC: inference", trap: "Extreme wording", src: "", why: "", fix: "", ...x });
+const entry = (id: string, d: string, x: Partial<ErrorEntry> = {}): ErrorEntry => ({
+  id,
+  d,
+  sec: "VARC",
+  t: "RC: inference",
+  trap: "Extreme wording",
+  src: "",
+  why: "",
+  fix: "",
+  ...x,
+});
 const parse = (href: string) => parseFilter(new URLSearchParams(href.split("?")[1] ?? ""));
 
 describe("Error log filters", () => {
   it("round-trip through the URL, and ignore values that are not real", () => {
-    const f = { sec: "VARC", t: "RC: inference", trap: "Out of scope", cause: "qualifier" as const, status: "open" as const };
+    const f = {
+      sec: "VARC",
+      t: "RC: inference",
+      trap: "Out of scope",
+      cause: "qualifier" as const,
+      status: "open" as const,
+    };
     expect(parse(filterHref(f))).toEqual(f);
     expect(filterHref({})).toBe("/errors");
     expect(parse("/errors?cause=nonsense&status=maybe")).toEqual({});
@@ -54,7 +70,9 @@ describe("still happening or fixed", () => {
   });
 
   it("still happening when the same kind of mistake was logged in the last two weeks", () => {
-    const old = entry("old", "2026-09-01"), recent = entry("new", "2026-10-20"), other = entry("other", "2026-09-02", { trap: "Out of scope" });
+    const old = entry("old", "2026-09-01"),
+      recent = entry("new", "2026-10-20"),
+      other = entry("other", "2026-09-02", { trap: "Out of scope" });
     const s = statuses([old, recent, other], [], today);
     expect(s.get("old")).toBe("open");
     expect(s.get("new")).toBe("open");
@@ -63,8 +81,10 @@ describe("still happening or fixed", () => {
   });
 
   it("matches on the cause too, and on the type alone when neither is set", () => {
-    const a = entry("a", "2026-09-01", { trap: "", cause: "slip" }), b = entry("b", "2026-10-21", { trap: "", cause: "slip" });
-    const c = entry("c", "2026-09-01", { t: "Para jumble", trap: "" }), d = entry("d", "2026-10-22", { t: "Para jumble", trap: "" });
+    const a = entry("a", "2026-09-01", { trap: "", cause: "slip" }),
+      b = entry("b", "2026-10-21", { trap: "", cause: "slip" });
+    const c = entry("c", "2026-09-01", { t: "Para jumble", trap: "" }),
+      d = entry("d", "2026-10-22", { t: "Para jumble", trap: "" });
     const s = statuses([a, b, c, d], [], today);
     expect(s.get("a")).toBe("open");
     expect(s.get("c")).toBe("open");

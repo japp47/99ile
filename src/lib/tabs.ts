@@ -21,7 +21,8 @@ export const VERSION_KEY = "cat-prep-hub-ver";
 
 type Recs = Map<string, Rec>;
 const byKey = (st: AppState): Recs => new Map(toRecords(st).map((r) => [recKey(r), r]));
-const same = (a?: Rec, b?: Rec) => (a === undefined) === (b === undefined) && (a === undefined || JSON.stringify(a.data) === JSON.stringify(b!.data));
+const same = (a?: Rec, b?: Rec) =>
+  (a === undefined) === (b === undefined) && (a === undefined || JSON.stringify(a.data) === JSON.stringify(b!.data));
 
 /**
  * Three-way merge of two copies that both started from `base`. A record only one side changed takes that side's
@@ -31,14 +32,22 @@ const same = (a?: Rec, b?: Rec) => (a === undefined) === (b === undefined) && (a
 export function merge3(base: AppState, ours: AppState, theirs: AppState): AppState {
   if (ours === base) return theirs;
   if (theirs === base) return ours;
-  const B = byKey(base), O = byKey(ours), T = byKey(theirs);
+  const B = byKey(base),
+    O = byKey(ours),
+    T = byKey(theirs);
   const out: Rec[] = [];
   new Set([...O.keys(), ...T.keys(), ...B.keys()]).forEach((k) => {
-    const b = B.get(k), o = O.get(k), t = T.get(k);
+    const b = B.get(k),
+      o = O.get(k),
+      t = T.get(k);
     let r: Rec | undefined;
     if (same(o, b)) r = t;
     else if (same(t, b)) r = o;
-    else if (o && t) r = mergeRecord({ ...t, updatedAt: 1, deleted: false } as SyncRecord, { ...o, updatedAt: 2, deleted: false } as SyncRecord);
+    else if (o && t)
+      r = mergeRecord(
+        { ...t, updatedAt: 1, deleted: false } as SyncRecord,
+        { ...o, updatedAt: 2, deleted: false } as SyncRecord,
+      );
     else r = o ?? t;
     if (r) out.push({ kind: r.kind, id: r.id, data: r.data });
   });
@@ -51,7 +60,13 @@ export function merge3(base: AppState, ours: AppState, theirs: AppState): AppSta
 let counter = 0;
 const tab = Math.random().toString(36).slice(2, 8);
 const nextVersion = () => `${Date.now()}-${tab}-${++counter}`;
-const readVersion = () => { try { return localStorage.getItem(VERSION_KEY) ?? ""; } catch { return ""; } };
+const readVersion = () => {
+  try {
+    return localStorage.getItem(VERSION_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
 
 /** What this tab last read or wrote: the base of the next three-way merge. */
 let base: { ver: string; st: AppState } | null = null;
@@ -66,7 +81,10 @@ export function loadTracked(): AppState {
 /** The state this tab last read or wrote. */
 export const baseState = () => base?.st;
 
-export interface Saved { ok: boolean; merged?: AppState }
+export interface Saved {
+  ok: boolean;
+  merged?: AppState;
+}
 
 /**
  * Saves `next`. If another tab saved since this tab's base, merges first and returns the merged state, which the
@@ -74,7 +92,8 @@ export interface Saved { ok: boolean; merged?: AppState }
  */
 export function commit(next: AppState): Saved {
   const b = base ?? { ver: readVersion(), st: next };
-  let out = next, merged: AppState | undefined;
+  let out = next,
+    merged: AppState | undefined;
   if (readVersion() !== b.ver) {
     out = merge3(b.st, next, loadState());
     merged = out;

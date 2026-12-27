@@ -18,15 +18,28 @@ export default function Link() {
   const s = useSyncExternalStore(subscribe, getStatus);
   return (
     <Page width="read">
-      <PageHeader title="Link this device">Join the progress of your other device. Nothing on either device is overwritten.</PageHeader>
+      <PageHeader title="Link this device">
+        Join the progress of your other device. Nothing on either device is overwritten.
+      </PageHeader>
       {iosSafariTab() && (
-        <p className="rounded-lg bg-warning-soft px-5 py-4 text-base">If you study in 99ile from your Home Screen, open it there instead and scan the code from Settings: Safari and the Home Screen app keep separate progress.</p>
+        <p className="rounded-lg bg-warning-soft px-5 py-4 text-base">
+          If you study in 99ile from your Home Screen, open it there instead and scan the code from Settings: Safari and
+          the Home Screen app keep separate progress.
+        </p>
       )}
-      {s.phase !== "off" && <p className="rounded-lg bg-muted px-5 py-4 text-base">This device already syncs. Linking moves it to the other device's progress.</p>}
+      {s.phase !== "off" && (
+        <p className="rounded-lg bg-muted px-5 py-4 text-base">
+          This device already syncs. Linking moves it to the other device's progress.
+        </p>
+      )}
       <Section>
         <div className="flex flex-col gap-4 rounded-lg bg-card p-5 sm:p-6">
           <Suspense fallback={null}>
-            <JoinForm initial={code ? formatCode(code) : ""} submitVariant="default" onDone={() => navigate("/settings", { replace: true })} />
+            <JoinForm
+              initial={code ? formatCode(code) : ""}
+              submitVariant="default"
+              onDone={() => navigate("/settings", { replace: true })}
+            />
           </Suspense>
         </div>
       </Section>

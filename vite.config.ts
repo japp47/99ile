@@ -12,20 +12,34 @@ import { fileURLToPath } from "node:url";
  * so each deploy replaces the old cache. No dependency: the file list comes from dist/.
  */
 function offline(): Plugin {
-  let outDir = "dist", base = "/";
+  let outDir = "dist",
+    base = "/";
   // _redirects and _headers are read by Cloudflare Pages and never served, so they must not be precached. The share
   // pictures in og/ are fetched by other sites, never by a student, so they stay out of every student's cache.
-  const skip = (f: string) => f === "sw.js" || f === "_redirects" || f === "_headers" || f === "og.png" || f.startsWith("og/") || f.endsWith(".map");
-  const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
-    const p = join(dir, n);
-    return statSync(p).isDirectory() ? walk(p) : [p];
-  });
+  const skip = (f: string) =>
+    f === "sw.js" ||
+    f === "_redirects" ||
+    f === "_headers" ||
+    f === "og.png" ||
+    f.startsWith("og/") ||
+    f.endsWith(".map");
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n) => {
+      const p = join(dir, n);
+      return statSync(p).isDirectory() ? walk(p) : [p];
+    });
   return {
     name: "offline-sw",
     apply: "build",
-    configResolved(c) { outDir = c.build.outDir; base = c.base; },
+    configResolved(c) {
+      outDir = c.build.outDir;
+      base = c.base;
+    },
     closeBundle() {
-      const files = walk(outDir).map((p) => relative(outDir, p).split(sep).join("/")).filter((f) => !skip(f)).sort();
+      const files = walk(outDir)
+        .map((p) => relative(outDir, p).split(sep).join("/"))
+        .filter((f) => !skip(f))
+        .sort();
       const hash = createHash("sha256");
       files.forEach((f) => hash.update(f).update(readFileSync(join(outDir, f))));
       const sw = readFileSync("pwa/sw.js", "utf8")
@@ -44,6 +58,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), offline()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   // npm run dev: /api goes to the Go server (API_TARGET, default :8080), as the Pages Function does in production (functions/api).
-  server: { proxy: { "/api": { target: process.env.API_TARGET || "http://localhost:8080", rewrite: (p) => p.replace(/^\/api/, "") } } },
+  server: {
+    proxy: {
+      "/api": { target: process.env.API_TARGET || "http://localhost:8080", rewrite: (p) => p.replace(/^\/api/, "") },
+    },
+  },
   test: { environment: "node" },
 });

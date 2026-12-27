@@ -12,7 +12,8 @@ const DILR: SectionDef = {
   short: "DILR",
   name: "Data Interpretation and Logical Reasoning",
   status: "live",
-  tagline: "Logical reasoning and data interpretation: set types, how to read clues and charts, how to choose sets. Original LR and DI sets, each solved step by step.",
+  tagline:
+    "Logical reasoning and data interpretation: set types, how to read clues and charts, how to choose sets. Original LR and DI sets, each solved step by step.",
   defaults: { wd: 30, we: 60 },
   maxQ: 22,
   phaseText: DILR_PHASE_TEXT,

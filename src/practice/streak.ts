@@ -6,8 +6,24 @@ export const SHIELDS_PER_MONTH = 2;
 /** Days on which the student did anything: ticked a block, logged a set, or Practiced in the app. */
 export function activityDays(st: AppState): Set<string> {
   const s = new Set<string>();
-  Object.entries(st.days).forEach(([d, r]) => { if (r.done && Object.values(r.done).some((m) => m > 0)) s.add(d); });
-  [st.practice, st.mocks, st.errors, st.rcAttempts, st.vaAttempts, st.crAttempts, st.lrAttempts, st.lrDrills, st.speedRuns, st.holdRuns, st.sectionals, st.summaries, st.mockReviews].forEach((list) => list.forEach((x) => x.d && s.add(x.d)));
+  Object.entries(st.days).forEach(([d, r]) => {
+    if (r.done && Object.values(r.done).some((m) => m > 0)) s.add(d);
+  });
+  [
+    st.practice,
+    st.mocks,
+    st.errors,
+    st.rcAttempts,
+    st.vaAttempts,
+    st.crAttempts,
+    st.lrAttempts,
+    st.lrDrills,
+    st.speedRuns,
+    st.holdRuns,
+    st.sectionals,
+    st.summaries,
+    st.mockReviews,
+  ].forEach((list) => list.forEach((x) => x.d && s.add(x.d)));
   st.redo.forEach((r) => r.last && s.add(r.last));
   return s;
 }
@@ -33,17 +49,29 @@ export const isNewcomer = (st: AppState): boolean => activityDays(st).size < SET
  */
 export function hasSomething(st: AppState, page: string): boolean {
   switch (page) {
-    case "/practice/redo": return st.redo.length > 0;
-    case "/errors": return st.errors.length > 0;
-    case "/words": return st.vocab.length > 0;
-    case "/journal": return st.summaries.length > 0;
-    case "/history": return activityDays(st).size > 0;
-    case "/review": return !isNewcomer(st);
-    default: return true;
+    case "/practice/redo":
+      return st.redo.length > 0;
+    case "/errors":
+      return st.errors.length > 0;
+    case "/words":
+      return st.vocab.length > 0;
+    case "/journal":
+      return st.summaries.length > 0;
+    case "/history":
+      return activityDays(st).size > 0;
+    case "/review":
+      return !isNewcomer(st);
+    default:
+      return true;
   }
 }
 
-export interface Streak { days: number; activeToday: boolean; shieldsLeft: number; shielded: string[] }
+export interface Streak {
+  days: number;
+  activeToday: boolean;
+  shieldsLeft: number;
+  shielded: string[];
+}
 
 /**
  * Consecutive active days ending today (or yesterday, while today is still open).
@@ -55,12 +83,16 @@ export function computeStreak(active: Set<string>, today: string, perMonth = SHI
   const first = [...active].sort()[0];
   const used: Record<string, number> = {};
   const shielded: string[] = [];
-  let days = 0, pending: string[] = [];
+  let days = 0,
+    pending: string[] = [];
   let d = activeToday ? today : addDays(today, -1);
   for (let i = 0; first && d >= first && i < 2000; i++) {
     if (active.has(d)) {
       days++;
-      pending.forEach((p) => { used[p.slice(0, 7)] = (used[p.slice(0, 7)] || 0) + 1; shielded.push(p); });
+      pending.forEach((p) => {
+        used[p.slice(0, 7)] = (used[p.slice(0, 7)] || 0) + 1;
+        shielded.push(p);
+      });
       pending = [];
     } else {
       const m = d.slice(0, 7);

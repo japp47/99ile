@@ -14,7 +14,9 @@ export interface ServerExport {
  * `server` with what the server keeps about this progress besides the records (the DPDP right to access).
  */
 export function exportToBackup(x: ServerExport): AppState & { server: Omit<ServerExport, "records"> } {
-  const recs = x.records.filter((r) => (KINDS as readonly string[]).includes(r.kind)).map((r) => ({ kind: r.kind as Kind, id: r.id, data: r.data }));
+  const recs = x.records
+    .filter((r) => (KINDS as readonly string[]).includes(r.kind))
+    .map((r) => ({ kind: r.kind as Kind, id: r.id, data: r.data }));
   const st = normalize(JSON.parse(JSON.stringify(fromRecords(recs))));
   return { ...st, server: { exportedAt: x.exportedAt, identity: x.identity, devices: x.devices } };
 }

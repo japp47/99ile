@@ -38,7 +38,12 @@ function load(): FocusRun | null {
   }
 }
 function save(r: FocusRun | null) {
-  try { if (r) localStorage.setItem(KEY, JSON.stringify(r)); else localStorage.removeItem(KEY); } catch { /* ignore */ }
+  try {
+    if (r) localStorage.setItem(KEY, JSON.stringify(r));
+    else localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 interface Focus {
@@ -61,11 +66,18 @@ const FocusCtx = createContext<Focus | null>(null);
 export function FocusProvider({ children }: { children: ReactNode }) {
   const { update } = useStore();
   const [run, setRunState] = useState<FocusRun | null>(load);
-  const setRun = useCallback((r: FocusRun | null) => { save(r); setRunState(r); }, []);
+  const setRun = useCallback((r: FocusRun | null) => {
+    save(r);
+    setRunState(r);
+  }, []);
 
   const start: Focus["start"] = (r) => setRun({ ...r, acc: 0, since: Date.now(), breaks: 0 });
-  const pause = () => { if (run?.since) setRun({ ...run, acc: focusMs(run), since: null }); };
-  const resume = () => { if (run && !run.since) setRun({ ...run, since: Date.now() }); };
+  const pause = () => {
+    if (run?.since) setRun({ ...run, acc: focusMs(run), since: null });
+  };
+  const resume = () => {
+    if (run && !run.since) setRun({ ...run, since: Date.now() });
+  };
   const ackBreak = (takeIt: boolean) => {
     if (!run) return;
     const breaks = Math.floor(focusMs(run) / 60000 / BREAK_EVERY);
@@ -85,7 +97,9 @@ export function FocusProvider({ children }: { children: ReactNode }) {
   };
   const cancel = () => setRun(null);
 
-  return <FocusCtx.Provider value={{ run, start, pause, resume, ackBreak, finish, cancel }}>{children}</FocusCtx.Provider>;
+  return (
+    <FocusCtx.Provider value={{ run, start, pause, resume, ackBreak, finish, cancel }}>{children}</FocusCtx.Provider>
+  );
 }
 
 export function useFocus(): Focus {

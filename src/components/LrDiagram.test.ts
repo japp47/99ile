@@ -3,8 +3,17 @@ import type { LrDiagram } from "../practice/types";
 import { blankScratch, writeScratch } from "./LrDiagram";
 
 const g: LrDiagram = {
-  layout: "grid", rows: ["Aces", "Bulls", "Chargers"], seats: ["A", "B", "C", "Points"], mirror: { W: "L", L: "W", D: "D" },
-  frames: [[[null, [], [], []], [[], null, [], []], [[], [], null, []]]],
+  layout: "grid",
+  rows: ["Aces", "Bulls", "Chargers"],
+  seats: ["A", "B", "C", "Points"],
+  mirror: { W: "L", L: "W", D: "D" },
+  frames: [
+    [
+      [null, [], [], []],
+      [[], null, [], []],
+      [[], [], null, []],
+    ],
+  ],
 };
 
 describe("the scratch pad of a results grid", () => {

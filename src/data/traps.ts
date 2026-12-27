@@ -13,7 +13,13 @@ export const OPTION_TRAPS = [
 export type OptionTrap = (typeof OPTION_TRAPS)[number];
 
 /** Everything the Error log can record as the cause of a mistake. */
-export const TRAPS: string[] = [...OPTION_TRAPS, "Misread the passage", "Calculation slip", "Ran out of time", "Guessed"];
+export const TRAPS: string[] = [
+  ...OPTION_TRAPS,
+  "Misread the passage",
+  "Calculation slip",
+  "Ran out of time",
+  "Guessed",
+];
 
 /** What happened to the student on a wrong answer, as the mock review asks it. Apart from the option's trap above. */
 export const CAUSES: Record<Cause, string> = {

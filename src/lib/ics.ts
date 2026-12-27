@@ -16,7 +16,12 @@ const fold = (line: string) => (line.length > 73 ? line.match(/.{1,73}/g)!.join(
 /** Now in UTC, as DTSTAMP must be: "20261017T170512Z". */
 const utcNow = () => new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 
-export interface Reminder { date: string; time: string; minutes: number; url: string }
+export interface Reminder {
+  date: string;
+  time: string;
+  minutes: number;
+  url: string;
+}
 
 export function reminderIcs({ date, time, minutes, url }: Reminder): string {
   const end = addMinutes(time, minutes);
@@ -44,7 +49,9 @@ export function reminderIcs({ date, time, minutes, url }: Reminder): string {
     "END:VEVENT",
     "END:VCALENDAR",
     "",
-  ].map(fold).join("\r\n");
+  ]
+    .map(fold)
+    .join("\r\n");
 }
 
 /** The same reminder as a Google Calendar "add event" link. */

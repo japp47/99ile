@@ -30,7 +30,11 @@ export const linkUrl = (origin: string, base: string, code: string) => origin + 
  */
 export function parseLink(text: string, origin: string, base = "/"): string | null {
   let u: URL;
-  try { u = new URL(text.trim()); } catch { return null; }
+  try {
+    u = new URL(text.trim());
+  } catch {
+    return null;
+  }
   if (u.origin !== origin || u.pathname !== base + "link") return null;
   return normalizeCode(decodeURIComponent(u.hash.slice(1)), LINK_LEN) || null;
 }

@@ -12,7 +12,18 @@ describe("next step", () => {
   });
   it("puts this week's focus before the daily sets, until it is done today", () => {
     const st = blankState();
-    st.recs.push({ id: "r", d: "2026-10-18", updatedAt: 1, from: "week", sec: "VARC", skill: { kind: "type", key: "RC" }, text: "Two RC sets untimed", why: "", status: "open", to: "/practice/library" });
+    st.recs.push({
+      id: "r",
+      d: "2026-10-18",
+      updatedAt: 1,
+      from: "week",
+      sec: "VARC",
+      skill: { kind: "type", key: "RC" },
+      text: "Two RC sets untimed",
+      why: "",
+      status: "open",
+      to: "/practice/library",
+    });
     st.weekReviews.push({ id: "2026-10-12", d: "2026-10-18", updatedAt: 1, focus: "r", days: [], closed: true });
     expect(nextSteps(st, T)[0]).toMatchObject({ key: "focus", to: "/practice/library" });
     st.weekReviews[0].days = [T];
@@ -36,6 +47,9 @@ describe("next step", () => {
   it("always has one step, every step has a time and a reason", () => {
     const steps = nextSteps(blankState(), T);
     expect(steps.length).toBeGreaterThan(0);
-    steps.forEach((s) => { expect(s.mins).toBeGreaterThan(0); expect(s.why.length).toBeGreaterThan(5); });
+    steps.forEach((s) => {
+      expect(s.mins).toBeGreaterThan(0);
+      expect(s.why.length).toBeGreaterThan(5);
+    });
   });
 });

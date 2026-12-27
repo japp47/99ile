@@ -6,10 +6,24 @@ import { crError, rcError, vaError } from "./record";
 import { redoNow } from "./redo";
 import { parseKey } from "./va/build";
 
-const set = CONTENT.rcSets[0], cr = CONTENT.crItems[0];
+const set = CONTENT.rcSets[0],
+  cr = CONTENT.crItems[0];
 const va = parseKey("pj:" + CONTENT.vaParas[0].id, CONTENT.vaParas)!;
-const old = (e: ErrorEntry): ErrorEntry => { const { q: _q, att: _a, ...rest } = e; return rest; };
-const rcAtt = (id: string, d: string) => ({ id, d, set: set.id, mode: "library" as const, ans: set.questions.map(() => null), c: 0, w: 0, secs: 60, first: 0 });
+const old = (e: ErrorEntry): ErrorEntry => {
+  const { q: _q, att: _a, ...rest } = e;
+  return rest;
+};
+const rcAtt = (id: string, d: string) => ({
+  id,
+  d,
+  set: set.id,
+  mode: "library" as const,
+  ans: set.questions.map(() => null),
+  c: 0,
+  w: 0,
+  secs: 60,
+  first: 0,
+});
 
 describe("from a mistake back to its question", () => {
   it("new entries name their question and attempt", () => {
@@ -22,23 +36,68 @@ describe("from a mistake back to its question", () => {
     expect(errorKey(old(rcError(set, 2, null, "2026-10-22")))).toBe(`rc:${set.id}:2`);
     expect(errorKey(old(vaError(va, "", "2026-10-22")))).toBe(va.key);
     expect(errorKey(old(crError(cr, null, "2026-10-22")))).toBe(`cr:${cr.id}`);
-    expect(errorKey({ id: "x", d: "2026-10-22", sec: "VARC", t: "RC", trap: "", src: "CAT 2019 Slot 2, RC 3, Q14", why: "", fix: "" })).toBeNull();
-    expect(errorKey({ id: "x", d: "2026-10-22", sec: "VARC", t: "RC", trap: "", src: "Mock: SimCAT 3, Q1", why: "", fix: "" })).toBeNull();
+    expect(
+      errorKey({
+        id: "x",
+        d: "2026-10-22",
+        sec: "VARC",
+        t: "RC",
+        trap: "",
+        src: "CAT 2019 Slot 2, RC 3, Q14",
+        why: "",
+        fix: "",
+      }),
+    ).toBeNull();
+    expect(
+      errorKey({
+        id: "x",
+        d: "2026-10-22",
+        sec: "VARC",
+        t: "RC",
+        trap: "",
+        src: "Mock: SimCAT 3, Q1",
+        why: "",
+        fix: "",
+      }),
+    ).toBeNull();
   });
 
   it("opens the attempt the entry names, else the latest one before it, at the question", () => {
     const st = blankState();
     st.rcAttempts.push(rcAtt("early", "2026-10-01"), rcAtt("mid", "2026-10-10"), rcAtt("late", "2026-10-20"));
-    expect(errorLink(rcError(set, 1, null, "2026-10-12", false, "early"), st)?.review).toBe(`/practice/rc/${set.id}?review=early&q=2`);
-    expect(errorLink(old(rcError(set, 1, null, "2026-10-12")), st)?.review).toBe(`/practice/rc/${set.id}?review=mid&q=2`);
-    expect(errorLink(old(rcError(set, 1, null, "2026-09-01")), st)?.review).toBe(`/practice/rc/${set.id}?review=late&q=2`);
-    expect(errorLink(rcError(set, 0, null, "2026-10-12"), blankState())).toMatchObject({ review: undefined, retry: true });
+    expect(errorLink(rcError(set, 1, null, "2026-10-12", false, "early"), st)?.review).toBe(
+      `/practice/rc/${set.id}?review=early&q=2`,
+    );
+    expect(errorLink(old(rcError(set, 1, null, "2026-10-12")), st)?.review).toBe(
+      `/practice/rc/${set.id}?review=mid&q=2`,
+    );
+    expect(errorLink(old(rcError(set, 1, null, "2026-09-01")), st)?.review).toBe(
+      `/practice/rc/${set.id}?review=late&q=2`,
+    );
+    expect(errorLink(rcError(set, 0, null, "2026-10-12"), blankState())).toMatchObject({
+      review: undefined,
+      retry: true,
+    });
   });
 
   it("finds VA and CR questions inside their drills", () => {
     const st = blankState();
-    st.crAttempts.push({ id: "c1", d: "2026-10-01", secs: 60, items: [{ k: "cr:other", a: null, ok: false }, { k: `cr:${cr.id}`, a: 1, ok: false }] });
-    st.vaAttempts.push({ id: "v1", d: "2026-10-01", mode: "daily", secs: 60, items: [{ k: va.key, a: "", ok: false, pts: 0 }] });
+    st.crAttempts.push({
+      id: "c1",
+      d: "2026-10-01",
+      secs: 60,
+      items: [
+        { k: "cr:other", a: null, ok: false },
+        { k: `cr:${cr.id}`, a: 1, ok: false },
+      ],
+    });
+    st.vaAttempts.push({
+      id: "v1",
+      d: "2026-10-01",
+      mode: "daily",
+      secs: 60,
+      items: [{ k: va.key, a: "", ok: false, pts: 0 }],
+    });
     expect(errorLink(crError(cr, 1, "2026-10-02"), st)?.review).toBe("/practice/cr?review=c1&q=2");
     expect(errorLink(vaError(va, "", "2026-10-02"), st)?.review).toBe("/practice/va?review=v1&q=1");
   });

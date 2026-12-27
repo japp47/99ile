@@ -99,4 +99,7 @@ export interface SectionDef {
   resources?: () => Promise<SectionResources>;
 }
 
-export interface SectionResources { categories: Category[]; resources: Resource[] }
+export interface SectionResources {
+  categories: Category[];
+  resources: Resource[];
+}

@@ -18,15 +18,22 @@ export function seenIn(sentence: string, from: string): string {
 }
 
 /** Etymonline, for a word's roots: one word opens its page, more than one its search. */
-export const etymonline = (w: string) => w.includes(" ")
-  ? "https://www.etymonline.com/search?q=" + encodeURIComponent(w)
-  : "https://www.etymonline.com/word/" + encodeURIComponent(w.toLowerCase());
+export const etymonline = (w: string) =>
+  w.includes(" ")
+    ? "https://www.etymonline.com/search?q=" + encodeURIComponent(w)
+    : "https://www.etymonline.com/word/" + encodeURIComponent(w.toLowerCase());
 
 /** The word inside its sentence, in bold, so the meaning can be guessed from the context first. */
 function inSentence(sentence: string, word: string): ReactNode {
   const i = sentence.toLowerCase().indexOf(word.toLowerCase());
   if (i < 0) return sentence;
-  return <>{sentence.slice(0, i)}<b className="font-semibold text-foreground">{sentence.slice(i, i + word.length)}</b>{sentence.slice(i + word.length)}</>;
+  return (
+    <>
+      {sentence.slice(0, i)}
+      <b className="font-semibold text-foreground">{sentence.slice(i, i + word.length)}</b>
+      {sentence.slice(i + word.length)}
+    </>
+  );
 }
 
 /**
@@ -42,13 +49,19 @@ export default function PanelWords() {
   const [meaning, setMeaning] = useState("");
   const [saved, setSaved] = useState(false);
   const [help, setHelp] = useState<{ busy?: boolean; text?: string; error?: string } | null>(null);
-  useEffect(() => { setMeaning(""); setSaved(false); setHelp(null); }, [item]);
+  useEffect(() => {
+    setMeaning("");
+    setSaved(false);
+    setHelp(null);
+  }, [item]);
 
   if (!item) {
     return (
       <div className="flex flex-col gap-2">
         <h1 className="text-heading font-semibold">Save a word</h1>
-        <p className="text-base text-foreground/85">Select a word on the page and click “Add to my words” beside it, or right-click it.</p>
+        <p className="text-base text-foreground/85">
+          Select a word on the page and click “Add to my words” beside it, or right-click it.
+        </p>
       </div>
     );
   }
@@ -60,7 +73,10 @@ export default function PanelWords() {
   const save = () => {
     const m = meaning.trim();
     if (!m) return;
-    update((st) => { if (!st.vocab.some((v) => v.w.toLowerCase() === w)) st.vocab.push({ id: uid(), w, m, s: seenIn(item.sentence, from), b: 0, due: todayIso() }); });
+    update((st) => {
+      if (!st.vocab.some((v) => v.w.toLowerCase() === w))
+        st.vocab.push({ id: uid(), w, m, s: seenIn(item.sentence, from), b: 0, due: todayIso() });
+    });
     setSaved(true);
   };
   const ask = async () => {
@@ -76,7 +92,11 @@ export default function PanelWords() {
         <h1 className="font-serif text-[2rem] leading-tight font-semibold break-words">{item.word}</h1>
       </header>
 
-      {item.sentence && <p className="rounded-lg bg-card px-4 py-3.5 text-reading text-foreground/85">{inSentence(item.sentence, item.word)}</p>}
+      {item.sentence && (
+        <p className="rounded-lg bg-card px-4 py-3.5 text-reading text-foreground/85">
+          {inSentence(item.sentence, item.word)}
+        </p>
+      )}
 
       {/* Help with the meaning: the AI's reading of this sentence, and the word's roots. */}
       {!saved && !had && (
@@ -85,16 +105,26 @@ export default function PanelWords() {
             <div className="flex flex-col gap-2 rounded-lg bg-muted/60 px-4 py-3.5" role="status">
               <p className="text-sm text-muted-foreground">In this sentence</p>
               <p className="text-lg leading-snug font-medium">{help.text}</p>
-              <button type="button" onClick={() => setMeaning(help.text!)} className={`w-fit text-sm ${LINK}`}>Use this as my meaning</button>
+              <button type="button" onClick={() => setMeaning(help.text!)} className={`w-fit text-sm ${LINK}`}>
+                Use this as my meaning
+              </button>
             </div>
           ) : canAsk ? (
             <Button variant="secondary" className="w-full" onClick={ask} disabled={help?.busy}>
-              <Sparkles data-icon="inline-start" />{help?.busy ? "Finding the meaning…" : "Show the meaning here"}
+              <Sparkles data-icon="inline-start" />
+              {help?.busy ? "Finding the meaning…" : "Show the meaning here"}
             </Button>
           ) : null}
-          {help?.error && <p className="text-sm text-muted-foreground" role="alert">{help.error}</p>}
+          {help?.error && (
+            <p className="text-sm text-muted-foreground" role="alert">
+              {help.error}
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">
-            Its roots: <a href={etymonline(w)} target="_blank" rel="noreferrer noopener" className={LINK}>{w} on Etymonline</a>
+            Its roots:{" "}
+            <a href={etymonline(w)} target="_blank" rel="noreferrer noopener" className={LINK}>
+              {w} on Etymonline
+            </a>
           </p>
         </section>
       )}
@@ -104,20 +134,49 @@ export default function PanelWords() {
         {saved ? (
           <div className="flex flex-col gap-2" role="status">
             <p className="text-base font-medium">Saved to Words. It comes up for review today.</p>
-            <p className="text-base"><Link to="/words" className={LINK}>Review your words</Link></p>
+            <p className="text-base">
+              <Link to="/words" className={LINK}>
+                Review your words
+              </Link>
+            </p>
           </div>
         ) : had ? (
           <div className="flex flex-col gap-2">
-            <p className="text-base">Already in your Words{had.due > todayIso() ? `, next due ${shortDate(had.due)}` : ", due now"}.</p>
+            <p className="text-base">
+              Already in your Words{had.due > todayIso() ? `, next due ${shortDate(had.due)}` : ", due now"}.
+            </p>
             {had.m && <p className="text-base text-muted-foreground">Your meaning: {had.m}</p>}
-            <p className="text-base"><Link to="/words" className={LINK}>Review your words</Link></p>
+            <p className="text-base">
+              <Link to="/words" className={LINK}>
+                Review your words
+              </Link>
+            </p>
           </div>
         ) : (
-          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); save(); }} autoComplete="off">
-            <Field label="Meaning, in your own words" hint="Guess it from the sentence first; it sticks better than a copied definition.">
-              <Input value={meaning} onChange={(e) => setMeaning(e.target.value)} maxLength={200} autoFocus className="bg-card text-base" placeholder="What it means here" />
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              save();
+            }}
+            autoComplete="off"
+          >
+            <Field
+              label="Meaning, in your own words"
+              hint="Guess it from the sentence first; it sticks better than a copied definition."
+            >
+              <Input
+                value={meaning}
+                onChange={(e) => setMeaning(e.target.value)}
+                maxLength={200}
+                autoFocus
+                className="bg-card text-base"
+                placeholder="What it means here"
+              />
             </Field>
-            <Button type="submit" size="lg" className="w-full" disabled={!meaning.trim()}>Save to Words</Button>
+            <Button type="submit" size="lg" className="w-full" disabled={!meaning.trim()}>
+              Save to Words
+            </Button>
           </form>
         )}
       </div>

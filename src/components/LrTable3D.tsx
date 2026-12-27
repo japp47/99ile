@@ -1,7 +1,18 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import {
-  AmbientLight, BoxGeometry, CapsuleGeometry, Color, CylinderGeometry, DirectionalLight, Group, Mesh, MeshStandardMaterial,
-  PerspectiveCamera, Scene, Vector3, WebGLRenderer,
+  AmbientLight,
+  BoxGeometry,
+  CapsuleGeometry,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+  WebGLRenderer,
 } from "three";
 import { calm, loadGsap } from "../lib/motion";
 
@@ -13,14 +24,31 @@ import { calm, loadGsap } from "../lib/motion";
  * Seat 1 is nearest the viewer and the seats run clockwise seen from above, as in the flat picture.
  */
 
-const SEAT_R = 2.35, TABLE_R = 1.5, PERSON_Y = 0.36 + 0.43, LABEL_Y = 1.45;
+const SEAT_R = 2.35,
+  TABLE_R = 1.5,
+  PERSON_Y = 0.36 + 0.43,
+  LABEL_Y = 1.45;
 
-interface Scene3D { people: Mesh<CapsuleGeometry, MeshStandardMaterial>[]; chairs: Mesh<BoxGeometry, MeshStandardMaterial>[]; render: () => void }
+interface Scene3D {
+  people: Mesh<CapsuleGeometry, MeshStandardMaterial>[];
+  chairs: Mesh<BoxGeometry, MeshStandardMaterial>[];
+  render: () => void;
+}
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
-export default function LrTable3D({ n, cells, fresh, label, onFail }: {
-  n: number; cells: (string[] | null)[]; fresh: boolean[]; label: (seat: number) => ReactNode; onFail: () => void;
+export default function LrTable3D({
+  n,
+  cells,
+  fresh,
+  label,
+  onFail,
+}: {
+  n: number;
+  cells: (string[] | null)[];
+  fresh: boolean[];
+  label: (seat: number) => ReactNode;
+  onFail: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -31,9 +59,15 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
 
   // The scene, built once per table size.
   useEffect(() => {
-    const el = box.current!, cv = canvas.current!;
+    const el = box.current!,
+      cv = canvas.current!;
     let renderer: WebGLRenderer;
-    try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch { failed.current(); return; }
+    try {
+      renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    } catch {
+      failed.current();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     const scene = new Scene();
     const camera = new PerspectiveCamera(40, 1, 0.1, 50);
@@ -53,10 +87,14 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
     const leg = new Mesh(new CylinderGeometry(0.16, 0.32, 0.6, 24), mat(token("--muted-foreground")));
     leg.position.y = 0.3;
     world.add(top, leg);
-    const chairGeo = new BoxGeometry(0.56, 0.36, 0.56), personGeo = new CapsuleGeometry(0.22, 0.42, 6, 16);
-    const chairs: Scene3D["chairs"] = [], people: Scene3D["people"] = [];
+    const chairGeo = new BoxGeometry(0.56, 0.36, 0.56),
+      personGeo = new CapsuleGeometry(0.22, 0.42, 6, 16);
+    const chairs: Scene3D["chairs"] = [],
+      people: Scene3D["people"] = [];
     for (let k = 0; k < n; k++) {
-      const a = (2 * Math.PI * k) / n, x = -SEAT_R * Math.sin(a), z = SEAT_R * Math.cos(a);
+      const a = (2 * Math.PI * k) / n,
+        x = -SEAT_R * Math.sin(a),
+        z = SEAT_R * Math.cos(a);
       const chair = new Mesh(chairGeo, mat(token("--muted-foreground")));
       chair.position.set(x, 0.18, z);
       chair.rotation.y = a;
@@ -71,7 +109,8 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
     const at = new Vector3();
     const render = () => {
       renderer.render(scene, camera);
-      const w = el.clientWidth, h = el.clientHeight;
+      const w = el.clientWidth,
+        h = el.clientHeight;
       people.forEach((p, k) => {
         const tag = tags.current[k];
         if (!tag) return;
@@ -79,15 +118,18 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
         at.y = LABEL_Y;
         at.project(camera);
         // Kept inside the box, so a label at the edge of a phone screen is not cut off.
-        const tw = tag.offsetWidth, th = tag.offsetHeight;
-        const x = Math.min(Math.max(((at.x + 1) / 2) * w, tw / 2), w - tw / 2), y = Math.min(Math.max(((1 - at.y) / 2) * h, th), h);
+        const tw = tag.offsetWidth,
+          th = tag.offsetHeight;
+        const x = Math.min(Math.max(((at.x + 1) / 2) * w, tw / 2), w - tw / 2),
+          y = Math.min(Math.max(((1 - at.y) / 2) * h, th), h);
         tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         // Nearer seats' labels sit on top of farther ones.
         tag.style.zIndex = String(Math.round((1 - at.z) * 1000));
       });
     };
     const fit = () => {
-      const w = el.clientWidth, h = el.clientHeight;
+      const w = el.clientWidth,
+        h = el.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
@@ -100,9 +142,19 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
 
     // Drag sideways to turn the table; a vertical swipe still scrolls the page (touch-pan-y).
     let from: number | null = null;
-    const down = (e: PointerEvent) => { from = e.clientX; el.setPointerCapture(e.pointerId); };
-    const move = (e: PointerEvent) => { if (from === null) return; world.rotation.y += (e.clientX - from) * 0.012; from = e.clientX; render(); };
-    const up = () => { from = null; };
+    const down = (e: PointerEvent) => {
+      from = e.clientX;
+      el.setPointerCapture(e.pointerId);
+    };
+    const move = (e: PointerEvent) => {
+      if (from === null) return;
+      world.rotation.y += (e.clientX - from) * 0.012;
+      from = e.clientX;
+      render();
+    };
+    const up = () => {
+      from = null;
+    };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
@@ -111,7 +163,13 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
     scene3d.current = { people, chairs, render };
     let gone = false;
     // One turn into place on arrival, so the table reads as something that can be turned.
-    if (!calm()) loadGsap().then((gsap) => { if (!gone) gsap.from(world.rotation, { y: -0.9, duration: 1.4, ease: "power3.out", onUpdate: render }); }, () => {});
+    if (!calm())
+      loadGsap().then(
+        (gsap) => {
+          if (!gone) gsap.from(world.rotation, { y: -0.9, duration: 1.4, ease: "power3.out", onUpdate: render });
+        },
+        () => {},
+      );
 
     return () => {
       gone = true;
@@ -120,8 +178,16 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
-      loadGsap().then((gsap) => gsap.killTweensOf([world.rotation, ...people.flatMap((p) => [p.position, p.scale])]), () => {});
-      scene.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshStandardMaterial).dispose(); } });
+      loadGsap().then(
+        (gsap) => gsap.killTweensOf([world.rotation, ...people.flatMap((p) => [p.position, p.scale])]),
+        () => {},
+      );
+      scene.traverse((o) => {
+        if (o instanceof Mesh) {
+          o.geometry.dispose();
+          (o.material as MeshStandardMaterial).dispose();
+        }
+      });
       renderer.dispose();
       scene3d.current = null;
     };
@@ -143,25 +209,49 @@ export default function LrTable3D({ n, cells, fresh, label, onFail }: {
     s.render();
     if (calm()) return;
     let gone = false;
-    loadGsap().then((gsap) => {
-      if (gone) return;
-      fresh.forEach((f, k) => {
-        const p = s.people[k];
-        if (!f || !p.visible) return;
-        gsap.fromTo(p.position, { y: 2.8 }, { y: PERSON_Y, duration: 0.75, delay: 0.05 * k, ease: "bounce.out", onUpdate: s.render });
-        gsap.fromTo(p.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 1, y: 1, z: 1, duration: 0.5, delay: 0.05 * k, ease: "power2.out", onUpdate: s.render });
-      });
-    }, () => {});
-    return () => { gone = true; };
+    loadGsap().then(
+      (gsap) => {
+        if (gone) return;
+        fresh.forEach((f, k) => {
+          const p = s.people[k];
+          if (!f || !p.visible) return;
+          gsap.fromTo(
+            p.position,
+            { y: 2.8 },
+            { y: PERSON_Y, duration: 0.75, delay: 0.05 * k, ease: "bounce.out", onUpdate: s.render },
+          );
+          gsap.fromTo(
+            p.scale,
+            { x: 0.5, y: 0.5, z: 0.5 },
+            { x: 1, y: 1, z: 1, duration: 0.5, delay: 0.05 * k, ease: "power2.out", onUpdate: s.render },
+          );
+        });
+      },
+      () => {},
+    );
+    return () => {
+      gone = true;
+    };
   }, [cells, fresh]);
 
   return (
     <div className="flex flex-col gap-2">
-      <div ref={box} className="relative mx-auto aspect-square w-full max-w-[34rem] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:aspect-[4/3]">
+      <div
+        ref={box}
+        className="relative mx-auto aspect-square w-full max-w-[34rem] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:aspect-[4/3]"
+      >
         <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden />
         <ol className="pointer-events-none absolute inset-0" aria-label="Seats">
           {Array.from({ length: n }, (_, k) => (
-            <li key={k} ref={(x) => { tags.current[k] = x; }} className="absolute top-0 left-0 will-change-transform">{label(k)}</li>
+            <li
+              key={k}
+              ref={(x) => {
+                tags.current[k] = x;
+              }}
+              className="absolute top-0 left-0 will-change-transform"
+            >
+              {label(k)}
+            </li>
           ))}
         </ol>
       </div>

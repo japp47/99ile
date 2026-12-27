@@ -22,17 +22,28 @@ function WorkedSet({ g }: { g: LrGuide }) {
   return (
     <section aria-label="Worked example" className="flex flex-col gap-4 rounded-2xl bg-muted/70 p-5 sm:p-6">
       <div className="flex flex-col gap-1">
-        <span className="text-sm text-muted-foreground">Worked example, {meta.minutes} minutes, {meta.questions} questions</span>
+        <span className="text-sm text-muted-foreground">
+          Worked example, {meta.minutes} minutes, {meta.questions} questions
+        </span>
         <h4 className="text-heading font-semibold">{meta.title}</h4>
       </div>
       <p className="measure text-base">{g.example.note}</p>
       <div className="flex flex-wrap gap-3">
-        <LinkButton to={`/practice/lr/${meta.id}`} variant="secondary">Solve it first</LinkButton>
-        {!shown && <Button variant="ghost" onClick={() => setShown(true)}>Show how it is solved</Button>}
+        <LinkButton to={`/practice/lr/${meta.id}`} variant="secondary">
+          Solve it first
+        </LinkButton>
+        {!shown && (
+          <Button variant="ghost" onClick={() => setShown(true)}>
+            Show how it is solved
+          </Button>
+        )}
       </div>
       {shown && (
         <ContentGate inline need={{ lr: [meta.id] }}>
-          {(c) => { const set = c.lrById(meta.id); return set ? <LrWalkthrough steps={set.solution.steps} g={set.solution.diagram} /> : null; }}
+          {(c) => {
+            const set = c.lrById(meta.id);
+            return set ? <LrWalkthrough steps={set.solution.steps} g={set.solution.diagram} /> : null;
+          }}
         </ContentGate>
       )}
     </section>
@@ -69,7 +80,9 @@ export function LrGuideBody({ g }: { g: LrGuide }) {
         <div>
           {/* Opens the DILR practice list on this type's group. */}
           <Button asChild variant="secondary" onClick={() => setOpen([g.id])}>
-            <Link to="/dilr/practice">Practise the {n} {g.h.toLowerCase()} sets here</Link>
+            <Link to="/dilr/practice">
+              Practise the {n} {g.h.toLowerCase()} sets here
+            </Link>
           </Button>
         </div>
       )}

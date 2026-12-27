@@ -9,7 +9,11 @@ import { VA_KIND, VA_KINDS } from "./va/build";
  * From an Error log entry back to its question (docs/feature.md F52): the question's redo key, for "Try it again",
  * and the review of the attempt it was missed in, opened at that question, for "See the question".
  */
-export interface ErrorLink { key: string; review?: string; retry: boolean }
+export interface ErrorLink {
+  key: string;
+  review?: string;
+  retry: boolean;
+}
 
 /**
  * The redo key of the question an entry is about. New entries carry it (q); older ones are matched from the text
@@ -32,7 +36,8 @@ export function errorKey(e: ErrorEntry): string | null {
   if (cr && CR_CATALOG.some((c) => c.id === cr[1])) return `cr:${cr[1]}`;
   const va = /^(.+?): (.+) \(Practice\)$/.exec(e.src);
   if (va) {
-    const kind = VA_KINDS.find((k) => VA_KIND[k].label === va[1]), para = VA_CATALOG.find((p) => p.topic === va[2]);
+    const kind = VA_KINDS.find((k) => VA_KIND[k].label === va[1]),
+      para = VA_CATALOG.find((p) => p.topic === va[2]);
     if (kind && para) return `${kind}:${para.id}`;
   }
   return null;
@@ -40,7 +45,10 @@ export function errorKey(e: ErrorEntry): string | null {
 
 /** The attempt to show: the one the entry names, else the latest on or before the entry's date, else the latest. */
 function pick<T extends { id: string; d: string }>(atts: T[], e: ErrorEntry): T | undefined {
-  if (e.att) { const a = atts.find((x) => x.id === e.att); if (a) return a; }
+  if (e.att) {
+    const a = atts.find((x) => x.id === e.att);
+    if (a) return a;
+  }
   const before = atts.filter((a) => a.d <= e.d);
   const from = before.length ? before : atts;
   return from[from.length - 1];
@@ -52,16 +60,25 @@ export function errorLink(e: ErrorEntry, st: AppState): ErrorLink | null {
   const retry = redoKeyExists(key);
   if (key.startsWith("rc:")) {
     const [, set, n] = key.split(":");
-    const att = pick(st.rcAttempts.filter((a) => a.set === set), e);
+    const att = pick(
+      st.rcAttempts.filter((a) => a.set === set),
+      e,
+    );
     return { key, retry, review: att ? `/practice/rc/${set}?review=${att.id}&q=${Number(n) + 1}` : undefined };
   }
   if (key.startsWith("lr:")) {
     const [, set, n] = key.split(":");
-    const att = pick(st.lrAttempts.filter((a) => a.set === set), e);
+    const att = pick(
+      st.lrAttempts.filter((a) => a.set === set),
+      e,
+    );
     return { key, retry, review: att ? `/practice/lr/${set}?review=${att.id}&q=${Number(n) + 1}` : undefined };
   }
   const list = key.startsWith("cr:") ? st.crAttempts : st.vaAttempts;
-  const att = pick((list as { id: string; d: string; items: { k: string }[] }[]).filter((a) => a.items.some((i) => i.k === key)), e);
+  const att = pick(
+    (list as { id: string; d: string; items: { k: string }[] }[]).filter((a) => a.items.some((i) => i.k === key)),
+    e,
+  );
   const at = att ? att.items.findIndex((i) => i.k === key) + 1 : 0;
   const page = key.startsWith("cr:") ? "/practice/cr" : "/practice/va";
   return { key, retry, review: att ? `${page}?review=${att.id}&q=${at}` : undefined };
@@ -77,16 +94,28 @@ export function lastMistake(st: AppState, key: string): ErrorEntry | undefined {
 export function statuses(errors: ErrorEntry[], redo: RedoItem[], today: string): Map<string, Status | null> {
   const from = addDays(today, -RECENT_DAYS);
   const recent = new Set<string>();
-  const sig = (e: ErrorEntry) => [e.sec + "|" + e.t + "|t|" + (e.trap || ""), e.sec + "|" + e.t + "|c|" + (e.cause ?? "")];
-  errors.forEach((e) => { if (e.d >= from && e.d <= today) sig(e).forEach((s) => recent.add(s)); });
+  const sig = (e: ErrorEntry) => [
+    e.sec + "|" + e.t + "|t|" + (e.trap || ""),
+    e.sec + "|" + e.t + "|c|" + (e.cause ?? ""),
+  ];
+  errors.forEach((e) => {
+    if (e.d >= from && e.d <= today) sig(e).forEach((s) => recent.add(s));
+  });
   const byKey = new Map(redo.map((r) => [r.k, r]));
   const out = new Map<string, Status | null>();
   errors.forEach((e) => {
-    const k = errorKey(e), r = k ? byKey.get(k) : undefined;
-    if (r && ((r.cleared && r.cleared >= e.d) || (r.box > 0 && r.last && r.last >= e.d))) { out.set(e.id, "fixed"); return; }
+    const k = errorKey(e),
+      r = k ? byKey.get(k) : undefined;
+    if (r && ((r.cleared && r.cleared >= e.d) || (r.box > 0 && r.last && r.last >= e.d))) {
+      out.set(e.id, "fixed");
+      return;
+    }
     // Without a trap or cause, the type alone is the kind of mistake.
     const [bt, bc] = sig(e);
-    const same = (e.trap ? recent.has(bt) : false) || (e.cause ? recent.has(bc) : false) || (!e.trap && !e.cause && recent.has(bt));
+    const same =
+      (e.trap ? recent.has(bt) : false) ||
+      (e.cause ? recent.has(bc) : false) ||
+      (!e.trap && !e.cause && recent.has(bt));
     out.set(e.id, same ? "open" : null);
   });
   return out;

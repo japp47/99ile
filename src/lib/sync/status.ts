@@ -4,7 +4,13 @@
  * loads when the browser is idle and keeps this up to date).
  */
 export type Phase = "off" | "idle" | "syncing" | "error";
-export interface Status { phase: Phase; last?: number; message?: string; identityId?: string; account?: { email: string; name: string } }
+export interface Status {
+  phase: Phase;
+  last?: number;
+  message?: string;
+  identityId?: string;
+  account?: { email: string; name: string };
+}
 
 const LEDGER_KEY = "cat-prep-sync"; // lib/sync/ledger.ts
 
@@ -12,15 +18,24 @@ const LEDGER_KEY = "cat-prep-sync"; // lib/sync/ledger.ts
 function fromStorage(): Status {
   try {
     const L = JSON.parse(localStorage.getItem(LEDGER_KEY) ?? "null");
-    if (L && L.on === true) return { phase: "idle", last: typeof L.last === "number" ? L.last : undefined, identityId: L.who?.identityId, account: typeof L.who?.account?.email === "string" ? L.who.account : undefined };
-  } catch { /* blocked or corrupt: off */ }
+    if (L && L.on === true)
+      return {
+        phase: "idle",
+        last: typeof L.last === "number" ? L.last : undefined,
+        identityId: L.who?.identityId,
+        account: typeof L.who?.account?.email === "string" ? L.who.account : undefined,
+      };
+  } catch {
+    /* blocked or corrupt: off */
+  }
   return { phase: "off" };
 }
 
 let status: Status | null = null;
 const listeners = new Set<() => void>();
 
-export const getStatus = (): Status => (status ??= typeof localStorage === "undefined" ? { phase: "off" } : fromStorage());
+export const getStatus = (): Status =>
+  (status ??= typeof localStorage === "undefined" ? { phase: "off" } : fromStorage());
 export function setStatus(next: Status) {
   status = next;
   listeners.forEach((f) => f());
@@ -30,13 +45,21 @@ export function setStatus(next: Status) {
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => {
     if (e.key !== LEDGER_KEY && e.key !== null) return;
-    const now = getStatus(), next = fromStorage();
-    if (now.identityId === next.identityId && now.account?.email === next.account?.email && (now.phase === "off") === (next.phase === "off")) return;
+    const now = getStatus(),
+      next = fromStorage();
+    if (
+      now.identityId === next.identityId &&
+      now.account?.email === next.account?.email &&
+      (now.phase === "off") === (next.phase === "off")
+    )
+      return;
     setStatus(next.phase === "off" ? next : { ...next, phase: now.phase === "off" ? "idle" : now.phase });
   });
 }
 
 export function subscribe(f: () => void) {
   listeners.add(f);
-  return () => { listeners.delete(f); };
+  return () => {
+    listeners.delete(f);
+  };
 }

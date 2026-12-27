@@ -24,13 +24,31 @@ export interface Content {
  * What a page needs: "all" (the sectional, the redo queue, the report card), or only some RC sets by id,
  * the VA paragraphs, the critical reasoning questions, and some LR sets by id. A page that asks for less downloads less.
  */
-export type Need = "all" | { rc?: string[]; va?: boolean; cr?: boolean; lr?: string[]; drills?: boolean; hold?: "cr" | "rc" };
+export type Need =
+  "all" | { rc?: string[]; va?: boolean; cr?: boolean; lr?: string[]; drills?: boolean; hold?: "cr" | "rc" };
 
-export function makeContent(rcSets: RcSet[], vaParas: VaPara[], crItems: CrItem[], lrSets: LrSet[] = [], lrDrills: LrDrills | null = null, holdCases: HoldCase[] = []): Content {
+export function makeContent(
+  rcSets: RcSet[],
+  vaParas: VaPara[],
+  crItems: CrItem[],
+  lrSets: LrSet[] = [],
+  lrDrills: LrDrills | null = null,
+  holdCases: HoldCase[] = [],
+): Content {
   const byId = new Map(rcSets.map((s) => [s.id, s]));
   const crById = new Map(crItems.map((c) => [c.id, c]));
   const lrById = new Map(lrSets.map((s) => [s.id, s]));
-  return { rcSets, rcById: (id) => byId.get(id), vaParas, crItems, crById: (id) => crById.get(id), lrSets, lrById: (id) => lrById.get(id), lrDrills, holdCases };
+  return {
+    rcSets,
+    rcById: (id) => byId.get(id),
+    vaParas,
+    crItems,
+    crById: (id) => crById.get(id),
+    lrSets,
+    lrById: (id) => lrById.get(id),
+    lrDrills,
+    holdCases,
+  };
 }
 
 // Parts already loaded, so a page opened again renders at once, and the loads in flight, so two pages share one.
@@ -43,9 +61,14 @@ const hold = new Map<"cr" | "rc", HoldCase[]>();
 const inflight = new Map<string, Promise<void>>();
 const built = new Map<string, Content>();
 
-const keyOf = (need: Need) => (need === "all" ? "all" : JSON.stringify([need.rc ?? [], !!need.va, !!need.cr, need.lr ?? [], !!need.drills, need.hold ?? ""]));
-const filesFor = (need: Need) => (need === "all" ? RC_FILES : [...new Set((need.rc ?? []).map((id) => RC_FILE[id]).filter(Boolean))]);
-const lrFilesFor = (need: Need) => (need === "all" ? LR_FILES : [...new Set((need.lr ?? []).map((id) => LR_FILE[id]).filter(Boolean))]);
+const keyOf = (need: Need) =>
+  need === "all"
+    ? "all"
+    : JSON.stringify([need.rc ?? [], !!need.va, !!need.cr, need.lr ?? [], !!need.drills, need.hold ?? ""]);
+const filesFor = (need: Need) =>
+  need === "all" ? RC_FILES : [...new Set((need.rc ?? []).map((id) => RC_FILE[id]).filter(Boolean))];
+const lrFilesFor = (need: Need) =>
+  need === "all" ? LR_FILES : [...new Set((need.lr ?? []).map((id) => LR_FILE[id]).filter(Boolean))];
 const wants = (need: Need, part: "va" | "cr") => need === "all" || !!need[part];
 // The drills are not part of "all": no page that lists everything needs them.
 const wantsDrills = (need: Need) => need !== "all" && !!need.drills;
@@ -54,7 +77,10 @@ const holdFor = (need: Need) => (need === "all" ? undefined : need.hold);
 function once<T>(key: string, load: () => Promise<T>, keep: (x: T) => void): Promise<void> {
   let p = inflight.get(key);
   if (!p) {
-    p = load().then(keep, (e) => { inflight.delete(key); throw e; });
+    p = load().then(keep, (e) => {
+      inflight.delete(key);
+      throw e;
+    });
     inflight.set(key, p);
   }
   return p;
@@ -66,14 +92,30 @@ export function peekContent(need: Need = "all"): Content | null {
   const hit = built.get(key);
   if (hit) return hit;
   const fs = filesFor(need);
-  const ls = lrFilesFor(need), h = holdFor(need);
-  if (fs.some((f) => !files.has(f)) || ls.some((f) => !lrFiles.has(f)) || (wants(need, "va") && !va) || (wants(need, "cr") && !cr) || (wantsDrills(need) && !drills) || (h && !hold.has(h))) return null;
+  const ls = lrFilesFor(need),
+    h = holdFor(need);
+  if (
+    fs.some((f) => !files.has(f)) ||
+    ls.some((f) => !lrFiles.has(f)) ||
+    (wants(need, "va") && !va) ||
+    (wants(need, "cr") && !cr) ||
+    (wantsDrills(need) && !drills) ||
+    (h && !hold.has(h))
+  )
+    return null;
   const byId = new Map(fs.flatMap((f) => files.get(f)!).map((s) => [s.id, s]));
   // Catalog order, so "all" lists the sets the way the library does.
   const rcSets = RC_CATALOG.map((m) => byId.get(m.id)).filter((s): s is RcSet => !!s);
   const lrById = new Map(ls.flatMap((f) => lrFiles.get(f)!).map((s) => [s.id, s]));
   const lrSets = LR_CATALOG.map((m) => lrById.get(m.id)).filter((s): s is LrSet => !!s);
-  const c = makeContent(rcSets, wants(need, "va") ? va! : [], wants(need, "cr") ? cr! : [], lrSets, wantsDrills(need) ? drills : null, h ? hold.get(h)! : []);
+  const c = makeContent(
+    rcSets,
+    wants(need, "va") ? va! : [],
+    wants(need, "cr") ? cr! : [],
+    lrSets,
+    wantsDrills(need) ? drills : null,
+    h ? hold.get(h)! : [],
+  );
   built.set(key, c);
   return c;
 }
@@ -82,12 +124,48 @@ export function peekContent(need: Need = "all"): Content | null {
 export function loadContent(need: Need = "all"): Promise<Content> {
   const h = holdFor(need);
   return Promise.all([
-    ...filesFor(need).map((f) => once("rc:" + f, () => loadRcFile(f), (x) => { files.set(f, x); })),
-    ...lrFilesFor(need).map((f) => once("lr:" + f, () => loadLrFile(f), (x) => { lrFiles.set(f, x); })),
-    wants(need, "va") ? once("va", loadVaParas, (x) => { va = x; }) : null,
-    wants(need, "cr") ? once("cr", loadCrItems, (x) => { cr = x; }) : null,
-    wantsDrills(need) ? once("drills", loadLrDrills, (x) => { drills = x; }) : null,
-    h ? once("hold:" + h, () => loadHold(h), (x) => { hold.set(h, x); }) : null,
+    ...filesFor(need).map((f) =>
+      once(
+        "rc:" + f,
+        () => loadRcFile(f),
+        (x) => {
+          files.set(f, x);
+        },
+      ),
+    ),
+    ...lrFilesFor(need).map((f) =>
+      once(
+        "lr:" + f,
+        () => loadLrFile(f),
+        (x) => {
+          lrFiles.set(f, x);
+        },
+      ),
+    ),
+    wants(need, "va")
+      ? once("va", loadVaParas, (x) => {
+          va = x;
+        })
+      : null,
+    wants(need, "cr")
+      ? once("cr", loadCrItems, (x) => {
+          cr = x;
+        })
+      : null,
+    wantsDrills(need)
+      ? once("drills", loadLrDrills, (x) => {
+          drills = x;
+        })
+      : null,
+    h
+      ? once(
+          "hold:" + h,
+          () => loadHold(h),
+          (x) => {
+            hold.set(h, x);
+          },
+        )
+      : null,
   ]).then(() => peekContent(need)!);
 }
 
@@ -104,11 +182,23 @@ export function useContent(need: Need = "all"): ContentState & { retry: () => vo
   useEffect(() => {
     if (c) return;
     let live = true;
-    loadContent(need).then((x) => { if (live) setState({ key, c: x }); }, () => { if (live) setFailed(true); });
-    return () => { live = false; };
+    loadContent(need).then(
+      (x) => {
+        if (live) setState({ key, c: x });
+      },
+      () => {
+        if (live) setFailed(true);
+      },
+    );
+    return () => {
+      live = false;
+    };
     // need is described fully by key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, c, attempt]);
-  const retry = useCallback(() => { setFailed(false); setAttempt((n) => n + 1); }, []);
+  const retry = useCallback(() => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  }, []);
   return c ? { content: c, failed: false, retry } : { content: null, failed, retry };
 }

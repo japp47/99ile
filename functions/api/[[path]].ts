@@ -6,18 +6,37 @@
  * Render). The secret proves to the server that a request came through here, so it can trust X-Client-Ip.
  */
 
-interface Env { API_ORIGIN?: string; PROXY_SECRET?: string }
+interface Env {
+  API_ORIGIN?: string;
+  PROXY_SECRET?: string;
+}
 
 // Headers that belong to one connection and must not be forwarded, plus ours, which only this proxy may set.
-const DROP = ["connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade", "host", "x-proxy-secret", "x-client-ip"];
+const DROP = [
+  "connection",
+  "keep-alive",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+  "host",
+  "x-proxy-secret",
+  "x-client-ip",
+];
 
 const fail = (status: number, code: string, message: string) =>
-  new Response(JSON.stringify({ error: { code, message } }), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  new Response(JSON.stringify({ error: { code, message } }), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
 
 export async function onRequest({ request, env }: { request: Request; env: Env }): Promise<Response> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/v1/")) return fail(404, "not_found", "There is nothing at this address.");
-  if (!env.API_ORIGIN) return fail(503, "sync_unavailable", "Sync is not available yet. Your progress is safe on this device.");
+  if (!env.API_ORIGIN)
+    return fail(503, "sync_unavailable", "Sync is not available yet. Your progress is safe on this device.");
 
   const headers = new Headers(request.headers);
   DROP.forEach((h) => headers.delete(h));
@@ -25,7 +44,8 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
   const ip = request.headers.get("CF-Connecting-IP");
   if (ip) headers.set("X-Client-Ip", ip);
   const rid = request.headers.get("CF-Ray");
-  if (rid && !headers.has("X-Request-Id")) headers.set("X-Request-Id", rid.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 64));
+  if (rid && !headers.has("X-Request-Id"))
+    headers.set("X-Request-Id", rid.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 64));
 
   try {
     const res = await fetch(new URL(url.pathname.slice(4) + url.search, env.API_ORIGIN), {

@@ -21,8 +21,23 @@ describe("LR attempts (F23, F86)", () => {
   it("saves the attempt with its version and logs one DILR practice set", () => {
     const st = blankState();
     recordLr(st, "a1", set, ans, 300.4, "2026-10-25", [1], 1000);
-    expect(st.lrAttempts).toEqual([{ id: "a1", d: "2026-10-25", set: set.id, ans, c: 2, w: 1, secs: 300, updatedAt: 1000, v: lrVersion(set), unsure: [1] }]);
-    expect(st.practice).toEqual([{ id: "a1p", d: "2026-10-25", sec: "DILR", t: "LR", a: 4, c: 2, src: "Practice: " + set.title }]);
+    expect(st.lrAttempts).toEqual([
+      {
+        id: "a1",
+        d: "2026-10-25",
+        set: set.id,
+        ans,
+        c: 2,
+        w: 1,
+        secs: 300,
+        updatedAt: 1000,
+        v: lrVersion(set),
+        unsure: [1],
+      },
+    ]);
+    expect(st.practice).toEqual([
+      { id: "a1p", d: "2026-10-25", sec: "DILR", t: "LR", a: 4, c: 2, src: "Practice: " + set.title },
+    ]);
   });
 
   it("saves the post-mortem later with a newer time, so sync carries it", () => {
@@ -81,11 +96,17 @@ describe("LR in the redo queue", () => {
     expect(redoKeyExists(lrRedoKey(set.id, 9))).toBe(false);
     const c = makeContent([], [], [], LR_SETS);
     expect(resolveRedo(lrRedoKey(set.id, 2), c)).toMatchObject({ kind: "lr", qi: 2, set: { id: set.id } });
-    expect(redoNeed(["rc:x:1", lrRedoKey(set.id, 0), "cr:c1", "summary:p1"])).toEqual({ rc: ["x"], va: true, cr: true, lr: [set.id] });
+    expect(redoNeed(["rc:x:1", lrRedoKey(set.id, 0), "cr:c1", "summary:p1"])).toEqual({
+      rc: ["x"],
+      va: true,
+      cr: true,
+      lr: [set.id],
+    });
   });
 
   it("keeps the questions of one LR set together in a session", () => {
-    const a = (i: number) => lrRedoKey("a", i), b = (i: number) => lrRedoKey("b", i);
+    const a = (i: number) => lrRedoKey("a", i),
+      b = (i: number) => lrRedoKey("b", i);
     expect(groupBySet([a(0), "rc:x:1", b(2), a(3), "cr:c"])).toEqual([a(0), a(3), "rc:x:1", b(2), "cr:c"]);
   });
 
@@ -93,7 +114,11 @@ describe("LR in the redo queue", () => {
     const st = blankState();
     recordLr(st, "a1", set, ans, 300, "2026-10-25", [], 1000);
     const fresh = lrError(set, 4, "4", "2026-10-25", false, "a1");
-    expect(errorLink(fresh, st)).toEqual({ key: lrRedoKey(set.id, 4), retry: true, review: `/practice/lr/${set.id}?review=a1&q=5` });
+    expect(errorLink(fresh, st)).toEqual({
+      key: lrRedoKey(set.id, 4),
+      retry: true,
+      review: `/practice/lr/${set.id}?review=a1&q=5`,
+    });
     const { q: _q, ...old } = fresh;
     expect(errorKey(old)).toBe(lrRedoKey(set.id, 4));
   });

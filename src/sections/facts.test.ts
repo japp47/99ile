@@ -7,8 +7,23 @@ import { describe, expect, it } from "vitest";
  * here in the same change, so the loss is a decision and not an accident.
  */
 // The source files as text, the way the catalog test reads them (no Node types in the app's TypeScript setup).
-const SRC = import.meta.glob<string>(["/src/sections/*/learn.ts", "/src/sections/*/resources.ts", "/src/pages/Section.tsx", "/src/components/Explainer.tsx"], { query: "?raw", import: "default", eager: true });
-const read = (...files: string[]) => files.map((f) => { const t = SRC["/" + f]; if (t === undefined) throw new Error("not read: " + f); return t; }).join("\n");
+const SRC = import.meta.glob<string>(
+  [
+    "/src/sections/*/learn.ts",
+    "/src/sections/*/resources.ts",
+    "/src/pages/Section.tsx",
+    "/src/components/Explainer.tsx",
+  ],
+  { query: "?raw", import: "default", eager: true },
+);
+const read = (...files: string[]) =>
+  files
+    .map((f) => {
+      const t = SRC["/" + f];
+      if (t === undefined) throw new Error("not read: " + f);
+      return t;
+    })
+    .join("\n");
 const PAGE = ["src/pages/Section.tsx", "src/components/Explainer.tsx"];
 
 const FACTS: Record<string, { files: string[]; facts: [string, RegExp][] }> = {
@@ -32,8 +47,14 @@ const FACTS: Record<string, { files: string[]; facts: [string, RegExp][] }> = {
       ["15 to 20 after 100 sets solved and studied", /15 to 20 after about 100 sets solved and studied/],
       ["weeks 1 to 3: LR basics untimed", /Weeks 1 to 3[\s\S]{0,80}LR basics, untimed/],
       ["ten minutes a day of DI calculation", /ten minutes a day of DI calculation/],
-      ["weeks 4 and 5: DI basics, DI four days of the week and LR the others", /a DI set on four days of the week and an LR set on the others/],
-      ["weeks 6 to 12: one or two sets a day, three DI a week, LR 15 to 20, DI 12", /One or two sets a day, three a week of them DI: an LR set in 15 to 20 minutes, a DI set in 12/],
+      [
+        "weeks 4 and 5: DI basics, DI four days of the week and LR the others",
+        /a DI set on four days of the week and an LR set on the others/,
+      ],
+      [
+        "weeks 6 to 12: one or two sets a day, three DI a week, LR 15 to 20, DI 12",
+        /One or two sets a day, three a week of them DI: an LR set in 15 to 20 minutes, a DI set in 12/,
+      ],
       ["study each solution as long as the set took", /as long as the set took/],
       ["pick two sources and finish them", /Pick two sources and finish them/],
       ["timed section weekly from the Build phase", /timed section weekly/i],
@@ -55,7 +76,10 @@ const FACTS: Record<string, { files: string[]; facts: [string, RegExp][] }> = {
       ["CAT 2024 had no para jumbles", /CAT 2024 had no para jumbles/],
       ["RC, para summary, sentence insertion are MCQs", /RC, para summary and sentence insertion are MCQs/],
       ["+3 right, −1 wrong", /\+3 for a right answer, −1 for a wrong one/],
-      ["para jumbles and odd sentence out are TITA, no minus", /Para jumbles and odd sentence out are TITA: no minus mark/],
+      [
+        "para jumbles and odd sentence out are TITA, no minus",
+        /Para jumbles and odd sentence out are TITA: no minus mark/,
+      ],
       ["always attempt TITA", /always attempt them/],
       ["about 28 minutes on RC, 10 to 12 on VA", /About 28 minutes on RC, 10 to 12 on VA/],
       ["decide the order in mocks", /RC-first or VA-first in mocks/],
@@ -72,7 +96,10 @@ const FACTS: Record<string, { files: string[]; facts: [string, RegExp][] }> = {
       ["rotate sources; Aeon is a small share", /6 of roughly 102 RC passages to Aeon/],
       ["video under a fifth of VARC time", /under a fifth of your VARC time/],
       ["no direct vocabulary questions; learn roots", /Learn roots[\s\S]{0,200}no direct vocabulary questions/],
-      ["what the site's practice gives", /explanation for every option[\s\S]*daily VA drill[\s\S]*timed sectional[\s\S]*redo queue[\s\S]*reading speed test/],
+      [
+        "what the site's practice gives",
+        /explanation for every option[\s\S]*daily VA drill[\s\S]*timed sectional[\s\S]*redo queue[\s\S]*reading speed test/,
+      ],
     ],
   },
 };

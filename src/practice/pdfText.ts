@@ -12,8 +12,15 @@ export async function pdfText(file: File, maxPages = 30): Promise<string> {
   const out: string[] = [];
   for (let n = 1; n <= Math.min(doc.numPages, maxPages); n++) {
     const page = await doc.getPage(n);
-    const items = (await page.getTextContent()).items as { str: string; transform: number[]; height: number; hasEOL?: boolean }[];
-    let line = "", lastY: number | null = null, gap = 0;
+    const items = (await page.getTextContent()).items as {
+      str: string;
+      transform: number[];
+      height: number;
+      hasEOL?: boolean;
+    }[];
+    let line = "",
+      lastY: number | null = null,
+      gap = 0;
     const lines: { text: string; gapBefore: number }[] = [];
     for (const it of items) {
       const y = it.transform[5];
@@ -27,7 +34,10 @@ export async function pdfText(file: File, maxPages = 30): Promise<string> {
     }
     if (line.trim()) lines.push({ text: line.trim(), gapBefore: gap });
     // The usual line gap is the most common one; a clearly larger gap starts a new paragraph.
-    const gaps = lines.map((l) => Math.round(l.gapBefore)).filter((g) => g > 0).sort((a, b) => a - b);
+    const gaps = lines
+      .map((l) => Math.round(l.gapBefore))
+      .filter((g) => g > 0)
+      .sort((a, b) => a - b);
     const usual = gaps[Math.floor(gaps.length / 2)] ?? 12;
     lines.forEach((l, i) => out.push((i > 0 && l.gapBefore > usual * 1.4 ? "\n" : "") + l.text));
     out.push("\n");

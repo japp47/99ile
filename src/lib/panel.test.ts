@@ -3,12 +3,26 @@ import { EXTENSION_ORIGINS, readMessage } from "./panel";
 import { seenIn } from "../pages/panel/PanelWords";
 
 const OURS = EXTENSION_ORIGINS[0];
-const article = { src: "99ile-ext", type: "article", title: "The case for slower cities", site: "Aeon", link: "https://aeon.co/essays/x", text: "One.\n\nTwo.", selection: true };
+const article = {
+  src: "99ile-ext",
+  type: "article",
+  title: "The case for slower cities",
+  site: "Aeon",
+  link: "https://aeon.co/essays/x",
+  text: "One.\n\nTwo.",
+  selection: true,
+};
 
 describe("messages from the extension (F53, D110)", () => {
   it("takes an article from our extension", () => {
     const m = readMessage(OURS, article);
-    expect(m).toMatchObject({ type: "article", title: "The case for slower cities", site: "Aeon", selection: true, text: "One.\n\nTwo." });
+    expect(m).toMatchObject({
+      type: "article",
+      title: "The case for slower cities",
+      site: "Aeon",
+      selection: true,
+      text: "One.\n\nTwo.",
+    });
   });
 
   it("refuses any other origin, including other extensions and the site itself", () => {
@@ -30,7 +44,8 @@ describe("messages from the extension (F53, D110)", () => {
 
   it("keeps how many selections were added up, when it is a sensible number", () => {
     expect(readMessage(OURS, { ...article, parts: 3 })).toMatchObject({ parts: 3 });
-    for (const parts of [0, 13, 2.5, "3", -1]) expect(readMessage(OURS, { ...article, parts })).not.toHaveProperty("parts");
+    for (const parts of [0, 13, 2.5, "3", -1])
+      expect(readMessage(OURS, { ...article, parts })).not.toHaveProperty("parts");
   });
 
   it("refuses fields over their limits", () => {
@@ -40,8 +55,19 @@ describe("messages from the extension (F53, D110)", () => {
   });
 
   it("takes one to three words of letters as a word, nothing else", () => {
-    const w = { src: "99ile-ext", type: "word", sentence: "It was ostensibly  a reform.", title: "T", site: "The Hindu", link: "" };
-    expect(readMessage(OURS, { ...w, word: " ostensibly " })).toMatchObject({ type: "word", word: "ostensibly", sentence: "It was ostensibly a reform." });
+    const w = {
+      src: "99ile-ext",
+      type: "word",
+      sentence: "It was ostensibly  a reform.",
+      title: "T",
+      site: "The Hindu",
+      link: "",
+    };
+    expect(readMessage(OURS, { ...w, word: " ostensibly " })).toMatchObject({
+      type: "word",
+      word: "ostensibly",
+      sentence: "It was ostensibly a reform.",
+    });
     expect(readMessage(OURS, { ...w, word: "laissez faire" })).toMatchObject({ word: "laissez faire" });
     expect(readMessage(OURS, { ...w, word: "naïveté" })).toMatchObject({ word: "naïveté" });
     expect(readMessage(OURS, { ...w, word: "one two three four" })).toBeNull();

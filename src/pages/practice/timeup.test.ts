@@ -25,6 +25,14 @@ describe("practice clock", () => {
 
 describe("how long the student was away (D83)", () => {
   it("says it in minutes, then hours, then days", () => {
-    expect([20, 60, 6 * 60, 59 * 60, 3 * 3600 + 600, 3600, 50 * 3600].map(awayText)).toEqual(["less than a minute", "1 minute", "6 minutes", "59 minutes", "3 hours", "1 hour", "2 days"]);
+    expect([20, 60, 6 * 60, 59 * 60, 3 * 3600 + 600, 3600, 50 * 3600].map(awayText)).toEqual([
+      "less than a minute",
+      "1 minute",
+      "6 minutes",
+      "59 minutes",
+      "3 hours",
+      "1 hour",
+      "2 days",
+    ]);
   });
 });

@@ -4,7 +4,17 @@ import { CONTENT } from "./full";
 import { DAILY_EPOCH, dailyPick, rcOfDay, SPACED_FROM, speedSetOfDay, vaKeysOfDay } from "./daily";
 import { RC_SETS } from "./rc";
 import { computeStreak } from "./streak";
-import { buildItem, customDrill, DAILY_MIX, parseKey, scoreItem, sentenceAt, sumAt, VA_KINDS, type VaItem } from "./va/build";
+import {
+  buildItem,
+  customDrill,
+  DAILY_MIX,
+  parseKey,
+  scoreItem,
+  sentenceAt,
+  sumAt,
+  VA_KINDS,
+  type VaItem,
+} from "./va/build";
 import { VA_PARAS } from "./va/paragraphs";
 import { customCr } from "./crdrill";
 import { CR_ITEMS } from "./cr";
@@ -80,7 +90,9 @@ describe("daily picks", () => {
     expect(vaKeysOfDay("2027-03-04")).toEqual(vaKeysOfDay("2027-03-04"));
   });
   it("gives a daily VA set of 8 items from 8 different paragraphs, 2 of each type", () => {
-    const items = vaKeysOfDay("2026-11-02").map((k) => parseKey(k, CONTENT.vaParas)).filter((x): x is VaItem => !!x);
+    const items = vaKeysOfDay("2026-11-02")
+      .map((k) => parseKey(k, CONTENT.vaParas))
+      .filter((x): x is VaItem => !!x);
     expect(items).toHaveLength(8);
     expect(new Set(items.map((i) => i.para.id)).size).toBe(8);
     expect(items.map((i) => i.kind)).toEqual(DAILY_MIX);
@@ -93,7 +105,84 @@ describe("daily picks", () => {
 
 describe("daily rotation stays put when content is added", () => {
   // Served before content had publish dates. A content change that moves any of these days fails here.
-  const SERVED = {"rc": ["econ-cities", "soc-cash", "sci-leapsecond", "econ-rules", "hist-maps", "hist-cholera", "soc-algorithms", "phil-theseus", "sci-wood", "soc-remote", "econ-minwage", "hist-silk", "psy-memory", "sci-placebo", "psy-willpower", "phil-luck", "econ-lemons", "phil-future", "lit-minds", "psy-planning", "lit-tragedy", "lit-translation", "hist-print", "phil-experts", "sci-shrinking", "psy-choice-blind", "soc-repair", "lit-oral", "econ-thrift", "sci-microbiome"], "sp": ["phil-theseus", "hist-print", "psy-choice-blind", "sci-leapsecond", "lit-oral", "phil-future", "econ-lemons", "psy-willpower", "psy-memory", "econ-minwage", "sci-wood", "econ-thrift", "sci-shrinking", "hist-maps", "soc-remote", "lit-tragedy", "econ-cities", "lit-translation", "soc-algorithms", "psy-planning", "hist-cholera", "econ-rules", "soc-repair", "phil-experts", "phil-luck", "soc-cash", "hist-silk", "sci-placebo", "lit-minds", "sci-microbiome"], "va": ["ps:teaindia,ps:qwerty,si:chess,si:letters,oso:opium,oso:stepwells,pj:stoics,pj:daycare", "ps:defaults,ps:kintsugi,si:roads,si:boredom,oso:openplan,oso:mangroves,pj:practice,pj:languages", "ps:mercator,ps:libet,si:heat,si:jam,oso:antibiotics,oso:rivers,pj:sorites,pj:photography", "ps:sleep,ps:zero,si:bees,si:peacock,oso:beetles,oso:handwriting,pj:labels,pj:serials", "ps:darksky,ps:money,si:octopus,si:diamonds,oso:matthew,oso:lighthouses,pj:trees,pj:glaciers", "ps:qwerty,ps:bees,si:stepwells,si:beetles,oso:rivers,oso:teaindia,pj:libet,pj:chess", "ps:sorites,ps:money,si:openplan,si:mangroves,oso:languages,oso:labels,pj:zero,pj:jam", "ps:trees,ps:photography,si:handwriting,si:roads,oso:kintsugi,oso:opium,pj:peacock,pj:darksky", "ps:defaults,ps:glaciers,si:mercator,si:serials,oso:letters,oso:sleep,pj:lighthouses,pj:boredom", "ps:daycare,ps:practice,si:antibiotics,si:octopus,oso:heat,oso:stoics,pj:diamonds,pj:matthew"]};
+  const SERVED = {
+    rc: [
+      "econ-cities",
+      "soc-cash",
+      "sci-leapsecond",
+      "econ-rules",
+      "hist-maps",
+      "hist-cholera",
+      "soc-algorithms",
+      "phil-theseus",
+      "sci-wood",
+      "soc-remote",
+      "econ-minwage",
+      "hist-silk",
+      "psy-memory",
+      "sci-placebo",
+      "psy-willpower",
+      "phil-luck",
+      "econ-lemons",
+      "phil-future",
+      "lit-minds",
+      "psy-planning",
+      "lit-tragedy",
+      "lit-translation",
+      "hist-print",
+      "phil-experts",
+      "sci-shrinking",
+      "psy-choice-blind",
+      "soc-repair",
+      "lit-oral",
+      "econ-thrift",
+      "sci-microbiome",
+    ],
+    sp: [
+      "phil-theseus",
+      "hist-print",
+      "psy-choice-blind",
+      "sci-leapsecond",
+      "lit-oral",
+      "phil-future",
+      "econ-lemons",
+      "psy-willpower",
+      "psy-memory",
+      "econ-minwage",
+      "sci-wood",
+      "econ-thrift",
+      "sci-shrinking",
+      "hist-maps",
+      "soc-remote",
+      "lit-tragedy",
+      "econ-cities",
+      "lit-translation",
+      "soc-algorithms",
+      "psy-planning",
+      "hist-cholera",
+      "econ-rules",
+      "soc-repair",
+      "phil-experts",
+      "phil-luck",
+      "soc-cash",
+      "hist-silk",
+      "sci-placebo",
+      "lit-minds",
+      "sci-microbiome",
+    ],
+    va: [
+      "ps:teaindia,ps:qwerty,si:chess,si:letters,oso:opium,oso:stepwells,pj:stoics,pj:daycare",
+      "ps:defaults,ps:kintsugi,si:roads,si:boredom,oso:openplan,oso:mangroves,pj:practice,pj:languages",
+      "ps:mercator,ps:libet,si:heat,si:jam,oso:antibiotics,oso:rivers,pj:sorites,pj:photography",
+      "ps:sleep,ps:zero,si:bees,si:peacock,oso:beetles,oso:handwriting,pj:labels,pj:serials",
+      "ps:darksky,ps:money,si:octopus,si:diamonds,oso:matthew,oso:lighthouses,pj:trees,pj:glaciers",
+      "ps:qwerty,ps:bees,si:stepwells,si:beetles,oso:rivers,oso:teaindia,pj:libet,pj:chess",
+      "ps:sorites,ps:money,si:openplan,si:mangroves,oso:languages,oso:labels,pj:zero,pj:jam",
+      "ps:trees,ps:photography,si:handwriting,si:roads,oso:kintsugi,oso:opium,pj:peacock,pj:darksky",
+      "ps:defaults,ps:glaciers,si:mercator,si:serials,oso:letters,oso:sleep,pj:lighthouses,pj:boredom",
+      "ps:daycare,ps:practice,si:antibiotics,si:octopus,oso:heat,oso:stoics,pj:diamonds,pj:matthew",
+    ],
+  };
   const days = (n: number) => Array.from({ length: n }, (_, i) => addDays(DAILY_EPOCH, i));
   it("keeps the RC of the day, speed test passage and VA drill already served", () => {
     expect(days(SERVED.rc.length).map((d) => rcOfDay(d).id)).toEqual(SERVED.rc);
@@ -107,7 +196,8 @@ describe("daily rotation stays put when content is added", () => {
         const d = addDays(DAILY_EPOCH, i);
         for (const id of served(d)) {
           // The first spaced cycle starts within a cycle's length of the date; from there on every gap holds.
-          if (last.has(id) && d >= addDays(SPACED_FROM, 10)) expect(i - last.get(id)!, `${id} on ${d}`).toBeGreaterThanOrEqual(least);
+          if (last.has(id) && d >= addDays(SPACED_FROM, 10))
+            expect(i - last.get(id)!, `${id} on ${d}`).toBeGreaterThanOrEqual(least);
           last.set(id, i);
         }
       }
@@ -126,7 +216,9 @@ describe("daily rotation stays put when content is added", () => {
     expect(new Set(after.slice(10, 21)).size).toBe(11);
   });
   it("gives every content item a valid date", () => {
-    [...RC_SETS, ...CONTENT.vaParas].forEach((x) => { if (x.since) expect(x.since >= DAILY_EPOCH && /^\d{4}-\d{2}-\d{2}$/.test(x.since)).toBe(true); });
+    [...RC_SETS, ...CONTENT.vaParas].forEach((x) => {
+      if (x.since) expect(x.since >= DAILY_EPOCH && /^\d{4}-\d{2}-\d{2}$/.test(x.since)).toBe(true);
+    });
   });
 });
 
@@ -161,13 +253,17 @@ describe("critical reasoning drills", () => {
   it("never repeats a question and stops when the bank runs out", () => {
     const got = customCr(CR_ITEMS, "mix", 12, "s2", new Set());
     expect(new Set(got.map((c) => c.id)).size).toBe(12);
-    expect(customCr(CR_ITEMS, "flaw", 12, "s2", new Set())).toHaveLength(CR_ITEMS.filter((c) => c.type === "flaw").length);
+    expect(customCr(CR_ITEMS, "flaw", 12, "s2", new Set())).toHaveLength(
+      CR_ITEMS.filter((c) => c.type === "flaw").length,
+    );
   });
   it("gives one type only when asked for it", () => {
     customCr(CR_ITEMS, "weaken", 4, "s3", new Set()).forEach((c) => expect(c.type).toBe("weaken"));
   });
   it("is the same for the same seed and puts unseen questions first", () => {
-    expect(customCr(CR_ITEMS, "mix", 6, "same", new Set()).map((c) => c.id)).toEqual(customCr(CR_ITEMS, "mix", 6, "same", new Set()).map((c) => c.id));
+    expect(customCr(CR_ITEMS, "mix", 6, "same", new Set()).map((c) => c.id)).toEqual(
+      customCr(CR_ITEMS, "mix", 6, "same", new Set()).map((c) => c.id),
+    );
     const first = customCr(CR_ITEMS, "assumption", 3, "u1", new Set());
     const next = customCr(CR_ITEMS, "assumption", 3, "u1", new Set(first.map((c) => c.id)));
     expect(next.some((c) => first.includes(c))).toBe(false);

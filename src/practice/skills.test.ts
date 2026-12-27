@@ -29,15 +29,21 @@ describe("the skill map", () => {
 
   it("counts critical reasoning by kind, leaving blanks out, and opens a drill of that kind", () => {
     const st = blankState();
-    for (let i = 0; i < 4; i++) recordCr(st, "c" + i, cr.slice(0, 2), [cr[0].answer, i ? cr[1].answer : null], 60, "2026-10-20");
-    const tile = skillMap(st, "VARC", today, null).find((f) => f.id === "cr")!.skills.find((s) => s.key === "cr:assumption")!;
+    for (let i = 0; i < 4; i++)
+      recordCr(st, "c" + i, cr.slice(0, 2), [cr[0].answer, i ? cr[1].answer : null], 60, "2026-10-20");
+    const tile = skillMap(st, "VARC", today, null)
+      .find((f) => f.id === "cr")!
+      .skills.find((s) => s.key === "cr:assumption")!;
     expect(tile).toMatchObject({ a: 7, c: 7, state: "learning", to: "/practice/cr?type=assumption&n=6" });
   });
 
   it("holds back strong while a miss of the skill added a week ago is still open, and not for a newer one", () => {
     const st = blankState();
     for (let i = 0; i < 5; i++) recordCr(st, "c" + i, cr.slice(0, 2), [cr[0].answer, cr[1].answer], 60, "2026-10-20");
-    const tile = () => skillMap(st, "VARC", today, null).find((f) => f.id === "cr")!.skills.find((s) => s.key === "cr:assumption")!;
+    const tile = () =>
+      skillMap(st, "VARC", today, null)
+        .find((f) => f.id === "cr")!
+        .skills.find((s) => s.key === "cr:assumption")!;
     expect(tile().state).toBe("strong");
     st.redo.push({ k: "cr:" + cr[0].id, added: "2026-10-28", due: today, box: 0, tries: 0 });
     expect(tile().state).toBe("strong");
@@ -50,7 +56,16 @@ describe("the skill map", () => {
   it("reads RC question kinds from the passages, and leaves the RC family out until they load", () => {
     const st = blankState();
     const set = CONTENT.rcSets[0];
-    recordRc(st, "r", set, set.questions.map((q) => q.answer), 400, 60, "library", "2026-10-20");
+    recordRc(
+      st,
+      "r",
+      set,
+      set.questions.map((q) => q.answer),
+      400,
+      60,
+      "library",
+      "2026-10-20",
+    );
     expect(skillMap(st, "VARC", today, null).map((f) => f.id)).toEqual(["va", "cr"]);
     const rc = skillMap(st, "VARC", today, CONTENT.rcById).find((f) => f.id === "rc")!;
     expect(rc.skills.reduce((s, x) => s + x.a, 0)).toBe(set.questions.length);
@@ -59,24 +74,67 @@ describe("the skill map", () => {
 
   it("shows DILR set types with sets, counting answered questions, and the clue kinds", () => {
     const st = blankState();
-    st.lrAttempts.push({ id: "l", d: "2026-10-20", set: "arr-six-colleagues", ans: [0, 1, null, "13", ""], c: 2, w: 1, secs: 600, updatedAt: 1 });
+    st.lrAttempts.push({
+      id: "l",
+      d: "2026-10-20",
+      set: "arr-six-colleagues",
+      ans: [0, 1, null, "13", ""],
+      c: 2,
+      w: 1,
+      secs: 600,
+      updatedAt: 1,
+    });
     const fams = skillMap(st, "DILR", today, null);
     expect(fams.map((f) => f.id)).toEqual(["lr", "di", "clue"]);
-    expect(fams[0].skills.find((s) => s.key === "lr:arrangement")).toMatchObject({ a: 3, c: 2, state: "learning", to: "/dilr?guide=arrangement" });
+    expect(fams[0].skills.find((s) => s.key === "lr:arrangement")).toMatchObject({
+      a: 3,
+      c: 2,
+      state: "learning",
+      to: "/dilr?guide=arrangement",
+    });
     expect(fams[0].skills.some((s) => s.key.startsWith("lr:di-"))).toBe(false);
     expect(fams[2].skills.length).toBe(8);
   });
 
   describe("data interpretation (D84)", () => {
-    const port = CONTENT.lrById("di-port-cargo")!, right = port.questions.map((q) => q.answer);
+    const port = CONTENT.lrById("di-port-cargo")!,
+      right = port.questions.map((q) => q.answer);
     // Q1 right (read), Q2 wrong (percent), Q3 right (percent), Q4 blank (range), Q5 right (range).
-    const ans = [right[0], port.questions[1].kind === "mcq" ? ((right[1] as number) + 1) % 4 : "0", right[2], null, right[4]];
-    const tried = (v?: string) => { const st = blankState(); st.lrAttempts.push({ id: "d", d: "2026-11-02", set: port.id, ans, c: 3, w: 1, secs: 800, updatedAt: 1, ...(v ? { v } : {}) }); return st; };
-    const di = (st: ReturnType<typeof blankState>, byId: typeof CONTENT.lrById | null) => skillMap(st, "DILR", today, null, byId).find((f) => f.id === "di")!;
+    const ans = [
+      right[0],
+      port.questions[1].kind === "mcq" ? ((right[1] as number) + 1) % 4 : "0",
+      right[2],
+      null,
+      right[4],
+    ];
+    const tried = (v?: string) => {
+      const st = blankState();
+      st.lrAttempts.push({
+        id: "d",
+        d: "2026-11-02",
+        set: port.id,
+        ans,
+        c: 3,
+        w: 1,
+        secs: 800,
+        updatedAt: 1,
+        ...(v ? { v } : {}),
+      });
+      return st;
+    };
+    const di = (st: ReturnType<typeof blankState>, byId: typeof CONTENT.lrById | null) =>
+      skillMap(st, "DILR", today, null, byId).find((f) => f.id === "di")!;
 
     it("puts Charts and Tables with the four kinds, each answer scored for its kind", () => {
       const f = di(tried(), CONTENT.lrById);
-      expect(f.skills.map((s) => s.key)).toEqual(["di:di-table", "di:di-chart", "di:read", "di:percent", "di:growth", "di:range"]);
+      expect(f.skills.map((s) => s.key)).toEqual([
+        "di:di-table",
+        "di:di-chart",
+        "di:read",
+        "di:percent",
+        "di:growth",
+        "di:range",
+      ]);
       expect(f.skills.find((s) => s.key === "di:di-chart")).toMatchObject({ a: 4, c: 3, to: "/dilr?guide=di-chart" });
       expect(f.skills.find((s) => s.key === "di:read")).toMatchObject({ a: 1, c: 1 });
       expect(f.skills.find((s) => s.key === "di:percent")).toMatchObject({ a: 2, c: 1 });
@@ -101,17 +159,49 @@ describe("the skill map", () => {
       // Growth questions per set: streaming 4; six economies and equity funds 3 each (the earlier set first); power 2.
       expect(diSetFor("growth", blankState())).toBe("/practice/lr/di-streaming-growth");
       const st = blankState();
-      st.lrAttempts.push({ id: "g", d: "2026-11-02", set: "di-streaming-growth", ans: [], c: 0, w: 0, secs: 1, updatedAt: 1 });
+      st.lrAttempts.push({
+        id: "g",
+        d: "2026-11-02",
+        set: "di-streaming-growth",
+        ans: [],
+        c: 0,
+        w: 0,
+        secs: 1,
+        updatedAt: 1,
+      });
       expect(diSetFor("growth", st)).toBe("/practice/lr/di-six-economies");
-      st.lrAttempts.push({ id: "h", d: "2026-11-02", set: "di-six-economies", ans: [], c: 0, w: 0, secs: 1, updatedAt: 1 });
+      st.lrAttempts.push({
+        id: "h",
+        d: "2026-11-02",
+        set: "di-six-economies",
+        ans: [],
+        c: 0,
+        w: 0,
+        secs: 1,
+        updatedAt: 1,
+      });
       expect(diSetFor("growth", st)).toBe("/practice/lr/di-equity-funds");
       expect(diSetFor("range", blankState())).toBe("/practice/lr/di-monsoon-2025");
     });
   });
 
   it("starts with the weakest judged skill, weak before steady", () => {
-    const sk = (key: string, a: number, c: number) => ({ key, label: key, a, c, pct: Math.round((c / a) * 100), state: stateOf(a, c, false), to: "" });
-    const fams = [{ id: "x", title: "", skills: [sk("steady", 10, 6), sk("weakA", 10, 5), sk("weakB", 20, 10), sk("learning", 3, 0)] }];
+    const sk = (key: string, a: number, c: number) => ({
+      key,
+      label: key,
+      a,
+      c,
+      pct: Math.round((c / a) * 100),
+      state: stateOf(a, c, false),
+      to: "",
+    });
+    const fams = [
+      {
+        id: "x",
+        title: "",
+        skills: [sk("steady", 10, 6), sk("weakA", 10, 5), sk("weakB", 20, 10), sk("learning", 3, 0)],
+      },
+    ];
     expect(startHere(fams)!.key).toBe("weakB");
     expect(stateCounts(fams)).toEqual({ new: 0, learning: 1, weak: 2, steady: 1, strong: 0 });
     expect(startHere([{ id: "x", title: "", skills: [sk("learning", 3, 0)] }])).toBeNull();

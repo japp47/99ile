@@ -22,11 +22,19 @@ export default function WeekMailer() {
       const w = weekMail(state, todayIso());
       const body = JSON.stringify(w);
       let last: string | null = null;
-      try { last = localStorage.getItem(SENT); } catch { /* private mode: send anyway */ }
+      try {
+        last = localStorage.getItem(SENT);
+      } catch {
+        /* private mode: send anyway */
+      }
       if (body === last) return;
       void sendWeek(w).then((r) => {
         if (!r.ok) return;
-        try { localStorage.setItem(SENT, body); } catch { /* ignore */ }
+        try {
+          localStorage.setItem(SENT, body);
+        } catch {
+          /* ignore */
+        }
       });
     }, SETTLE_MS);
     return () => window.clearTimeout(timer.current);

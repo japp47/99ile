@@ -43,15 +43,29 @@ export interface HoldQuestion {
 }
 
 export function crQuestion(c: CrItem): HoldQuestion {
-  return { k: "cr:" + c.id, text: c.stimulus, stem: c.question, options: c.options, answer: c.answer, lines: [], rule: c.takeaway };
+  return {
+    k: "cr:" + c.id,
+    text: c.stimulus,
+    stem: c.question,
+    options: c.options,
+    answer: c.answer,
+    lines: [],
+    rule: c.takeaway,
+  };
 }
 
 /** An RC question with the one paragraph that settles it. */
 export function rcQuestion(s: RcSet, qi: number): HoldQuestion {
-  const q = s.questions[qi], p = q.proof[0];
+  const q = s.questions[qi],
+    p = q.proof[0];
   return {
-    k: `rc:${s.id}:${qi}`, text: s.paras[p], stem: q.stem, options: q.options, answer: q.answer,
-    lines: (q.lines ?? []).filter((l) => s.paras[p].includes(l)), from: { set: s.id, title: s.title, para: p + 1, paras: s.paras.length },
+    k: `rc:${s.id}:${qi}`,
+    text: s.paras[p],
+    stem: q.stem,
+    options: q.options,
+    answer: q.answer,
+    lines: (q.lines ?? []).filter((l) => s.paras[p].includes(l)),
+    from: { set: s.id, title: s.title, para: p + 1, paras: s.paras.length },
   };
 }
 
@@ -65,7 +79,12 @@ export function rcRef(k: string): { set: string; qi: number } | null {
 export const holdVersion = (q: HoldQuestion) => contentHash([q.text, q.stem, q.options.map((o) => o.t), q.answer]);
 
 /** The case shown against a pick: which option it argues for, and where it cheats (never told to the student yet). */
-export interface Shown { option: number; t: string; cheat: [from: number, to: number] | null; why?: string }
+export interface Shown {
+  option: number;
+  t: string;
+  cheat: [from: number, to: number] | null;
+  why?: string;
+}
 
 export function caseAgainst(c: HoldCase, q: HoldQuestion, pick: number): Shown {
   return pick === q.answer
@@ -85,24 +104,33 @@ export function cheatRange(t: string, cheat: string): [number, number] | null {
 }
 
 /** A tap counts on the cheat, or on the word on either side of it: a finger on a phone is not a scalpel. */
-export const hits = (range: [number, number] | null, word: number | undefined) => !!range && word !== undefined && word >= range[0] - 1 && word <= range[1] + 1;
+export const hits = (range: [number, number] | null, word: number | undefined) =>
+  !!range && word !== undefined && word >= range[0] - 1 && word <= range[1] + 1;
 
 export type Outcome = "kept" | "lost" | "rescued" | "stuck";
 /** kept: right and held. lost: right, then talked out of it. rescued: wrong, then switched. stuck: wrong and held. */
-export const outcomeOf = (r: Pick<HoldRun, "was" | "ok">): Outcome => (r.was ? (r.ok ? "kept" : "lost") : r.ok ? "rescued" : "stuck");
+export const outcomeOf = (r: Pick<HoldRun, "was" | "ok">): Outcome =>
+  r.was ? (r.ok ? "kept" : "lost") : r.ok ? "rescued" : "stuck";
 export const marksOf = (r: Pick<HoldRun, "ok">) => (r.ok ? "+3" : "−1");
 
-export interface Rate { n: number; of: number }
+export interface Rate {
+  n: number;
+  of: number;
+}
 /** How often right answers were kept and wrong ones let go, on the first try at each question: a repeat is remembered. */
 export function holdTally(runs: HoldRun[]): { kept: Rate; left: Rate; found: Rate } {
-  const seen = new Set<string>(), t = { kept: { n: 0, of: 0 }, left: { n: 0, of: 0 }, found: { n: 0, of: 0 } };
+  const seen = new Set<string>(),
+    t = { kept: { n: 0, of: 0 }, left: { n: 0, of: 0 }, found: { n: 0, of: 0 } };
   for (const r of runs) {
     if (seen.has(r.k)) continue;
     seen.add(r.k);
     const side = r.was ? t.kept : t.left;
     side.of++;
     if (r.ok) side.n++;
-    if (r.was && r.ok) { t.found.of++; if (r.found) t.found.n++; }
+    if (r.was && r.ok) {
+      t.found.of++;
+      if (r.found) t.found.n++;
+    }
   }
   return t;
 }
@@ -112,9 +140,12 @@ export const HOLD_ENOUGH = 5;
 
 /** One thing to do about the pattern: about the side that is going worse, and only once it has gone wrong twice. */
 export function holdAdvice({ kept, left }: { kept: Rate; left: Rate }): string {
-  const gaveUp = kept.of - kept.n, clung = left.of - left.n;
-  if (gaveUp >= 2 && gaveUp >= clung) return "You are talked out of right answers. Before you switch, find the words in the text that prove the other option.";
-  if (clung >= 2) return "You hold on to wrong answers. When you cannot find a trick in the argument, that is the reason to switch.";
+  const gaveUp = kept.of - kept.n,
+    clung = left.of - left.n;
+  if (gaveUp >= 2 && gaveUp >= clung)
+    return "You are talked out of right answers. Before you switch, find the words in the text that prove the other option.";
+  if (clung >= 2)
+    return "You hold on to wrong answers. When you cannot find a trick in the argument, that is the reason to switch.";
   return "You mostly hold when you should and move when you should. Keep looking for the trick before you decide.";
 }
 
@@ -123,17 +154,29 @@ export const HOLD_EPOCH = "2026-12-27";
 export const holdNumber = (d: string) => Math.max(1, diffDays(HOLD_EPOCH, d) + 1);
 
 export function holdOfDay(cases: HoldCase[], d: string): HoldCase {
-  const id = dailyPick(cases.map((c) => ({ id: c.k, ...(c.since ? { since: c.since } : {}) })), d, "hold")[0].id;
+  const id = dailyPick(
+    cases.map((c) => ({ id: c.k, ...(c.since ? { since: c.since } : {}) })),
+    d,
+    "hold",
+  )[0].id;
   return cases.find((c) => c.k === id)!;
 }
 
 /** Practice, in the order it is dealt: new questions first, then the lost ones and the rest, longest ago first. `avoid`, the passage of the day, waits. */
 export function practiceOrder(cases: HoldCase[], runs: HoldRun[], avoid?: string): HoldCase[] {
   const last = new Map<string, HoldRun>();
-  runs.forEach((r) => { const p = last.get(r.k); if (!p || r.d >= p.d) last.set(r.k, r); });
-  const rank = (c: HoldCase) => { const r = last.get(c.k); return !r ? (avoid && rcRef(c.k)?.set === avoid ? 1 : 0) : r.ok ? 3 : 2; };
-  return cases.map((c, i) => ({ c, i, rank: rank(c), d: last.get(c.k)?.d ?? "" }))
-    .sort((a, b) => a.rank - b.rank || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i)).map((x) => x.c);
+  runs.forEach((r) => {
+    const p = last.get(r.k);
+    if (!p || r.d >= p.d) last.set(r.k, r);
+  });
+  const rank = (c: HoldCase) => {
+    const r = last.get(c.k);
+    return !r ? (avoid && rcRef(c.k)?.set === avoid ? 1 : 0) : r.ok ? 3 : 2;
+  };
+  return cases
+    .map((c, i) => ({ c, i, rank: rank(c), d: last.get(c.k)?.d ?? "" }))
+    .sort((a, b) => a.rank - b.rank || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i))
+    .map((x) => x.c);
 }
 
 /** "held, found the trick, +3": what happened, with nothing about the question. */

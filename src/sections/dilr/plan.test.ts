@@ -7,7 +7,11 @@ import { addDays } from "../../lib/date";
 import { DILR_PHASE_TEXT, dilrTemplate } from "./plan";
 
 /** A student who started with the plan, on 17 October 2026: these days fall on their road. */
-const fromStart = () => { const s = blankState(); s.since = PLAN_START; return s; };
+const fromStart = () => {
+  const s = blankState();
+  s.since = PLAN_START;
+  return s;
+};
 const road = roadFor(catByYear(2027)!, PLAN_START);
 const ctx = { ticks: {}, mocks: [], road };
 const DILR = SECTION_BY_ID.dilr;
@@ -34,12 +38,16 @@ describe("DILR in the timetable (F22, D56)", () => {
       const c = { ticks: {}, mocks: [], road: roadFor(catByYear(2027)!, start) };
       for (let i = 0; i < 7; i++) {
         const t = dilrTemplate(addDays(start, i), c);
-        expect([...t.base, ...t.extra].map((b) => b.id), addDays(start, i)).not.toContain("retake");
+        expect(
+          [...t.base, ...t.extra].map((b) => b.id),
+          addDays(start, i),
+        ).not.toContain("retake");
       }
     }
   });
   it("puts spare time into the solution, a guide and past CAT sets before a second set of ours", () => {
-    const st = fromStart(), ids = (d: string) => buildDay(DILR, st, d, 120, { today: d, noCarry: true }).map((b) => b.id);
+    const st = fromStart(),
+      ids = (d: string) => buildDay(DILR, st, d, 120, { today: d, noCarry: true }).map((b) => b.id);
     expect(ids("2026-10-31")).toEqual(expect.arrayContaining(["x-guide", "x-past"])); // a Saturday
     expect(ids("2026-10-31")).not.toContain("x-lrset");
     expect(ids("2026-11-01")).toContain("x-lrset"); // the Sunday
@@ -52,12 +60,19 @@ describe("DILR in the timetable (F22, D56)", () => {
     const sats = ["2027-02-06", "2027-02-13", "2027-02-20", "2027-02-27"].map((d) => dilrTemplate(d, ctx).base[0]);
     expect(sats.filter((b) => b.kind === "paper")).toHaveLength(2);
     const paper = sats.find((b) => b.kind === "paper")!;
-    const done = dilrTemplate("2027-02-13", { ticks: {}, road, mocks: [{ id: "m", d: "2027-02-01", sec: "DILR", n: paper.paper!, k: "Past paper", c: 10, w: 2 }] });
+    const done = dilrTemplate("2027-02-13", {
+      ticks: {},
+      road,
+      mocks: [{ id: "m", d: "2027-02-01", sec: "DILR", n: paper.paper!, k: "Past paper", c: 10, w: 2 }],
+    });
     expect(done.base[0].paper ?? "").not.toBe(paper.paper);
   });
   it("fits a 30-minute weekday: the set and the drill, nothing lost", () => {
     const st = fromStart();
-    const blocks = buildDay(DILR, st, "2026-11-04", budgetFor(DILR, st, "2026-11-04"), { today: "2026-11-04", noCarry: true });
+    const blocks = buildDay(DILR, st, "2026-11-04", budgetFor(DILR, st, "2026-11-04"), {
+      today: "2026-11-04",
+      noCarry: true,
+    });
     expect(blocks.map((b) => b.id)).toEqual(["lrset", "drill"]);
     expect(blocks.reduce((s, b) => s + b.mins, 0)).toBe(30);
   });
@@ -78,7 +93,11 @@ describe("DI in the day plan (D82)", () => {
   });
   it("from week 6 to the end of Apply, gives a DI set on Monday, Wednesday and Friday only", () => {
     // Foundation week 6 starts 21 Nov 2026; Build in Feb 2027; Apply in Jun 2027.
-    for (const [mon, tue] of [["2026-11-23", "2026-11-24"], ["2027-02-08", "2027-02-09"], ["2027-06-07", "2027-06-08"]]) {
+    for (const [mon, tue] of [
+      ["2026-11-23", "2026-11-24"],
+      ["2027-02-08", "2027-02-09"],
+      ["2027-06-07", "2027-06-08"],
+    ]) {
       expect(ids(mon)[0], mon).toBe("diset");
       expect(ids(tue)[0], tue).toBe("lrset");
     }
@@ -92,7 +111,10 @@ describe("DI in the day plan (D82)", () => {
   });
   it("fits a 30-minute DI weekday with nothing lost: the DI set and the drill", () => {
     const st = fromStart();
-    const blocks = buildDay(DILR, st, "2026-11-09", budgetFor(DILR, st, "2026-11-09"), { today: "2026-11-09", noCarry: true });
+    const blocks = buildDay(DILR, st, "2026-11-09", budgetFor(DILR, st, "2026-11-09"), {
+      today: "2026-11-09",
+      noCarry: true,
+    });
     expect(blocks.map((b) => b.id)).toEqual(["diset", "drill"]);
     expect(blocks.reduce((s, b) => s + b.mins, 0)).toBe(30);
   });

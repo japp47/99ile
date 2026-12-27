@@ -18,7 +18,8 @@ export function percentileAt(t: PctTable, score: number): { pct: number; edge?: 
   const top = p[p.length - 1];
   if (score >= top.score) return { pct: top.pct, edge: "above" };
   const i = p.findIndex((x) => x.score > score);
-  const lo = p[i - 1], hi = p[i];
+  const lo = p[i - 1],
+    hi = p[i];
   return { pct: lo.pct + ((score - lo.score) / (hi.score - lo.score)) * (hi.pct - lo.pct) };
 }
 
@@ -29,7 +30,8 @@ export function marksAt(t: PctTable, pct: number): number {
   const top = p[p.length - 1];
   if (pct >= top.pct) return top.score;
   const i = p.findIndex((x) => x.pct > pct);
-  const lo = p[i - 1], hi = p[i];
+  const lo = p[i - 1],
+    hi = p[i];
   return lo.score + ((pct - lo.pct) / (hi.pct - lo.pct)) * (hi.score - lo.score);
 }
 
@@ -50,19 +52,22 @@ export function estimate(score: number, tables: PctTable[] = VARC_TABLES): Estim
   const each = tables.map((t) => ({ year: t.year, ...percentileAt(t, score) }));
   const real = each.filter((e) => !e.edge);
   if (real.length) return { low: Math.min(...real.map((e) => e.pct)), high: Math.max(...real.map((e) => e.pct)), each };
-  if (each.every((e) => e.edge === "below")) return { low: 0, high: Math.max(...each.map((e) => e.pct)), below: true, each };
+  if (each.every((e) => e.edge === "below"))
+    return { low: 0, high: Math.max(...each.map((e) => e.pct)), below: true, each };
   if (each.every((e) => e.edge === "above")) return { low: 99.9, high: 99.9, above: true, each };
   return { low: Math.min(...each.map((e) => e.pct)), high: Math.max(...each.map((e) => e.pct)), each };
 }
 
 /** A percentile as written for students: 99.9, 99.4, 97, 85. */
-export const pctText = (n: number) => (n >= 99.9 ? "99.9" : n >= 99 ? String(Math.round(n * 10) / 10) : String(Math.round(n)));
+export const pctText = (n: number) =>
+  n >= 99.9 ? "99.9" : n >= 99 ? String(Math.round(n * 10) / 10) : String(Math.round(n));
 
 /** 1st, 2nd, 3rd, 4th, 11th, 93rd. Decimals such as 99.4 end in "th". */
 export function ordinal(text: string): string {
   const n = Number(text);
   if (!Number.isInteger(n)) return text + "th";
-  const last = n % 10, teen = n % 100 >= 11 && n % 100 <= 13;
+  const last = n % 10,
+    teen = n % 100 >= 11 && n % 100 <= 13;
   return text + (teen ? "th" : last === 1 ? "st" : last === 2 ? "nd" : last === 3 ? "rd" : "th");
 }
 
@@ -70,14 +75,19 @@ export function ordinal(text: string): string {
 export function describe(e: Estimate): string {
   if (e.below) return `below the ${ordinal(pctText(e.high))} percentile`;
   if (e.above) return "the 99.9th percentile or better";
-  const a = pctText(e.low), b = pctText(e.high);
+  const a = pctText(e.low),
+    b = pctText(e.high);
   return a === b ? `about the ${ordinal(a)} percentile` : `about the ${ordinal(a)} to ${ordinal(b)} percentile`;
 }
 
 /** The marks each table asks for at a percentile, and the middle of them. */
 export function marksNeeded(pct: number, tables: PctTable[] = VARC_TABLES) {
   const each = tables.map((t) => marksAt(t, pct));
-  return { low: Math.min(...each), high: Math.max(...each), mid: Math.round(each.reduce((s, x) => s + x, 0) / each.length) };
+  return {
+    low: Math.min(...each),
+    high: Math.max(...each),
+    mid: Math.round(each.reduce((s, x) => s + x, 0) / each.length),
+  };
 }
 
 /**
@@ -98,20 +108,31 @@ export function rightNeeded(target: number, attempted: number): number | null {
 /** What a target means in practice: the marks it took in recent years, and a few ways to reach the middle figure. */
 export function needs(pct: number, tables: PctTable[] = VARC_TABLES) {
   const m = marksNeeded(pct, tables);
-  const ways = ([16, 18, 20] as const).flatMap((attempted) => { const right = rightNeeded(m.mid, attempted); return right === null ? [] : [{ attempted, right }]; });
+  const ways = ([16, 18, 20] as const).flatMap((attempted) => {
+    const right = rightNeeded(m.mid, attempted);
+    return right === null ? [] : [{ attempted, right }];
+  });
   return { low: Math.round(m.low), high: Math.round(m.high), mid: m.mid, ways };
 }
 
 export const GRID_ATTEMPTS = [12, 14, 16, 18, 20, 22] as const;
 export const GRID_ACCURACY = [70, 75, 80, 85, 90, 95] as const;
 
-export interface GridCell { attempted: number; accuracy: number; correct: number; score: number; est: Estimate }
+export interface GridCell {
+  attempted: number;
+  accuracy: number;
+  correct: number;
+  score: number;
+  est: Estimate;
+}
 
 /** For each number attempted and accuracy, the marks and percentile it gives. A wrong answer costs 1 mark here, which is the worst case. */
 export function grid(tables: PctTable[] = VARC_TABLES): GridCell[][] {
-  return GRID_ATTEMPTS.map((attempted) => GRID_ACCURACY.map((accuracy) => {
-    const correct = Math.round((attempted * accuracy) / 100);
-    const score = marks(correct, attempted - correct);
-    return { attempted, accuracy, correct, score, est: estimate(score, tables) };
-  }));
+  return GRID_ATTEMPTS.map((attempted) =>
+    GRID_ACCURACY.map((accuracy) => {
+      const correct = Math.round((attempted * accuracy) / 100);
+      const score = marks(correct, attempted - correct);
+      return { attempted, accuracy, correct, score, est: estimate(score, tables) };
+    }),
+  );
 }

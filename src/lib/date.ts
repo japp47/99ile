@@ -1,6 +1,19 @@
 export const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Months in full, for prose: dates are written short, a sentence says "January". */
-export const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const MONTH = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 export const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY = 86400000;
 
@@ -61,6 +74,7 @@ export const isIsoDate = (s: unknown): s is string => typeof s === "string" && /
 
 /** Seconds as m:ss, for timers and times taken. */
 export function fmtSecs(s: number) {
-  const m = Math.floor(s / 60), r = Math.round(s % 60);
+  const m = Math.floor(s / 60),
+    r = Math.round(s % 60);
   return m + ":" + (r < 10 ? "0" : "") + r;
 }

@@ -33,7 +33,8 @@ describe("content versions", () => {
     expect(rcStale({ set: m.id })).toBe(false);
   });
   it("find the rewritten questions in a sectional", () => {
-    const rc = RC_CATALOG[0], va = VA_CATALOG[0];
+    const rc = RC_CATALOG[0],
+      va = VA_CATALOG[0];
     const qs = [`rc:${rc.id}:0`, `pj:${va.id}`];
     expect(sectionalStale({ qs, v: [rc.v, va.v] })).toEqual([]);
     expect(sectionalStale({ qs, v: [rc.v, "ffffffff"] })).toEqual([1]);

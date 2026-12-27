@@ -20,7 +20,12 @@ export function wanted(name: string): number {
 }
 
 const VA_TYPES = new Set(["Para jumble", "Para summary", "Odd sentence out", "Sentence insertion"]);
-const DRILL_OF: Record<string, "clue" | "mcc" | "first" | "replay"> = { "/practice/clues": "clue", "/practice/must-could": "mcc", "/practice/first-move": "first", "/practice/replay": "replay" };
+const DRILL_OF: Record<string, "clue" | "mcc" | "first" | "replay"> = {
+  "/practice/clues": "clue",
+  "/practice/must-could": "mcc",
+  "/practice/first-move": "first",
+  "/practice/replay": "replay",
+};
 
 /** The data interpretation sets, which tick the DI block rather than the LR one. */
 const DI_SET = new Set(LR_CATALOG.filter((m) => isDi(m.type)).map((m) => m.id));
@@ -33,7 +38,11 @@ export function siteWork(b: Pick<PlacedBlock, "id" | "name" | "ptype" | "go">, s
   const need = wanted(b.name);
   if (b.ptype === "RC") {
     const rc = st.rcAttempts.filter((a) => a.d === d);
-    return rc.length >= need ? (rc.length === 1 ? `RC set, ${rc[0].c} of ${rc[0].ans.length} right` : `${rc.length} RC sets`) : null;
+    return rc.length >= need
+      ? rc.length === 1
+        ? `RC set, ${rc[0].c} of ${rc[0].ans.length} right`
+        : `${rc.length} RC sets`
+      : null;
   }
   if (b.ptype && VA_TYPES.has(b.ptype)) {
     const va = st.vaAttempts.filter((a) => a.d === d);
@@ -41,21 +50,30 @@ export function siteWork(b: Pick<PlacedBlock, "id" | "name" | "ptype" | "go">, s
   }
   if (b.ptype === "Critical reasoning") {
     const cr = st.crAttempts.filter((a) => a.d === d);
-    return cr.length ? `Critical reasoning, ${cr[0].items.filter((i) => i.ok).length} of ${cr[0].items.length} right` : null;
+    return cr.length
+      ? `Critical reasoning, ${cr[0].items.filter((i) => i.ok).length} of ${cr[0].items.length} right`
+      : null;
   }
   if (b.go === "lr-next" || b.go === "di-next") {
     // The LR block counts logical reasoning sets and the DI block data interpretation sets (D82), so one set never
     // ticks both.
-    const di = b.go === "di-next", what = di ? "DI" : "LR";
+    const di = b.go === "di-next",
+      what = di ? "DI" : "LR";
     const sets = st.lrAttempts.filter((a) => a.d === d && DI_SET.has(a.set) === di);
-    return sets.length >= need ? (sets.length === 1 ? `${what} set, ${3 * sets[0].c - sets[0].w} of ${3 * sets[0].ans.length}` : `${sets.length} ${what} sets`) : null;
+    return sets.length >= need
+      ? sets.length === 1
+        ? `${what} set, ${3 * sets[0].c - sets[0].w} of ${3 * sets[0].ans.length}`
+        : `${sets.length} ${what} sets`
+      : null;
   }
   if (b.go && DRILL_OF[b.go]) {
     const run = st.lrDrills.find((r) => r.d === d && r.kind === DRILL_OF[b.go!]);
     return run ? `${run.items.filter((i) => i.ok).length} of ${run.items.length} right` : null;
   }
-  if (b.id === "x-article") return st.rcAttempts.some((a) => a.d === d && a.set.startsWith("art-")) ? "Your own article's set" : null;
-  if (b.id === "redo") return st.practice.some((p) => p.d === d && p.sec === "VARC" && p.src === REDO_SRC) ? "Redone on the site" : null;
+  if (b.id === "x-article")
+    return st.rcAttempts.some((a) => a.d === d && a.set.startsWith("art-")) ? "Your own article's set" : null;
+  if (b.id === "redo")
+    return st.practice.some((p) => p.d === d && p.sec === "VARC" && p.src === REDO_SRC) ? "Redone on the site" : null;
   if (b.id === "retake") {
     // A retake: an LR set taken again that day, or LR questions answered from the redo queue.
     const before = new Set(st.lrAttempts.filter((a) => a.d < d).map((a) => a.set));
@@ -69,10 +87,12 @@ export function siteWork(b: Pick<PlacedBlock, "id" | "name" | "ptype" | "go">, s
 /** The blocks of a day that on-site work covers and that were never ticked by it before. */
 export function autoTicks(st: AppState, d: string): { sec: SectionDef; b: PlacedBlock }[] {
   const rec = st.days[d];
-  return LIVE_SECTIONS.flatMap((sec) => buildDay(sec, st, d, budgetFor(sec, st, d), { today: d })
-    // A catch-up is ticked by the student: the same RC set would otherwise tick both today's block and the catch-up.
-    .filter((b) => !b.carryFrom && !rec?.done?.[b.key] && !rec?.auto?.[b.key] && siteWork(b, st, d) !== null)
-    .map((b) => ({ sec, b })));
+  return LIVE_SECTIONS.flatMap((sec) =>
+    buildDay(sec, st, d, budgetFor(sec, st, d), { today: d })
+      // A catch-up is ticked by the student: the same RC set would otherwise tick both today's block and the catch-up.
+      .filter((b) => !b.carryFrom && !rec?.done?.[b.key] && !rec?.auto?.[b.key] && siteWork(b, st, d) !== null)
+      .map((b) => ({ sec, b })),
+  );
 }
 
 /** Ticks those blocks and remembers that it did, so an untick by the student is never undone. */

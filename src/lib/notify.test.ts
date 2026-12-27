@@ -22,9 +22,21 @@ describe("reminder times", () => {
 });
 
 const PREFS: ReminderPrefs = {
-  on: true, at: 1170, days: [0, 1, 2, 3, 4, 5, 6], timeZone: "Asia/Kolkata", quietFrom: 1380, quietTo: 420,
-  email: "off", weekly: false, pausedUntil: null, emailAddress: "", emailState: "ok", pushDevices: 0,
-  pushReady: true, thisDevice: false, lastSent: null,
+  on: true,
+  at: 1170,
+  days: [0, 1, 2, 3, 4, 5, 6],
+  timeZone: "Asia/Kolkata",
+  quietFrom: 1380,
+  quietTo: 420,
+  email: "off",
+  weekly: false,
+  pausedUntil: null,
+  emailAddress: "",
+  emailState: "ok",
+  pushDevices: 0,
+  pushReady: true,
+  thisDevice: false,
+  lastSent: null,
 };
 
 describe("the reminder days in plain words", () => {
@@ -59,7 +71,9 @@ describe("tapping a reminder day", () => {
 describe("what reminders promise", () => {
   it("is one sentence: when, and the one condition", () => {
     expect(whenLine(PREFS)).toBe("Around 7:30 pm, every day, if you haven't practised yet.");
-    expect(whenLine({ ...PREFS, at: 420, days: [1, 2, 3, 4, 5] })).toBe("Around 7 am, on weekdays, if you haven't practised yet.");
+    expect(whenLine({ ...PREFS, at: 420, days: [1, 2, 3, 4, 5] })).toBe(
+      "Around 7 am, on weekdays, if you haven't practised yet.",
+    );
   });
 });
 
@@ -68,8 +82,9 @@ describe("where reminders go", () => {
     expect(whereLine({ ...PREFS, thisDevice: true, pushDevices: 1 })).toBe("this device");
     expect(whereLine({ ...PREFS, thisDevice: true, pushDevices: 3 })).toBe("this device and 2 other devices");
     expect(whereLine({ ...PREFS, thisDevice: false, pushDevices: 1 })).toBe("1 other device");
-    expect(whereLine({ ...PREFS, thisDevice: true, pushDevices: 2, email: "missed", emailAddress: "a@b.com" }))
-      .toBe("this device, 1 other device and a@b.com");
+    expect(whereLine({ ...PREFS, thisDevice: true, pushDevices: 2, email: "missed", emailAddress: "a@b.com" })).toBe(
+      "this device, 1 other device and a@b.com",
+    );
   });
   it("is empty when nothing is switched on, so the card can say nothing will arrive", () => {
     expect(whereLine(PREFS)).toBe("");

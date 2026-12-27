@@ -19,7 +19,8 @@ export function rng(seed: string): () => number {
 }
 
 export function shuffle<T>(arr: readonly T[], seed: string): T[] {
-  const a = arr.slice(), r = rng(seed);
+  const a = arr.slice(),
+    r = rng(seed);
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];

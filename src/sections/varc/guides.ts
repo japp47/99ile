@@ -5,7 +5,12 @@ import type { VaKind } from "../../practice/va/build";
  * Worked examples are original. Links were checked on 17 Oct 2026.
  */
 
-export interface GuideLink { k: "Guide" | "Video" | "Practice"; n: string; u: string; note?: string }
+export interface GuideLink {
+  k: "Guide" | "Video" | "Practice";
+  n: string;
+  u: string;
+  note?: string;
+}
 
 export interface WorkedExample {
   /** What to do, shown above the material */
@@ -43,7 +48,9 @@ export interface TypeGuide {
 
 export const TYPE_GUIDES: TypeGuide[] = [
   {
-    id: "summary-writing", h: "After every article", tag: "Habit",
+    id: "summary-writing",
+    h: "After every article",
+    tag: "Habit",
     what: "Not a CAT question, but the habit behind para summary and RC main-idea questions. After each article you read, write a summary of 25 words or fewer, plus one word for the author's tone.",
     method: [
       "Read the whole piece once without stopping.",
@@ -62,8 +69,10 @@ export const TYPE_GUIDES: TypeGuide[] = [
     ],
     example: {
       ask: "Summarise this paragraph in 25 words or fewer, and give the tone in one word.",
-      passage: "Libraries were once judged by the size of their collections. A great library was one that owned more books than its rivals, and its prestige grew with every shelf. The internet has weakened that measure. When millions of texts can be read online, owning a copy matters less than helping people find, judge and use what they need. Many libraries have responded by turning shelves into study spaces, running classes on research skills and lending laptops as readily as novels. Their value, increasingly, lies not in what they hold but in what they help their visitors do.",
-      answer: "“With texts now online, a library's worth lies less in owning books than in helping people find, judge and use information.” (21 words) Tone: approving.",
+      passage:
+        "Libraries were once judged by the size of their collections. A great library was one that owned more books than its rivals, and its prestige grew with every shelf. The internet has weakened that measure. When millions of texts can be read online, owning a copy matters less than helping people find, judge and use what they need. Many libraries have responded by turning shelves into study spaces, running classes on research skills and lending laptops as readily as novels. Their value, increasingly, lies not in what they hold but in what they help their visitors do.",
+      answer:
+        "“With texts now online, a library's worth lies less in owning books than in helping people find, judge and use information.” (21 words) Tone: approving.",
       why: [
         "It gives the cause (texts online), the shift (owning to helping) and the qualifier (less, not no longer), and adds nothing new.",
         "Weak: “Libraries now lend laptops and run classes.” This keeps only the examples.",
@@ -71,13 +80,31 @@ export const TYPE_GUIDES: TypeGuide[] = [
       ],
     },
     links: [
-      { k: "Guide", n: "Summarizing, Integrated Reading and Writing (LibreTexts, CC BY 4.0)", u: "https://human.libretexts.org/Courses/Evergreen_Valley_College/Integrated_Reading_and_Writing/01%3A_Integrated__Reading_and_Writing_%28IRW%29/1.02%3A_Critical_Reading_Strategies/1.2.05%3A_Summarizing", note: "Preview, annotate, then summarise in your own words at a third to a quarter of the length, without opinion." },
-      { k: "Video", n: "What is a main idea? (Khan Academy, 5 min)", u: "https://www.youtube.com/watch?v=4swFGRhQoMI", note: "A short basic introduction. Skip it if you already summarise easily." },
-      { k: "Practice", n: "Bharath's Reading List (2IIM)", u: "https://online.2iim.com/cat-exam/blogs/category/cat-reading-list/", note: "Articles by genre to summarise. Also in the Read tab." },
+      {
+        k: "Guide",
+        n: "Summarizing, Integrated Reading and Writing (LibreTexts, CC BY 4.0)",
+        u: "https://human.libretexts.org/Courses/Evergreen_Valley_College/Integrated_Reading_and_Writing/01%3A_Integrated__Reading_and_Writing_%28IRW%29/1.02%3A_Critical_Reading_Strategies/1.2.05%3A_Summarizing",
+        note: "Preview, annotate, then summarise in your own words at a third to a quarter of the length, without opinion.",
+      },
+      {
+        k: "Video",
+        n: "What is a main idea? (Khan Academy, 5 min)",
+        u: "https://www.youtube.com/watch?v=4swFGRhQoMI",
+        note: "A short basic introduction. Skip it if you already summarise easily.",
+      },
+      {
+        k: "Practice",
+        n: "Bharath's Reading List (2IIM)",
+        u: "https://online.2iim.com/cat-exam/blogs/category/cat-reading-list/",
+        note: "Articles by genre to summarise. Also in the Read tab.",
+      },
     ],
   },
   {
-    id: "rc", h: "Reading comprehension", tag: "MCQ, −1 if wrong", drill: "rc",
+    id: "rc",
+    h: "Reading comprehension",
+    tag: "MCQ, −1 if wrong",
+    drill: "rc",
     what: "16 of the 24 VARC questions: four passages of about 400 to 550 words, four MCQs each. Questions ask for the main idea, the author's purpose and tone, inferences, details, “all EXCEPT”, strengthen and weaken, assumptions, application and meaning in context.",
     method: [
       "Read actively, once. After paragraph 1, name the topic. After each later paragraph, note its job: claim, example, objection, answer or conclusion.",
@@ -96,7 +123,8 @@ export const TYPE_GUIDES: TypeGuide[] = [
     ],
     example: {
       ask: "Read the passage and answer the question.",
-      passage: "For decades, economists assumed that people who won large lottery prizes would stop working; the money, after all, removed the need. Studies of large winners in several European countries found a more modest effect: most kept their jobs, though many cut their hours a little. Researchers suggest that work offers more than income: routine, company and a sense of being useful, none of which a prize can buy.",
+      passage:
+        "For decades, economists assumed that people who won large lottery prizes would stop working; the money, after all, removed the need. Studies of large winners in several European countries found a more modest effect: most kept their jobs, though many cut their hours a little. Researchers suggest that work offers more than income: routine, company and a sense of being useful, none of which a prize can buy.",
       question: "Which of the following can best be inferred from the passage?",
       options: [
         "Most lottery winners keep working partly for reasons other than money.",
@@ -113,13 +141,30 @@ export const TYPE_GUIDES: TypeGuide[] = [
       ],
     },
     links: [
-      { k: "Guide", n: "The Five Pauses Technique (IMS Indore)", u: "https://imsindore.com/blog/five-pauses-technique-rc/", note: "Pause after each paragraph to name its job, then state the main idea and tone at the end." },
-      { k: "Video", n: "Reading Comprehension: The Five Pauses Technique, Tony Xavier (Bell The CAT, 65 min)", u: "https://www.youtube.com/watch?v=SGh6aJOFsGM" },
-      { k: "Practice", n: "Cracku: 858+ CAT RC questions", u: "https://cracku.in/cat-reading-comprehension-questions", note: "Past-paper passages by year, with video solutions." },
+      {
+        k: "Guide",
+        n: "The Five Pauses Technique (IMS Indore)",
+        u: "https://imsindore.com/blog/five-pauses-technique-rc/",
+        note: "Pause after each paragraph to name its job, then state the main idea and tone at the end.",
+      },
+      {
+        k: "Video",
+        n: "Reading Comprehension: The Five Pauses Technique, Tony Xavier (Bell The CAT, 65 min)",
+        u: "https://www.youtube.com/watch?v=SGh6aJOFsGM",
+      },
+      {
+        k: "Practice",
+        n: "Cracku: 858+ CAT RC questions",
+        u: "https://cracku.in/cat-reading-comprehension-questions",
+        note: "Past-paper passages by year, with video solutions.",
+      },
     ],
   },
   {
-    id: "pj", h: "Para jumbles", tag: "TITA, no negative", drill: "pj",
+    id: "pj",
+    h: "Para jumbles",
+    tag: "TITA, no negative",
+    drill: "pj",
     what: "Four (sometimes five) sentences from one paragraph, in a jumbled order. You type the right order, for example 2413. There is no negative marking, so always answer.",
     method: [
       "Find the opener: a sentence that introduces the subject and doesn't point back with this, he, such, however or also.",
@@ -152,13 +197,31 @@ export const TYPE_GUIDES: TypeGuide[] = [
       ],
     },
     links: [
-      { k: "Guide", n: "How to Solve Parajumbles for CAT + 24 Solved PYQs (Preparoo)", u: "https://mba.preparoo.app/cat/how-to-solve-parajumbles", note: "By a CAT 99.96 percentiler with 100 in VARC. Rule out openers, find the strongest pair, grow the chain, read it through." },
-      { k: "Video", n: "Para Jumbles for CAT: 60 Second Rule, KD Sir (Rodha)", u: "https://www.youtube.com/watch?v=aVpkke5xyFY", note: "Made for CAT 2027." },
-      { k: "Practice", n: "Cracku: 160+ CAT para jumbles", u: "https://cracku.in/cat-para-jumbles-questions", note: "Past-paper questions with video solutions and a free PDF." },
+      {
+        k: "Guide",
+        n: "How to Solve Parajumbles for CAT + 24 Solved PYQs (Preparoo)",
+        u: "https://mba.preparoo.app/cat/how-to-solve-parajumbles",
+        note: "By a CAT 99.96 percentiler with 100 in VARC. Rule out openers, find the strongest pair, grow the chain, read it through.",
+      },
+      {
+        k: "Video",
+        n: "Para Jumbles for CAT: 60 Second Rule, KD Sir (Rodha)",
+        u: "https://www.youtube.com/watch?v=aVpkke5xyFY",
+        note: "Made for CAT 2027.",
+      },
+      {
+        k: "Practice",
+        n: "Cracku: 160+ CAT para jumbles",
+        u: "https://cracku.in/cat-para-jumbles-questions",
+        note: "Past-paper questions with video solutions and a free PDF.",
+      },
     ],
   },
   {
-    id: "ps", h: "Para summary", tag: "MCQ, −1 if wrong", drill: "ps",
+    id: "ps",
+    h: "Para summary",
+    tag: "MCQ, −1 if wrong",
+    drill: "ps",
     what: "A short paragraph and four summaries. Pick the one that best captures it. +3 for a right answer, −1 for a wrong one.",
     method: [
       "Before reading the options, put the paragraph in one line of your own.",
@@ -177,7 +240,8 @@ export const TYPE_GUIDES: TypeGuide[] = [
     ],
     example: {
       ask: "Choose the option that best summarises the paragraph.",
-      passage: "Cities often respond to traffic jams by building more roads. The relief rarely lasts. New lanes make driving quicker for a while, so people who used to take the train, travel at other times or stay home begin to drive. Within a few years the roads are as crowded as before, only with more cars on them. Transport researchers call this induced demand, and it suggests that the cure for congestion lies less in adding capacity than in managing how roads are used.",
+      passage:
+        "Cities often respond to traffic jams by building more roads. The relief rarely lasts. New lanes make driving quicker for a while, so people who used to take the train, travel at other times or stay home begin to drive. Within a few years the roads are as crowded as before, only with more cars on them. Transport researchers call this induced demand, and it suggests that the cure for congestion lies less in adding capacity than in managing how roads are used.",
       options: [
         "Building new roads always makes traffic worse than before, so every city should stop building them and spend the money on trains instead.",
         "New roads draw in extra drivers until congestion returns, so managing road use does more than adding capacity.",
@@ -193,13 +257,30 @@ export const TYPE_GUIDES: TypeGuide[] = [
       ],
     },
     links: [
-      { k: "Guide", n: "CAT VARC Para Summary (Physics Wallah)", u: "https://www.pw.live/mba/exams/cat-varc-para-summary", note: "Central idea first, then checks for distortion, unsupported additions, missing parts, tone shifts and overgeneralisation." },
-      { k: "Video", n: "Verbal Ability: Summary Questions, Tony Xavier (Bell The CAT, 37 min)", u: "https://www.youtube.com/watch?v=63v4WvL5evA" },
-      { k: "Practice", n: "Cracku: 96+ CAT para summary questions", u: "https://cracku.in/cat-para-summary-questions", note: "Past papers from 1991 to 2025, with written and video solutions." },
+      {
+        k: "Guide",
+        n: "CAT VARC Para Summary (Physics Wallah)",
+        u: "https://www.pw.live/mba/exams/cat-varc-para-summary",
+        note: "Central idea first, then checks for distortion, unsupported additions, missing parts, tone shifts and overgeneralisation.",
+      },
+      {
+        k: "Video",
+        n: "Verbal Ability: Summary Questions, Tony Xavier (Bell The CAT, 37 min)",
+        u: "https://www.youtube.com/watch?v=63v4WvL5evA",
+      },
+      {
+        k: "Practice",
+        n: "Cracku: 96+ CAT para summary questions",
+        u: "https://cracku.in/cat-para-summary-questions",
+        note: "Past papers from 1991 to 2025, with written and video solutions.",
+      },
     ],
   },
   {
-    id: "oso", h: "Odd sentence out", tag: "TITA, no negative", drill: "oso",
+    id: "oso",
+    h: "Odd sentence out",
+    tag: "TITA, no negative",
+    drill: "oso",
     what: "Five sentences: four form a coherent paragraph and one does not belong. Type its number. There is no negative marking.",
     method: [
       "Read all five and name the shared topic.",
@@ -230,13 +311,30 @@ export const TYPE_GUIDES: TypeGuide[] = [
       ],
     },
     links: [
-      { k: "Guide", n: "How to Solve Odd One Out for CAT + 20 Solved PYQs (Preparoo)", u: "https://mba.preparoo.app/cat/how-to-solve-odd-one-out", note: "Build the strongest four first, then test the leftover on topic, focus, scope, logic, time, example, tone and link." },
-      { k: "Video", n: "Verbal Ability: Incorrect Sentence in Context, Tony Xavier (Bell The CAT, 36 min)", u: "https://www.youtube.com/watch?v=LaqVxc0faQ0" },
-      { k: "Practice", n: "Cracku: 48+ CAT odd one out questions", u: "https://cracku.in/cat-odd-one-out-questions", note: "Past papers from 2017 to 2025, with solutions." },
+      {
+        k: "Guide",
+        n: "How to Solve Odd One Out for CAT + 20 Solved PYQs (Preparoo)",
+        u: "https://mba.preparoo.app/cat/how-to-solve-odd-one-out",
+        note: "Build the strongest four first, then test the leftover on topic, focus, scope, logic, time, example, tone and link.",
+      },
+      {
+        k: "Video",
+        n: "Verbal Ability: Incorrect Sentence in Context, Tony Xavier (Bell The CAT, 36 min)",
+        u: "https://www.youtube.com/watch?v=LaqVxc0faQ0",
+      },
+      {
+        k: "Practice",
+        n: "Cracku: 48+ CAT odd one out questions",
+        u: "https://cracku.in/cat-odd-one-out-questions",
+        note: "Past papers from 2017 to 2025, with solutions.",
+      },
     ],
   },
   {
-    id: "si", h: "Sentence insertion", tag: "MCQ, −1 if wrong", drill: "si",
+    id: "si",
+    h: "Sentence insertion",
+    tag: "MCQ, −1 if wrong",
+    drill: "si",
     what: "A paragraph with four numbered gaps, and one sentence taken out of it. Choose the gap it came from. It is an MCQ, so a wrong answer costs a mark.",
     method: [
       "Read the sentence first. Note what it points back to (this, its, however, such) and what it sets up.",
@@ -254,7 +352,8 @@ export const TYPE_GUIDES: TypeGuide[] = [
     example: {
       ask: "Where does this sentence best fit?",
       insert: "Its most remarkable feature, however, is how fast it grows.",
-      passage: "(1) Bamboo is technically a grass, not a tree. (2) Some species can grow almost a metre in a single day, and a stem reaches its full height within a few months. (3) That speed has made bamboo attractive to builders looking for materials that can be replaced quickly. (4) In parts of Asia and Latin America it has been used for scaffolding and houses for centuries, and engineers are now testing treated bamboo for larger buildings.",
+      passage:
+        "(1) Bamboo is technically a grass, not a tree. (2) Some species can grow almost a metre in a single day, and a stem reaches its full height within a few months. (3) That speed has made bamboo attractive to builders looking for materials that can be replaced quickly. (4) In parts of Asia and Latin America it has been used for scaffolding and houses for centuries, and engineers are now testing treated bamboo for larger buildings.",
       answer: "Gap (2)",
       why: [
         "“Its” needs bamboo named first, which rules out (1).",
@@ -264,13 +363,30 @@ export const TYPE_GUIDES: TypeGuide[] = [
       ],
     },
     links: [
-      { k: "Guide", n: "CAT VARC Para Completion (Physics Wallah)", u: "https://www.pw.live/mba/exams/cat-varc-para-completion", note: "Written for the older fill-in version, but its checks apply: the job of the missing sentence, pronoun and connector clues, rereading the paragraph." },
-      { k: "Video", n: "Missing Sentence in Paragraph, Tony Xavier (Bell The CAT, 27 min)", u: "https://www.youtube.com/watch?v=vUJKh8EIe1Q" },
-      { k: "Practice", n: "Cracku: 27 CAT sentence placement questions", u: "https://cracku.in/cat-para-completion-questions", note: "CAT 2022 to 2025, all in the current gap format, with written explanations." },
+      {
+        k: "Guide",
+        n: "CAT VARC Para Completion (Physics Wallah)",
+        u: "https://www.pw.live/mba/exams/cat-varc-para-completion",
+        note: "Written for the older fill-in version, but its checks apply: the job of the missing sentence, pronoun and connector clues, rereading the paragraph.",
+      },
+      {
+        k: "Video",
+        n: "Missing Sentence in Paragraph, Tony Xavier (Bell The CAT, 27 min)",
+        u: "https://www.youtube.com/watch?v=vUJKh8EIe1Q",
+      },
+      {
+        k: "Practice",
+        n: "Cracku: 27 CAT sentence placement questions",
+        u: "https://cracku.in/cat-para-completion-questions",
+        note: "CAT 2022 to 2025, all in the current gap format, with written explanations.",
+      },
     ],
   },
   {
-    id: "cr", h: "Critical reasoning", tag: "XAT, not CAT", drill: "cr",
+    id: "cr",
+    h: "Critical reasoning",
+    tag: "XAT, not CAT",
+    drill: "cr",
     what: "A short argument followed by one question. CAT no longer asks it as a separate type, but XAT does, and it trains the judgement that RC options need.",
     kinds: [
       ["Assumption", "what the argument takes for granted."],
@@ -295,7 +411,8 @@ export const TYPE_GUIDES: TypeGuide[] = [
     ],
     example: {
       ask: "Read the argument and answer the question.",
-      passage: "A city installed brighter street lights in its central district last year. Since then, reported thefts in the district have fallen by a fifth. The council concludes that brighter lighting reduces theft and plans to install it across the city.",
+      passage:
+        "A city installed brighter street lights in its central district last year. Since then, reported thefts in the district have fallen by a fifth. The council concludes that brighter lighting reduces theft and plans to install it across the city.",
       question: "Which of the following, if true, most weakens the council's conclusion?",
       options: [
         "Residents of the central district say they feel safer walking at night.",
@@ -312,9 +429,23 @@ export const TYPE_GUIDES: TypeGuide[] = [
       ],
     },
     links: [
-      { k: "Guide", n: "GMAT Critical Reasoning: question types and samples (e-GMAT)", u: "https://e-gmat.com/blogs/gmat-critical-reasoning-practice-questions/", note: "Every common question type explained, with 10 sample questions; solutions sit behind separate links." },
-      { k: "Video", n: "Assumption, Strengthen and Weaken: GMAT Critical Reasoning #2 (GMAT Ninja)", u: "https://www.youtube.com/watch?v=S-nH6HAkgkE" },
-      { k: "Practice", n: "Cracku: 38+ CAT critical reasoning questions", u: "https://cracku.in/cat-critical-reasoning-questions", note: "Past-paper questions with video solutions." },
+      {
+        k: "Guide",
+        n: "GMAT Critical Reasoning: question types and samples (e-GMAT)",
+        u: "https://e-gmat.com/blogs/gmat-critical-reasoning-practice-questions/",
+        note: "Every common question type explained, with 10 sample questions; solutions sit behind separate links.",
+      },
+      {
+        k: "Video",
+        n: "Assumption, Strengthen and Weaken: GMAT Critical Reasoning #2 (GMAT Ninja)",
+        u: "https://www.youtube.com/watch?v=S-nH6HAkgkE",
+      },
+      {
+        k: "Practice",
+        n: "Cracku: 38+ CAT critical reasoning questions",
+        u: "https://cracku.in/cat-critical-reasoning-questions",
+        note: "Past-paper questions with video solutions.",
+      },
     ],
   },
 ];

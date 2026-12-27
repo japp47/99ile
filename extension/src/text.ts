@@ -6,7 +6,10 @@
 
 /** Blocks of text as paragraphs separated by a blank line, which is what the site's clean-up splits on. */
 export function asParagraphs(blocks: string[]): string {
-  return blocks.map((b) => b.replace(/\s+/g, " ").trim()).filter((b) => b.split(" ").length >= 3).join("\n\n");
+  return blocks
+    .map((b) => b.replace(/\s+/g, " ").trim())
+    .filter((b) => b.split(" ").length >= 3)
+    .join("\n\n");
 }
 
 /** The sentence of `text` that holds `word`, or the start of the text when none does. At most 600 characters. */
@@ -27,7 +30,10 @@ export function keyOf(s: string): { key: string; at: number[] } {
   const at: number[] = [];
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
-    if (/[\p{L}\p{N}]/u.test(c)) { key += c.toLowerCase(); at.push(i); }
+    if (/[\p{L}\p{N}]/u.test(c)) {
+      key += c.toLowerCase();
+      at.push(i);
+    }
   }
   return { key, at };
 }
@@ -37,7 +43,8 @@ export function keyOf(s: string): { key: string; at: number[] } {
  * alone; a line's start and end are looked for separately, so an edit in the middle (a footnote mark) still matches.
  */
 export function locate(page: string, line: string): [number, number] | null {
-  const p = keyOf(page), l = keyOf(line).key;
+  const p = keyOf(page),
+    l = keyOf(line).key;
   if (l.length < 12) return null;
   const head = l.slice(0, Math.min(60, l.length));
   const start = p.key.indexOf(head);
@@ -56,7 +63,12 @@ export function withoutSite(title: string, site = ""): string {
   const t = title.replace(/\s+/g, " ").trim();
   const m = t.match(/^(.{12,}?)\s+([|–—·-])\s+([^|–—·]{2,40})$/);
   if (!m) return t;
-  const name = site.toLowerCase().replace(/^www\./, "").split(".")[0];
+  const name = site
+    .toLowerCase()
+    .replace(/^www\./, "")
+    .split(".")[0];
   const tail = m[3].toLowerCase();
-  return m[2] === "|" || (name.length >= 3 && (tail.includes(name) || name.includes(tail.replace(/\s+/g, "")))) ? m[1].trim() : t;
+  return m[2] === "|" || (name.length >= 3 && (tail.includes(name) || name.includes(tail.replace(/\s+/g, ""))))
+    ? m[1].trim()
+    : t;
 }

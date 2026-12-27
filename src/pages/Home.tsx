@@ -115,11 +115,11 @@ function Hero({ isNew }: { isNew: boolean }) {
     <>
       <header
         ref={box}
-        className="relative isolate -mt-6 flex flex-col gap-5 bg-sky pt-6 shadow-[0_0_0_100vmax_var(--sky)] [clip-path:inset(0_-100vmax)] max-sm:min-h-[calc(100svh-7.5rem-env(safe-area-inset-bottom))] lg:-mt-8 lg:grid lg:min-h-[min(calc(100svh-7rem),52rem)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:gap-y-8 lg:pt-10 lg:pb-7"
+        className="relative isolate -mt-6 flex flex-col gap-5 bg-sky pt-6 shadow-[0_0_0_100vmax_var(--sky)] [clip-path:inset(0_-100vmax)] max-sm:min-h-[calc(100svh-7.5rem-env(safe-area-inset-bottom))] lg:-mt-8 lg:grid lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6 lg:gap-y-8 lg:pt-10 lg:pb-7"
       >
         {/* The moment every CAT student knows, and the one this site is built for (26 Dec 2026). It used to say "Prepare for
             CAT 2027, one day at a time", which any coaching site could say. The first tile below lets them try it. */}
-        <h1 className="relative z-10 max-w-[10ch] text-[clamp(3rem,1rem+5.6vw,7.25rem)] leading-[0.92] font-extrabold tracking-[-0.055em] sm:max-w-none lg:pointer-events-none lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:w-fit lg:text-[clamp(4.5rem,min(9.4vw,17.5svh),9rem)]">
+        <h1 className="relative z-10 max-w-[10ch] text-[clamp(3rem,1rem+5.6vw,7.25rem)] leading-[0.92] font-extrabold tracking-[-0.055em] sm:max-w-none lg:pointer-events-none lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:w-fit lg:text-[clamp(4.5rem,min(8.4vw,15.5svh),8rem)]">
           Stuck between <br className="max-sm:hidden" />
           two options?
         </h1>

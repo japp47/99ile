@@ -41,6 +41,9 @@ import (
 	"github.com/japp47/CAT-Prep/server/migrations"
 )
 
+// maxBody is the most bytes a request may carry. The proxy (functions/api/[[path]].ts) refuses more before it gets here.
+const maxBody = 65_536
+
 func main() {
 	if err := run(); err != nil {
 		slog.Error("API server stopped", "error", err)
@@ -180,7 +183,7 @@ func newHandler(cfg config.Config, ready readyFunc, log *slog.Logger, v1 http.Ha
 		httpx.RequestID,
 		httpx.AccessLog(log),
 		httpx.Recover(log),
-		httpx.BodyLimit(64<<10),
+		httpx.BodyLimit(maxBody),
 		httpx.SameOrigin(cfg.AllowedOrigin),
 	)
 }

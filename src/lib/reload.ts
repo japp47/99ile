@@ -6,18 +6,29 @@
 
 const KEY = "cat-prep-reloaded-at";
 
+/** An error's message, whatever was thrown: an Error, a string, or an object like one. */
+function messageOf(e: unknown): string {
+  const m = e && typeof e === "object" && "message" in e ? e.message : e;
+  return typeof m === "string" ? m : "";
+}
+
 /** A code file failed to load: the wording differs by browser (Chrome, Firefox, Safari) and by what failed. */
 export function isStaleChunk(e: unknown): boolean {
-  const msg = e instanceof Error ? e.message : typeof e === "string" ? e : String((e as { message?: unknown })?.message ?? "");
-  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS|ChunkLoadError|Loading chunk [\w-]+ failed/i.test(msg);
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS|ChunkLoadError|Loading chunk [\w-]+ failed/i.test(
+    messageOf(e),
+  );
 }
 
 /** The address of the code file that failed, from the error's message, when it names one on this site. */
 export function staleUrl(e: unknown): string | undefined {
-  const msg = e instanceof Error ? e.message : String((e as { message?: unknown })?.message ?? e ?? "");
+  const msg = messageOf(e);
   const m = /https?:\/\/[^\s'"]+\.(?:m?js|css)\b/.exec(msg);
   if (!m) return undefined;
-  try { return new URL(m[0]).origin === location.origin ? m[0] : undefined; } catch { return undefined; }
+  try {
+    return new URL(m[0]).origin === location.origin ? m[0] : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

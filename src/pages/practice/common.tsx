@@ -1,25 +1,23 @@
-import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { useBlocker, useSearchParams } from "react-router-dom";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { lazy, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useBlocker, useSearchParams } from "react-router";
 import { cn } from "@/lib/utils";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { reportUrl } from "../../data/site";
 import { API_ENABLED } from "../../lib/api";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CAUSES } from "../../data/traps";
 import { useGsap } from "../../lib/motion";
 import { usePref } from "../../lib/prefs";
 import { CAUSE_IDS, type Cause } from "../../lib/state";
 import { useStore } from "../../lib/store";
-import { fmtSecs } from "../../practice/record";
+import { correctCause, fmtSecs } from "../../practice/record";
 import { Page, Tnum } from "../../components/kit";
 import { diffDays, iso, mediumDate, todayIso } from "../../lib/date";
-import { addAway, comeBack, dropCleared, peekCleared, readDraftAt, writeDraft } from "../../lib/draft";
+import { addAway, AWAY_MS, comeBack, dropCleared, peekCleared, readDraftAt, writeDraft } from "../../lib/draft";
 import KeepHint from "../../components/KeepHint";
 import { useInPanel } from "../../lib/panel";
+import Optional, { LoadFailed } from "@/components/Optional";
+import { Chips } from "@/components/Chips";
 
 /** Seconds since the component mounted, ticking once a second while `running`. */
 export function useElapsed(running: boolean, startAt: number) {
@@ -42,32 +40,76 @@ export const HARD_STOP = 3;
  * Keep going (or on a set reopened past its target) the hard stop is three times the target, again with 60
  * seconds of warning. Pure, so the rule is tested without a clock.
  */
-export function timeUpState(secs: number, target: number, kept: boolean): { stopAt: number; warn: boolean; left: number; over: boolean } {
+export function timeUpState(
+  secs: number,
+  target: number,
+  kept: boolean,
+): { stopAt: number; warn: boolean; left: number; over: boolean } {
   const stopAt = kept ? HARD_STOP * target : target + GRACE_SECS;
   return { stopAt, warn: secs >= stopAt - GRACE_SECS, left: Math.max(0, stopAt - secs), over: secs >= stopAt };
 }
 
-/** The time-up bar for a practice set; it calls onSubmit once when time runs out. */
-export function TimeUp({ startAt, target, onSubmit }: { startAt: number; target: number; onSubmit: () => void }) {
+/**
+ * The time-up bar for a practice set; it calls onSubmit once when time runs out, with the most seconds the set may
+ * count: after a laptop slept with it open, the clock reads hours.
+ */
+export function TimeUp({
+  startAt,
+  target,
+  onSubmit,
+}: {
+  startAt: number;
+  target: number;
+  onSubmit: (atMost?: number) => void;
+}) {
   const secs = useElapsed(true, startAt);
   // A set reopened past its target was already past the first warning: only the hard stop applies.
   const [kept, setKept] = useState(() => (Date.now() - startAt) / 1000 > target);
   const fired = useRef(false);
   const t = timeUpState(secs, target, kept);
   useEffect(() => {
-    if (t.over && !fired.current) { fired.current = true; onSubmit(); }
+    if (t.over && !fired.current) {
+      fired.current = true;
+      onSubmit(t.stopAt);
+    }
   });
   if (!t.warn || t.over) return null;
   return (
-    <div role="alert" className="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-col gap-3 rounded-xl bg-foreground p-4 text-background shadow-lg sm:flex-row sm:items-center sm:justify-between lg:bottom-6">
-      <p className="text-base">
-        {kept
-          ? <>This set has been open for {fmtSecs(secs)}. It will be submitted in <b className="font-semibold">{t.left} s</b> so your time stays honest.</>
-          : <><b className="font-semibold">Time is up</b> ({fmtSecs(target)} target). Submitting in <b className="font-semibold">{t.left} s</b>.</>}
+    <div className="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-col gap-3 rounded-xl bg-foreground p-4 text-background shadow-lg sm:flex-row sm:items-center sm:justify-between lg:bottom-6">
+      {/* Said once: the seconds counting down inside an alert would interrupt a screen reader every second. */}
+      <p role="alert" className="sr-only">
+        {kept ? "This set has been open for long. " : "Time is up. "}It is submitted in one minute.
+      </p>
+      <p className="text-base" aria-hidden>
+        {kept ? (
+          <>
+            This set has been open for {fmtSecs(secs)}. It will be submitted in{" "}
+            <b className="font-semibold">{t.left} s</b> so your time stays honest.
+          </>
+        ) : (
+          <>
+            <b className="font-semibold">Time is up</b> ({fmtSecs(target)} target). Submitting in{" "}
+            <b className="font-semibold">{t.left} s</b>.
+          </>
+        )}
       </p>
       <div className="flex shrink-0 gap-2">
-        {!kept && <Button size="sm" variant="secondary" onClick={() => setKept(true)}>Keep going</Button>}
-        <Button size="sm" variant="ghost" className="text-background hover:bg-background/10 hover:text-background" onClick={() => { fired.current = true; onSubmit(); }}>Submit now</Button>
+        {!kept && (
+          <Button size="sm" variant="secondary" onClick={() => setKept(true)}>
+            Keep going
+          </Button>
+        )}
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-background hover:bg-background/10 hover:text-background"
+          onClick={() => {
+            fired.current = true;
+            onSubmit();
+          }}
+        >
+          Submit now
+        </Button>
       </div>
     </div>
   );
@@ -82,9 +124,11 @@ export function useLeaveConfirmation(active: boolean) {
       return false;
     }
     if (!active) return false;
-    return currentLocation.pathname !== nextLocation.pathname ||
+    return (
+      currentLocation.pathname !== nextLocation.pathname ||
       currentLocation.search !== nextLocation.search ||
-      currentLocation.hash !== nextLocation.hash;
+      currentLocation.hash !== nextLocation.hash
+    );
   });
   const proceeding = useRef(false);
 
@@ -100,7 +144,9 @@ export function useLeaveConfirmation(active: boolean) {
       proceeding.current = true;
       blocker.proceed();
     },
-    allowNextNavigation: () => { allowNextNavigation.current = true; },
+    allowNextNavigation: () => {
+      allowNextNavigation.current = true;
+    },
   };
 }
 
@@ -112,7 +158,13 @@ export function NotSure({ on, onChange }: { on: boolean; onChange: (v: boolean) 
   const [enabled] = usePref("notSure", true);
   if (!enabled) return null;
   return (
-    <Button variant="ghost" size="sm" aria-pressed={on} onClick={() => onChange(!on)} className={cn(on && "bg-mark/10 text-mark hover:bg-mark/15")}>
+    <Button
+      variant="ghost"
+      size="sm"
+      aria-pressed={on}
+      onClick={() => onChange(!on)}
+      className={cn(on && "bg-mark/10 text-mark hover:bg-mark/15")}
+    >
       {on && <Check aria-hidden />}Not sure
     </Button>
   );
@@ -130,9 +182,7 @@ export function ErrorCause({ src }: { src: string }) {
   const pick = (c: Cause) => {
     update((st) => {
       const x = st.errors.find((y) => y.id === e.id);
-      if (!x || x.cause === c) return;
-      if (x.cause && !x.causeWas) x.causeWas = x.cause;
-      x.cause = c;
+      if (x) correctCause(x, c);
     });
     setSaved(true);
   };
@@ -140,27 +190,45 @@ export function ErrorCause({ src }: { src: string }) {
     <div className="flex flex-col gap-2">
       <p className="text-base">
         <span className="text-success">In your Error log.</span> Why did you miss it?
-        {saved && <span className="ml-2 text-sm text-muted-foreground" role="status">Saved.</span>}
+        {saved && (
+          <span className="ml-2 text-sm text-muted-foreground" role="status">
+            Saved.
+          </span>
+        )}
       </p>
-      <ToggleGroup type="single" value={e.cause ?? ""} onValueChange={(v) => v && pick(v as Cause)} aria-label="Why did you miss it" className="flex flex-wrap justify-start gap-2">
-        {CAUSE_IDS.map((c) => (
-          <ToggleGroupItem key={c} value={c} className="min-h-11 flex-none rounded-md bg-secondary px-3.5 text-base data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:ring-1 data-[state=on]:ring-inset data-[state=on]:ring-primary/40">
-            {CAUSES[c]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <Chips
+        label="Why did you miss it"
+        value={e.cause ?? ""}
+        onChange={pick}
+        options={CAUSE_IDS.map((c) => [c, CAUSES[c]] as const)}
+      />
     </div>
   );
 }
 
 /** The practice clock. It ticks on its own, so the passage and the questions do not redraw every second. */
-export function ElapsedTimer({ startAt, target, onClick, title }: { startAt: number; target: number; onClick?: () => void; title?: string }) {
+export function ElapsedTimer({
+  startAt,
+  target,
+  onClick,
+  title,
+}: {
+  startAt: number;
+  target: number;
+  onClick?: () => void;
+  title?: string;
+}) {
   const secs = useElapsed(true, startAt);
-  return <Timer over={secs > target} onClick={onClick} title={title}><Tnum>{`${fmtSecs(secs)} / ${fmtSecs(target)}`}</Tnum></Timer>;
+  return (
+    <Timer over={secs > target} onClick={onClick} title={title}>
+      <Tnum>{`${fmtSecs(secs)} / ${fmtSecs(target)}`}</Tnum>
+    </Timer>
+  );
 }
 
 const ReportForm = lazy(() => import("../../components/ReportForm"));
-const reportClass = "relative w-fit text-sm text-muted-foreground underline after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] underline-offset-4 hover:text-foreground";
+const reportClass =
+  "relative w-fit text-sm text-muted-foreground underline after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] underline-offset-4 hover:text-foreground";
 
 /**
  * "Report a problem" for one question (F39). item is its redo key (rc:<set>:<n>, a VA key, cr:<id>). With the API
@@ -169,10 +237,28 @@ const reportClass = "relative w-fit text-sm text-muted-foreground underline afte
 export function ReportLink({ what, item }: { what: string; item: string }) {
   const [open, setOpen] = useState(false);
   if (!API_ENABLED) {
-    return <a className={reportClass} href={reportUrl(what, window.location.href)} target="_blank" rel="noopener noreferrer">Report a problem with this question</a>;
+    return (
+      <a className={reportClass} href={reportUrl(what, window.location.href)} target="_blank" rel="noopener noreferrer">
+        Report a problem with this question
+      </a>
+    );
   }
-  if (open) return <Suspense fallback={null}><ReportForm what={what} item={item} onClose={() => setOpen(false)} /></Suspense>;
-  return <button type="button" className={cn(reportClass, "cursor-pointer text-left")} aria-expanded={false} onClick={() => setOpen(true)}>Report a problem with this question</button>;
+  if (open)
+    return (
+      <Optional instead={<LoadFailed />}>
+        <ReportForm what={what} item={item} onClose={() => setOpen(false)} />
+      </Optional>
+    );
+  return (
+    <button
+      type="button"
+      className={cn(reportClass, "cursor-pointer text-left")}
+      aria-expanded={false}
+      onClick={() => setOpen(true)}
+    >
+      Report a problem with this question
+    </button>
+  );
 }
 
 /** The sticky bar on top of every practice screen: what you are doing, the clock, and the main action. */
@@ -180,7 +266,12 @@ export function PlayerBar({ kicker, title, children }: { kicker: ReactNode; titl
   // Below the phone header on the site; the extension's side panel has no fixed header, so it sticks to the top.
   const panel = useInPanel();
   return (
-    <div className={cn("sticky z-30 bleed-gutter flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-background/95 px-gutter py-3 backdrop-blur-sm", panel ? "top-0" : "top-14 lg:top-0")}>
+    <div
+      className={cn(
+        "sticky z-30 bleed-gutter flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-background/95 px-gutter py-3 backdrop-blur-sm",
+        panel ? "top-0" : "top-14 lg:top-0",
+      )}
+    >
       <div className="flex min-w-0 flex-col">
         <span className="text-sm text-muted-foreground">{kicker}</span>
         <h1 className="truncate text-heading font-semibold">{title}</h1>
@@ -191,56 +282,102 @@ export function PlayerBar({ kicker, title, children }: { kicker: ReactNode; titl
 }
 
 /** The clock in a practice bar. Turns red when the target time is passed. */
-export function Timer({ children, over, onClick, title }: { children: ReactNode; over?: boolean; onClick?: () => void; title?: string }) {
-  const cls = cn("inline-flex h-9 items-center rounded-md bg-card px-3 text-base font-semibold", over && "bg-danger-soft text-danger");
-  return onClick ? <button type="button" className={cls} onClick={onClick} title={title}>{children}</button> : <span className={cls} role="timer">{children}</span>;
+export function Timer({
+  children,
+  over,
+  onClick,
+  title,
+}: {
+  children: ReactNode;
+  over?: boolean;
+  onClick?: () => void;
+  title?: string;
+}) {
+  const cls = cn(
+    "inline-flex h-9 items-center rounded-md bg-card px-3 text-base font-semibold",
+    over && "bg-danger-soft text-danger",
+  );
+  return onClick ? (
+    <button type="button" className={cls} onClick={onClick} title={title}>
+      {children}
+    </button>
+  ) : (
+    <span className={cls} role="timer">
+      {children}
+    </span>
+  );
 }
 
 /** One answer choice while a question is open. */
-export function Choice({ mark, checked, onClick, children, className }: { mark: ReactNode; checked: boolean; onClick: () => void; children: ReactNode; className?: string }) {
+export function Choice({
+  mark,
+  checked,
+  onClick,
+  children,
+  className,
+}: {
+  mark: ReactNode;
+  checked: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <button type="button" role="radio" aria-checked={checked} onClick={onClick}
-      className={cn("grid w-full grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-3 rounded-lg bg-card px-4 py-3.5 text-left text-base ring-1 ring-inset ring-border transition-colors hover:ring-primary/60",
-        checked && "bg-accent ring-2 ring-primary hover:ring-primary", className)}>
-      <span className={cn("grid size-7 place-items-center rounded-full bg-secondary text-sm font-semibold", checked && "bg-primary text-primary-foreground")}>{mark}</span>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      onClick={onClick}
+      className={cn(
+        "grid w-full grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-3 rounded-lg bg-card px-4 py-3.5 text-left text-base ring-1 ring-inset ring-border transition-colors hover:ring-primary/60",
+        checked && "bg-accent ring-2 ring-primary hover:ring-primary",
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "grid size-7 place-items-center rounded-full bg-secondary text-sm font-semibold",
+          checked && "bg-primary text-primary-foreground",
+        )}
+      >
+        {mark}
+      </span>
       <span className="pt-0.5">{children}</span>
     </button>
   );
 }
 
-const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-
-/**
- * The options of one question. Like native radio buttons: Tab lands on the picked option
- * (or the first), and the arrow keys move to the next option and pick it.
- */
-export function ChoiceGroup({ label, className, plain, children }: { label: string; className?: string; /** Nothing left to choose: the options stay, no longer as radio buttons. */ plain?: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const radios = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])];
-  useEffect(() => {
-    const r = radios();
-    const on = Math.max(0, r.findIndex((x) => x.getAttribute("aria-checked") === "true"));
-    r.forEach((x, i) => { x.tabIndex = i === on ? 0 : -1; });
-  });
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = STEP[e.key];
-    const r = radios(), i = r.indexOf(document.activeElement as HTMLElement);
-    if (!step || i < 0) return;
-    e.preventDefault();
-    const next = r[(i + step + r.length) % r.length];
-    next.focus();
-    next.click();
-  };
-  return <div ref={ref} role={plain ? "group" : "radiogroup"} aria-label={label} className={cn("flex flex-col gap-2.5", className)} onKeyDown={onKeyDown}>{children}</div>;
-}
-
 /** One answer choice after marking: green for the answer, red for a wrong pick, with the reason in full ink. */
-export function ReviewChoice({ mark, state, children, why, tags }: { mark: ReactNode; state: "right" | "wrong" | "plain"; children: ReactNode; why?: ReactNode; tags?: ReactNode }) {
+export function ReviewChoice({
+  mark,
+  state,
+  children,
+  why,
+  tags,
+}: {
+  mark: ReactNode;
+  state: "right" | "wrong" | "plain";
+  children: ReactNode;
+  why?: ReactNode;
+  tags?: ReactNode;
+}) {
   return (
-    <li className={cn("grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-3 rounded-lg bg-card px-4 py-3.5 text-base",
-      state === "right" && "bg-success-soft", state === "wrong" && "bg-danger-soft")}>
-      <span className={cn("grid size-7 place-items-center rounded-full bg-secondary text-sm font-semibold",
-        state === "right" && "bg-success text-white", state === "wrong" && "bg-danger text-white")}>{mark}</span>
+    <li
+      className={cn(
+        "grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-3 rounded-lg bg-card px-4 py-3.5 text-base",
+        state === "right" && "bg-success-soft",
+        state === "wrong" && "bg-danger-soft",
+      )}
+    >
+      <span
+        className={cn(
+          "grid size-7 place-items-center rounded-full bg-secondary text-sm font-semibold",
+          state === "right" && "bg-success text-white",
+          state === "wrong" && "bg-danger text-white",
+        )}
+      >
+        {mark}
+      </span>
       <span className="flex flex-col gap-1.5 pt-0.5">
         <span>{children}</span>
         {why && <span className="text-base text-foreground/80">{why}</span>}
@@ -259,17 +396,45 @@ export type Cell = "unseen" | "open" | "done" | "marked" | "doneMarked" | "right
 export function QuestionNav({ cur, n, onGo }: { cur: number; n: number; onGo: (i: number) => void }) {
   return (
     <nav aria-label="Questions" className="flex items-center justify-between gap-3 border-t border-border/70 pt-4">
-      <Button variant="secondary" size="sm" disabled={cur === 0} onClick={() => onGo(cur - 1)}><ChevronLeft data-icon="inline-start" />Previous</Button>
-      <span className="text-sm text-muted-foreground tabular-nums" aria-live="polite">Question {cur + 1} of {n}</span>
-      <Button variant="secondary" size="sm" disabled={cur >= n - 1} onClick={() => onGo(cur + 1)}>Next<ChevronRight data-icon="inline-end" /></Button>
+      <Button variant="secondary" size="sm" disabled={cur === 0} onClick={() => onGo(cur - 1)}>
+        <ChevronLeft data-icon="inline-start" />
+        Previous
+      </Button>
+      <span className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+        Question {cur + 1} of {n}
+      </span>
+      <Button variant="secondary" size="sm" disabled={cur >= n - 1} onClick={() => onGo(cur + 1)}>
+        Next
+        <ChevronRight data-icon="inline-end" />
+      </Button>
     </nav>
   );
 }
 
-export function PaletteCell({ n, state, current, onClick, label, className }: { n: number; state: Cell; current?: boolean; onClick: () => void; label: string; className?: string }) {
+/** One question in the palette, in the colour of its state. */
+export function PaletteCell({
+  n,
+  state,
+  current,
+  onClick,
+  label,
+  className,
+}: {
+  n: number;
+  state: Cell;
+  current?: boolean;
+  onClick: () => void;
+  label: string;
+  className?: string;
+}) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} aria-current={current || undefined}
-      className={cn("relative grid h-10 min-w-10 place-items-center rounded-md bg-card px-2 text-sm font-semibold tabular-nums ring-1 ring-inset ring-border transition-colors hover:ring-primary",
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-current={current || undefined}
+      className={cn(
+        "relative grid h-10 min-w-10 place-items-center rounded-md bg-card px-2 text-sm font-semibold tabular-nums ring-1 ring-inset ring-border transition-colors hover:ring-primary",
         state === "open" && "text-danger ring-danger/60",
         (state === "done" || state === "doneMarked") && "bg-success-soft text-success ring-success/50",
         state === "marked" && "bg-mark/10 text-mark ring-mark/60",
@@ -277,9 +442,13 @@ export function PaletteCell({ n, state, current, onClick, label, className }: { 
         state === "wrong" && "bg-danger text-white ring-danger",
         state === "blank" && "bg-secondary text-muted-foreground ring-transparent",
         current && "ring-2 ring-primary ring-offset-2 ring-offset-background",
-        className)}>
+        className,
+      )}
+    >
       {n}
-      {(state === "marked" || state === "doneMarked") && <span className="absolute top-1 right-1 size-1.5 rounded-full bg-mark" aria-hidden />}
+      {(state === "marked" || state === "doneMarked") && (
+        <span className="absolute top-1 right-1 size-1.5 rounded-full bg-mark" aria-hidden />
+      )}
     </button>
   );
 }
@@ -291,56 +460,80 @@ const ReminderOffer = lazy(() => import("../../components/Reminders").then((m) =
  * A score with its parts, shown after a set or a test. On arrival the score counts up from 0 and the parts follow one
  * by one (D41); the final text is in the page from the start, so a screen reader and a slow phone read it as is.
  */
-export function ScoreCard({ score, of, unit, parts, children }: { score: ReactNode; of?: ReactNode; unit?: string; parts: [string, ReactNode][]; children?: ReactNode }) {
+export function ScoreCard({
+  score,
+  of,
+  unit,
+  parts,
+  children,
+}: {
+  score: ReactNode;
+  of?: ReactNode;
+  unit?: string;
+  parts: [string, ReactNode][];
+  children?: ReactNode;
+}) {
   const card = useRef<HTMLDivElement>(null);
   const num = typeof score === "string" || typeof score === "number" ? /^([+−-]?)(\d+)$/.exec(String(score)) : null;
-  useGsap(card, (gsap, el) => {
-    gsap.from(el.querySelectorAll("[data-part]"), { opacity: 0, y: 8, duration: 0.4, stagger: 0.08, delay: 0.15, ease: "power2.out" });
-    const out = el.querySelector<HTMLElement>("[data-score]");
-    if (!num || !out || +num[2] === 0) return;
-    const n = +num[2], o = { v: 0 };
-    gsap.to(o, {
-      v: n, duration: Math.min(1.1, 0.4 + n / 50), ease: "power2.out",
-      onUpdate: () => { const v = Math.round(o.v); out.textContent = (v ? num[1] : "") + v; },
-      onComplete: () => { out.textContent = num[0]; },
-    });
-  }, [String(score)]);
+  useGsap(
+    card,
+    (gsap, el) => {
+      gsap.from(el.querySelectorAll("[data-part]"), {
+        opacity: 0,
+        y: 8,
+        duration: 0.4,
+        stagger: 0.08,
+        delay: 0.15,
+        ease: "power2.out",
+      });
+      const out = el.querySelector<HTMLElement>("[data-score]");
+      if (!num || !out || +num[2] === 0) return;
+      const n = +num[2],
+        o = { v: 0 };
+      gsap.to(o, {
+        v: n,
+        duration: Math.min(1.1, 0.4 + n / 50),
+        ease: "power2.out",
+        onUpdate: () => {
+          const v = Math.round(o.v);
+          out.textContent = (v ? num[1] : "") + v;
+        },
+        onComplete: () => {
+          out.textContent = num[0];
+        },
+      });
+    },
+    [typeof score === "string" || typeof score === "number" ? score : ""],
+  );
   return (
     <div ref={card} className="flex flex-col gap-5 rounded-lg bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
         <p className="flex items-baseline gap-1.5">
-          <span data-score className="text-[3rem] leading-none font-bold tracking-tight tabular-nums">{score}</span>
+          <span data-score className="text-[3rem] leading-none font-bold tracking-tight tabular-nums">
+            {score}
+          </span>
           {of != null && <span className="text-heading text-muted-foreground">/ {of}</span>}
           {unit && <span className="text-heading text-muted-foreground">{unit}</span>}
         </p>
         <dl className="flex flex-wrap gap-x-8 gap-y-2">
-          {parts.map(([k, v]) => <div key={k} data-part className="flex flex-col"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="text-heading font-semibold">{typeof v === "string" || typeof v === "number" ? <Tnum>{String(v)}</Tnum> : v}</dd></div>)}
+          {parts.map(([k, v]) => (
+            <div key={k} data-part className="flex flex-col">
+              <dt className="text-sm text-muted-foreground">{k}</dt>
+              <dd className="text-heading font-semibold">
+                {typeof v === "string" || typeof v === "number" ? <Tnum>{String(v)}</Tnum> : v}
+              </dd>
+            </div>
+          ))}
         </dl>
       </div>
       {children}
-      {API_ENABLED && <Suspense fallback={null}><ReminderOffer /></Suspense>}
+      {API_ENABLED && (
+        <Optional>
+          <ReminderOffer />
+        </Optional>
+      )}
       <KeepHint />
     </div>
-  );
-}
-
-/** "Submit this set?" and similar: a real dialog instead of a box in the page. */
-export function Confirm({ open, onOpenChange, title, children, action, onAction, cancel = "Keep going", danger, actionClassName }: {
-  open: boolean; onOpenChange: (o: boolean) => void; title: string; children: ReactNode; action: string; onAction: () => void; cancel?: string; danger?: boolean; actionClassName?: string;
-}) {
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-heading">{title}</AlertDialogTitle>
-          <AlertDialogDescription>{children}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{cancel}</AlertDialogCancel>
-          <AlertDialogAction onClick={onAction} className={cn(danger && "bg-danger text-white hover:bg-danger/90", actionClassName)}>{action}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }
 
@@ -379,11 +572,21 @@ export function useShownAttempt<T extends { id: string }>(list: T[], initial: st
     const t = setTimeout(() => setId(null), 1500);
     return () => clearTimeout(t);
   }, [waiting]);
-  useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
   /** `drop` lists address parameters that only meant "start a new attempt" (RC's retake seed n). */
   const finish = (next: string, drop: string[] = []) => {
     setId(next);
-    setSp((p) => { const q = new URLSearchParams(p); q.set("review", next); drop.forEach((k) => q.delete(k)); return q; }, { replace: true });
+    setSp(
+      (p) => {
+        const q = new URLSearchParams(p);
+        q.set("review", next);
+        drop.forEach((k) => q.delete(k));
+        return q;
+      },
+      { replace: true },
+    );
   };
   return { attempt, waiting, finish, retake: () => setId(null) };
 }
@@ -403,33 +606,83 @@ export function awayText(secs: number): string {
  * 30 minutes the student chose to carry on after, so the attempt is saved as interrupted and its time is not counted.
  * cleared: when a draft dropped for being a day old was last saved.
  */
-export interface Resume { gap?: number; away?: number; cleared?: number }
+export interface Resume {
+  gap?: number;
+  away?: number;
+  cleared?: number;
+}
+
+/** Each step puts new buttons where the last ones were, so the second half of a double click must not answer the next step. */
+export const once = (go: () => void) => (e: MouseEvent) => {
+  if (e.detail < 2) go();
+};
+
+/** What happens to a set left half done, said when the student leaves it (D83). */
+export const LeaveNote = ({ kept }: { kept: string }) => (
+  <>
+    Your answers, {kept} are saved. The timer pauses while you are away. Back within {AWAY_MS / 60_000} minutes, you
+    carry on; after longer, you choose to start fresh or carry on with this set's time not counted. Unfinished sets keep
+    for a day.
+  </>
+);
 
 /**
  * The door to a practice set (D83, docs/design/resume-and-quick-pick.md). Back within 30 minutes, the set carries on.
  * After longer, it asks first: Start fresh gives an honest time and a clean attempt; Continue brings the work back and
  * the attempt is saved as interrupted. The set's player mounts only after the choice, so it reads the draft as chosen.
  */
-export function ComeBack({ draftKey, kicker, title, width, children }: { draftKey: string; kicker: ReactNode; title: ReactNode; width?: "wide" | "read"; children: (r: Resume) => ReactNode }) {
+export function ComeBack({
+  draftKey,
+  kicker,
+  title,
+  width,
+  children,
+}: {
+  draftKey: string;
+  kicker: ReactNode;
+  title: ReactNode;
+  width?: "wide" | "read";
+  children: (r: Resume) => ReactNode;
+}) {
   const [open] = useState((): { ask: boolean; r: Resume } => {
-    const d = readDraftAt(draftKey), now = Date.now();
-    if (!d) { const cleared = peekCleared(draftKey); return { ask: false, r: cleared ? { cleared } : {} }; }
+    const d = readDraftAt(draftKey),
+      now = Date.now();
+    if (!d) {
+      const cleared = peekCleared(draftKey);
+      return { ask: false, r: cleared ? { cleared } : {} };
+    }
     const gap = Math.max(0, (now - d.at) / 1000);
     return { ask: comeBack(d.at, now) === "ask", r: { gap, ...(d.away ? { away: d.away } : {}) } };
   });
   const [r, setR] = useState<Resume | null>(open.ask ? null : open.r);
-  useEffect(() => { if (open.r.cleared) dropCleared(draftKey); }, [draftKey, open.r.cleared]);
+  useEffect(() => {
+    if (open.r.cleared) dropCleared(draftKey);
+  }, [draftKey, open.r.cleared]);
   if (r) return children(r);
   const gap = open.r.gap ?? 0;
   return (
     <Page width={width} className="gap-6 lg:gap-8">
       <PlayerBar kicker={kicker} title={title} />
       <section aria-labelledby="come-back" className="flex flex-col gap-4 rounded-2xl bg-card p-6 sm:p-8">
-        <h2 id="come-back" className="text-heading font-semibold">You left this set {awayText(gap)} ago</h2>
-        <p className="measure text-base text-foreground/85">Starting fresh gives you an honest time and a clean attempt. If you carry on, your answers count as usual, but this set's time is left out of your time figures.</p>
+        <h2 id="come-back" className="text-heading font-semibold">
+          You left this set {awayText(gap)} ago
+        </h2>
+        <p className="measure text-base text-foreground/85">
+          Starting fresh gives you an honest time and a clean attempt. If you carry on, your answers count as usual, but
+          this set's time is left out of your time figures.
+        </p>
         <div className="flex flex-wrap gap-2 pt-1">
-          <Button onClick={() => { writeDraft(draftKey, null); setR({}); }}>Start fresh</Button>
-          <Button variant="secondary" onClick={() => setR({ gap, away: addAway(draftKey, gap) })}>Continue where I stopped</Button>
+          <Button
+            onClick={() => {
+              writeDraft(draftKey, null);
+              setR({});
+            }}
+          >
+            Start fresh
+          </Button>
+          <Button variant="secondary" onClick={() => setR({ gap, away: addAway(draftKey, gap) })}>
+            Continue where I stopped
+          </Button>
         </div>
       </section>
     </Page>
@@ -439,17 +692,27 @@ export function ComeBack({ draftKey, kicker, title, width, children }: { draftKe
 /** The line above a set that came back: how long the timer paused, a break that keeps its time out, or a draft cleared. */
 export function ResumeNote({ r, restored, onRestart }: { r: Resume; restored: boolean; onRestart?: () => void }) {
   let text: ReactNode = null;
-  if (restored && r.away) text = <>Your answers are back. You took a break of {awayText(r.away)}, so this set's time will not be counted.</>;
+  if (restored && r.away)
+    text = <>Your answers are back. You took a break of {awayText(r.away)}, so this set's time will not be counted.</>;
   else if (restored && r.gap !== undefined) text = <>Your answers are back. The timer paused for {awayText(r.gap)}.</>;
   else if (!restored && r.cleared) {
     const days = diffDays(iso(new Date(r.cleared)), todayIso());
-    text = <>Your unfinished attempt from {days === 1 ? "yesterday" : mediumDate(iso(new Date(r.cleared)))} was cleared: an unfinished set keeps for a day.</>;
+    text = (
+      <>
+        Your unfinished attempt from {days === 1 ? "yesterday" : mediumDate(iso(new Date(r.cleared)))} was cleared: an
+        unfinished set keeps for a day.
+      </>
+    );
   }
   if (!text) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-card px-4 py-3">
       <p className="text-sm text-muted-foreground">{text}</p>
-      {restored && onRestart && <Button variant="ghost" size="sm" onClick={onRestart}>Start over</Button>}
+      {restored && onRestart && (
+        <Button variant="ghost" size="sm" onClick={onRestart}>
+          Start over
+        </Button>
+      )}
     </div>
   );
 }
@@ -460,5 +723,9 @@ export const timeShown = (a: { secs: number; away?: number }, over = false): Rea
 
 /** Under a score card: why an interrupted attempt has no time. */
 export function BreakNote({ away }: { away?: number }) {
-  return away ? <p className="text-base text-muted-foreground">You took a break of {awayText(away)} in this set, so its time is not counted.</p> : null;
+  return away ? (
+    <p className="text-base text-muted-foreground">
+      You took a break of {awayText(away)} in this set, so its time is not counted.
+    </p>
+  ) : null;
 }

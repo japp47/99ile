@@ -6,8 +6,13 @@ import { applyAutoTicks, autoTicks, siteWork, wanted } from "./auto";
 import { buildDay, budgetFor } from "./engine";
 
 const d = "2026-11-04"; // a Foundation Wednesday
-const fresh = () => { const st = blankState(); st.since = d; return st; };
-const blocks = (st: ReturnType<typeof blankState>, sec: "varc" | "dilr") => buildDay(SECTION_BY_ID[sec], st, d, budgetFor(SECTION_BY_ID[sec], st, d), { today: d });
+const fresh = () => {
+  const st = blankState();
+  st.since = d;
+  return st;
+};
+const blocks = (st: ReturnType<typeof blankState>, sec: "varc" | "dilr") =>
+  buildDay(SECTION_BY_ID[sec], st, d, budgetFor(SECTION_BY_ID[sec], st, d), { today: d });
 
 describe("blocks that tick themselves from work on the site (D57)", () => {
   it("reads how many a block asks for from its name", () => {
@@ -26,7 +31,13 @@ describe("blocks that tick themselves from work on the site (D57)", () => {
     const ticked = autoTicks(st, d).map((x) => x.b.id);
     expect(ticked).toContain("rc1");
     expect(ticked).toContain("lrset");
-    expect(siteWork(blocks(st, "varc").find((b) => b.id === "rc1")!, st, d)).toBe("RC set, 3 of 4 right");
+    expect(
+      siteWork(
+        blocks(st, "varc").find((b) => b.id === "rc1")!,
+        st,
+        d,
+      ),
+    ).toBe("RC set, 3 of 4 right");
   });
   it("never ticks a catch-up: one RC set covers today's RC block, not the missed day's too", () => {
     const st = fresh();
@@ -47,12 +58,22 @@ describe("blocks that tick themselves from work on the site (D57)", () => {
     const drill = { id: "drill", name: "Clue translator", go: "/practice/clues" };
     st.lrDrills.push({ id: "x", d, kind: "mcc", items: [{ k: "a", ok: true }], secs: 60 });
     expect(siteWork(drill, st, d)).toBeNull();
-    st.lrDrills.push({ id: "y", d, kind: "clue", items: [{ k: "a", ok: true }, { k: "b", ok: false }], secs: 60 });
+    st.lrDrills.push({
+      id: "y",
+      d,
+      kind: "clue",
+      items: [
+        { k: "a", ok: true },
+        { k: "b", ok: false },
+      ],
+      secs: 60,
+    });
     expect(siteWork(drill, st, d)).toBe("1 of 2 right");
   });
   it("ticks the DI block on a DI set and the LR block on an LR set, never one set for both (D82)", () => {
     const st = fresh();
-    const lr = { id: "lrset", name: "LR set of the day", go: "lr-next" }, di = { id: "diset", name: "DI set of the day", go: "di-next" };
+    const lr = { id: "lrset", name: "LR set of the day", go: "lr-next" },
+      di = { id: "diset", name: "DI set of the day", go: "di-next" };
     st.lrAttempts.push({ id: "p", d, set: "di-port-cargo", ans: [0, 1, 2, 3, 4], c: 3, w: 1, secs: 600, updatedAt: 1 });
     expect(siteWork(di, st, d)).toBe("DI set, 8 of 15");
     expect(siteWork(lr, st, d)).toBeNull();
@@ -85,7 +106,14 @@ describe("one-time setup per phase (D57)", () => {
     for (const sec of SECTIONS) {
       if (!sec.setup) continue;
       const { resources } = await sec.resources!();
-      Object.values(sec.setup).flat().forEach((id) => expect(resources.some((r) => r.id === id), `${sec.id} ${id}`).toBe(true));
+      Object.values(sec.setup)
+        .flat()
+        .forEach((id) =>
+          expect(
+            resources.some((r) => r.id === id),
+            `${sec.id} ${id}`,
+          ).toBe(true),
+        );
     }
   });
 });

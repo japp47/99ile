@@ -2,7 +2,7 @@
 
 Checks that the spec (`docs/feature.md`), the plan (`docs/plan.md`, `docs/architecture.md`) and the code agree, before the next step is built.
 Redo this check at the start of each step; add findings at the top of section 3 with the date.
-Last updated 27 Dec 2026 (Hold or Switch redesigned and put in the menu: A222, D133, D134; Hold or Switch, the home page's bar and hero: A218 to A221, D127 to D132; before it the same day, the live-site audit and fixes: A207 to A217, D122 to D126). Before that, 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built); 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
+Last updated 27 Dec 2026 (the whole repository reviewed: A223 to A236, D135 to D141, `docs/code-standards.md`; Hold or Switch redesigned and put in the menu: A222, D133, D134; Hold or Switch, the home page's bar and hero: A218 to A221, D127 to D132; before it the same day, the live-site audit and fixes: A207 to A217, D122 to D126). Before that, 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built); 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
 
 ---
 
@@ -76,6 +76,40 @@ The research is a product review (sections 1 to 8), a backend plan, and a note o
 Thinking practice (Arcade, Manager Lab, DILR and Quant ideas), community, and reminders. **Adopted** as F56 to F78 with these changes: CAT Coach first, nothing moves DILR or Quant; the Arcade is one daily puzzle in four DILR-like kinds, generated and proved unique by code; Manager Lab becomes the manager track after CAT 2027, in two seasons (getting in, then ready for the MBA), with PI, GD and MBA-ready basics added; community starts from discussions under our own questions with a spoiler gate, then the doubt forum, then private groups, public communities last; reminders go to the inbox first and web push only where it works. **Not adopted:** Sudoku and chess, direct messages, a social feed, image uploads at first, public communities at launch, more than one reminder a day.
 
 ## 3. Consistency check: spec vs plan vs code
+
+### 27 Dec 2026, the whole repository reviewed (D135 to D141; rules in `docs/code-standards.md`)
+Six reviews: structure, React, saved work and sync, security, current practice, and speed. Each finding below was checked in the code before it was changed.
+
+| # | Finding | Impact | Fix (where) |
+|---|---|---|---|
+| A223 | A saved copy that could not be read was replaced by an empty one, and with sync on the empty one counted as deletions | One damaged save could erase a student's work on every device | The copy is put aside whole and the student is told; rows lost, not deleted, come back from the server (`lib/tabs.ts`, `lib/sync/ledger.ts` `reconcile`, `SaveNotice.tsx`) |
+| A224 | A full or blocked storage failed in silence | Work was lost on closing the tab | A notice on every page, and a message when it is out of sight (`SaveNotice.tsx`) |
+| A225 | A newly linked phone could send the site's default settings over the student's own; a tab from before an update could drop what a newer one had saved | Times and targets changed by themselves | Untouched defaults count as old; unknown fields and kinds are carried along (`records.ts`, `ledger.ts`, `state.ts`) |
+| A226 | A sectional left open past its time could be handed in twice, and an error in one part of a page took the whole site down | A test counted twice; a blank site for a small fault | One hand-in per paper; parts have their own boundary and pages show errors inside the layout (`Sectional.tsx`, `Optional.tsx`, `App.tsx`) |
+| A227 | React Router 6, Vite 5 and Vitest 2 had known advisories and no more fixes | Open advisories in the site's own code path | Router 7.18, Vite 7, Vitest 5, TypeScript 6; `npm audit` reports none (D135) |
+| A228 | No lint and no formatter; three kinds of code style | Reviews spent on spacing; real faults (missing effect inputs, unhandled promises) unseen | Prettier and ESLint, both in CI (D136) |
+| A229 | The server's per-address limits counted single IPv6 addresses; the page counter took any number of names; push addresses were not checked | Limits that limit nobody; a table anyone could fill | /64 networks, a daily cap, a list of push services (`reqinfo.go`, `usage.go`, `webpush.go`) |
+| A230 | The article cache was keyed by the text alone, while the title also reached the model | One reader's title could shape what the next reader saw | The title is part of the key (`ai/article.go`). Sets made before are made once more |
+| A231 | The return page after sign-in was checked by its first letters | An address with a tab in it could lead off the site | One rule, on both sides, with tests (`safeNext`) |
+| A232 | After its placeholder shows, React holds lazy code back for up to 300 ms, on every first page, the menu and search | A third of a second lost on each | `lib/pageLoad.tsx` (D138) |
+| A233 | Every deploy made each student's browser download all 236 files (2 MB) again | Data on a phone plan, for a one-line fix | Files with the same hashed name are kept (D139) |
+| A234 | Today built the whole year's history to describe one day, on every tick | A slow tick after months of use | `historyDay` (`practice/history.ts`) |
+| A235 | Search could say "Searching…" for good when closed and opened quickly | Search looked broken | One status instead of three flags (`SearchPalette.tsx`) |
+| A236 | Toasts covered the phone's tab bar, with 12 and 13px text | Broke the site's own type and tap rules | `ui/sonner.tsx` |
+
+**D135.** Versions move to the newest line that still gets fixes and that the other tools support, not to the newest one. So: Router 7 (not 8), Vite 7 (not 8), TypeScript 6 (typescript-eslint does not support 7 yet). React stays at 19.1.1; when it moves, measure A232 again.
+
+**D136.** Prettier formats, ESLint finds faults, and CI refuses a change that fails either. No warnings: a rule is an error or it is off, with the reason in `eslint.config.js`. The React Compiler's rules are off, because the site does not use the compiler.
+
+**D137.** Every page is opened by a test, as a new student and as one with practice behind them (`src/test/pages.tsx`). A new page is added to its list.
+
+**D138.** On arrival a page's code is waited for by the page itself, not by React's `lazy`; moving between pages still keeps the old page until the new one is ready. Measured on a phone-sized Chrome slowed four times: fast 4G 1148 to 956 ms (Today), 1148 to 876 (Practice), 1248 to 988 (Hold or Switch), 1292 to 1040 (an RC set); slow 4G 92 to 268 ms sooner. The menu opens in 120 ms instead of 414, search in 269 instead of 434.
+
+**D139.** The service worker keeps a file from the version before when its name (with its hash) is the same and it is not a page in place of code (D117 holds: `pwa/sw.test.ts`). The PDF and QR readers are no longer fetched ahead: both serve things that need the internet anyway.
+
+**D140.** Not done, waiting for a preview deployment: telling the browser in each page's HTML which files that page needs (`modulepreload` in `scripts/pages.ts`). On a test server that sends files in the browser's order it saved another 190 to 390 ms on slow 4G; on one that does not, the first paint came later. Check on Cloudflare first.
+
+**D141.** Considered and left: a state library (one context is enough, and nothing measured needs more), a form library, a schema library (`normalize()` is the schema, and is smaller), splitting long files that read well, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` (hundreds of edits for little; a branch of their own if ever).
 
 ### 27 Dec 2026, Hold or Switch, and the home page's bar and hero (D127 to D132; `docs/design/hold-or-switch.md`, `docs/content/hold-cases.md`)
 

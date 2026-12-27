@@ -11,12 +11,17 @@ function addMinutes(time: string, m: number): string {
 }
 
 /** Folds long lines and escapes text as RFC 5545 requires. */
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 const fold = (line: string) => (line.length > 73 ? line.match(/.{1,73}/g)!.join("\r\n ") : line);
 /** Now in UTC, as DTSTAMP must be: "20261017T170512Z". */
 const utcNow = () => new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 
-export interface Reminder { date: string; time: string; minutes: number; url: string }
+export interface Reminder {
+  date: string;
+  time: string;
+  minutes: number;
+  url: string;
+}
 
 export function reminderIcs({ date, time, minutes, url }: Reminder): string {
   const end = addMinutes(time, minutes);
@@ -44,7 +49,9 @@ export function reminderIcs({ date, time, minutes, url }: Reminder): string {
     "END:VEVENT",
     "END:VCALENDAR",
     "",
-  ].map(fold).join("\r\n");
+  ]
+    .map(fold)
+    .join("\r\n");
 }
 
 /** The same reminder as a Google Calendar "add event" link. */

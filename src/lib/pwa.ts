@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js").catch(() => { /* the site still works online */ });
+    navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js").catch(() => {
+      /* the site still works online */
+    });
   });
 }
 
@@ -26,25 +28,38 @@ const REPAIRED = "99ile-viewport-reload";
  */
 export function repairViewport() {
   if (typeof window === "undefined" || typeof matchMedia !== "function") return;
-  const wrong = () => wrongViewport(document.documentElement.clientWidth, screen.width, screen.height, matchMedia("(pointer: coarse)").matches);
+  const wrong = () =>
+    wrongViewport(
+      document.documentElement.clientWidth,
+      screen.width,
+      screen.height,
+      matchMedia("(pointer: coarse)").matches,
+    );
   const check = () => {
     if (!wrong()) return;
     const tag = document.querySelector('meta[name="viewport"]');
     const content = tag?.getAttribute("content");
-    if (tag && content) { tag.setAttribute("content", content + ", minimum-scale=1"); tag.setAttribute("content", content); }
+    if (tag && content) {
+      tag.setAttribute("content", content + ", minimum-scale=1");
+      tag.setAttribute("content", content);
+    }
     setTimeout(() => {
       if (!wrong()) return;
       try {
         // Not twice within a minute: a page that stays wide after a reload is not this bug, so it must never loop.
         if (Date.now() - Number(sessionStorage.getItem(REPAIRED) ?? 0) < 60_000) return;
         sessionStorage.setItem(REPAIRED, String(Date.now()));
-      } catch { return; }
+      } catch {
+        return;
+      }
       location.reload();
     }, 300);
   };
   check();
   // Coming back to a page kept in memory (back, or returning to the app) runs no scripts again.
-  window.addEventListener("pageshow", (e) => { if (e.persisted) check(); });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) check();
+  });
 }
 
 /** Chrome and Edge fire this when the site can be installed. Not in the DOM types yet. */
@@ -59,8 +74,15 @@ const notify = () => listeners.forEach((f) => f());
 
 // Listen from the start: the event can fire before any page that offers the button has mounted.
 if (typeof window !== "undefined") {
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e as InstallPrompt; notify(); });
-  window.addEventListener("appinstalled", () => { deferred = null; notify(); });
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e as InstallPrompt;
+    notify();
+  });
+  window.addEventListener("appinstalled", () => {
+    deferred = null;
+    notify();
+  });
 }
 
 /**
@@ -84,7 +106,9 @@ export function iosBrowser(ua = navigator.userAgent): IosBrowser {
 }
 
 const standalone = () =>
-  typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true);
+  typeof window !== "undefined" &&
+  (window.matchMedia?.("(display-mode: standalone)").matches ||
+    (navigator as { standalone?: boolean }).standalone === true);
 
 /** What the install section can offer on this device. */
 export function useInstall() {
@@ -92,7 +116,9 @@ export function useInstall() {
   useEffect(() => {
     const f = () => render((n) => n + 1);
     listeners.add(f);
-    return () => { listeners.delete(f); };
+    return () => {
+      listeners.delete(f);
+    };
   }, []);
   const ios = typeof navigator !== "undefined" && appleMobile();
   return {

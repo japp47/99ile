@@ -1,5 +1,5 @@
 import { Readability } from "@mozilla/readability";
-import { asParagraphs, locate, sentenceWith, withoutSite } from "./text";
+import { asParagraphs, locate, MAX_TEXT, sentenceWith, withoutSite } from "./text";
 
 /**
  * Runs in the student's tab, and only after their click (activeTab): reads the article or the selection, finds a
@@ -15,48 +15,79 @@ const MIN_SELECTION_WORDS = 30;
 
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const siteName = () =>
-  document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content?.trim() || location.hostname.replace(/^www\./, "");
-const pageTitle = () => withoutSite(
-  document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content?.trim() || document.querySelector("h1")?.textContent?.trim() || document.title,
-  location.hostname);
+  document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content?.trim() ||
+  location.hostname.replace(/^www\./, "");
+const pageTitle = () =>
+  withoutSite(
+    document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content?.trim() ||
+      document.querySelector("h1")?.textContent?.trim() ||
+      document.title,
+    location.hostname,
+  );
 
 /** The selection's blocks, as paragraphs; a selection inside one block comes back as itself. */
 function selectionText(sel: Selection): string {
   const box = document.createElement("div");
   for (let i = 0; i < sel.rangeCount; i++) box.appendChild(sel.getRangeAt(i).cloneContents());
-  const blocks = [...box.querySelectorAll(BLOCKS)].filter((b) => !b.querySelector(BLOCKS)).map((b) => b.textContent ?? "");
+  const blocks = [...box.querySelectorAll(BLOCKS)]
+    .filter((b) => !b.querySelector(BLOCKS))
+    .map((b) => b.textContent ?? "");
   return blocks.length > 1 ? asParagraphs(blocks) : asParagraphs(sel.toString().split(/\n+/));
 }
 
 function readArticle() {
   const sel = getSelection();
-  const chosen = sel && !sel.isCollapsed ? selectionText(sel) : "";
+  const chosen = sel && !sel.isCollapsed ? selectionText(sel).slice(0, MAX_TEXT) : "";
   const base = { title: pageTitle().slice(0, 200), site: siteName().slice(0, 100), link: location.href.slice(0, 500) };
   if (wordCount(chosen) >= MIN_SELECTION_WORDS) return { type: "article", ...base, text: chosen, selection: true };
   const doc = document.cloneNode(true) as Document;
   const art = new Readability(doc, { charThreshold: 300 }).parse();
-  if (!art?.content) return chosen ? { type: "article", ...base, text: chosen, selection: true } : { type: "unreadable" };
+  if (!art?.content)
+    return chosen ? { type: "article", ...base, text: chosen, selection: true } : { type: "unreadable" };
   // An inert document: nothing in it loads or runs, and it never touches the page.
   const box = new DOMParser().parseFromString(art.content, "text/html").body;
-  const blocks = [...box.querySelectorAll(BLOCKS)].filter((b) => !b.querySelector(BLOCKS)).map((b) => b.textContent ?? "");
-  const text = asParagraphs(blocks.length ? blocks : (art.textContent ?? "").split(/\n+/));
-  if (wordCount(text) < MIN_PAGE_WORDS) return chosen ? { type: "article", ...base, text: chosen, selection: true } : { type: "unreadable" };
-  return { type: "article", ...base, title: withoutSite(art.title || base.title, location.hostname).slice(0, 200), site: (art.siteName || base.site).slice(0, 100), text, selection: false };
+  const blocks = [...box.querySelectorAll(BLOCKS)]
+    .filter((b) => !b.querySelector(BLOCKS))
+    .map((b) => b.textContent ?? "");
+  const text = asParagraphs(blocks.length ? blocks : (art.textContent ?? "").split(/\n+/)).slice(0, MAX_TEXT);
+  if (wordCount(text) < MIN_PAGE_WORDS)
+    return chosen ? { type: "article", ...base, text: chosen, selection: true } : { type: "unreadable" };
+  return {
+    type: "article",
+    ...base,
+    title: withoutSite(art.title || base.title, location.hostname).slice(0, 200),
+    site: (art.siteName || base.site).slice(0, 100),
+    text,
+    selection: false,
+  };
 }
 
 function readWord() {
   const sel = getSelection();
-  const word = (sel?.toString() ?? "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+  const word = (sel?.toString() ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
   const node = sel?.anchorNode;
   const block = (node instanceof Element ? node : node?.parentElement)?.closest(BLOCKS + ", div, td");
   const sentence = block ? sentenceWith(block.textContent ?? "", word) : "";
-  return { type: "word", word: word.slice(0, 60), sentence, title: pageTitle().slice(0, 200), site: siteName().slice(0, 100), link: location.href.slice(0, 500) };
+  return {
+    type: "word",
+    word: word.slice(0, 60),
+    sentence,
+    title: pageTitle().slice(0, 200),
+    site: siteName().slice(0, 100),
+    link: location.href.slice(0, 500),
+  };
 }
 
 /** The page's visible text, with the text node and offset behind each character, to turn a match into a Range. */
 function pageText() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (n.parentElement?.closest("script, style, noscript, [hidden], [aria-hidden=true]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    acceptNode: (n) =>
+      n.parentElement?.closest("script, style, noscript, [hidden], [aria-hidden=true]")
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT,
   });
   const nodes: { node: Text; from: number }[] = [];
   let text = "";
@@ -65,8 +96,13 @@ function pageText() {
     text += (n as Text).data;
   }
   const at = (i: number) => {
-    let lo = 0, hi = nodes.length - 1;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (nodes[mid].from <= i) lo = mid; else hi = mid - 1; }
+    let lo = 0,
+      hi = nodes.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (nodes[mid].from <= i) lo = mid;
+      else hi = mid - 1;
+    }
     return { node: nodes[lo].node, offset: i - nodes[lo].from };
   };
   return { text, at };
@@ -74,7 +110,8 @@ function pageText() {
 
 const STYLE_ID = "ile99-highlight-style";
 /** The passage in use, lightly; a deciding line, in the highlighter's full yellow and on top of it. */
-const STYLE = "::highlight(ile99-used){background-color:rgba(255,225,90,.32)}::highlight(ile99-proof){background-color:#FFE15A;color:#141A24}";
+const STYLE =
+  "::highlight(ile99-used){background-color:rgba(255,225,90,.32)}::highlight(ile99-proof){background-color:#FFE15A;color:#141A24}";
 
 /** Marks each text on the page under `name` and scrolls to the first. True when at least one was found. */
 function paint(texts: string[], name: "ile99-used" | "ile99-proof", max: number): boolean {
@@ -90,7 +127,8 @@ function paint(texts: string[], name: "ile99-used" | "ile99-proof", max: number)
     // Take the sentence's closing marks too (a full stop, a closing quote), which the match leaves out.
     let end = hit[1];
     while (end < text.length && end - hit[1] < 3 && /[.,;:!?"'”’)\]]/.test(text[end])) end++;
-    const a = at(hit[0]), b = at(end - 1);
+    const a = at(hit[0]),
+      b = at(end - 1);
     const r = document.createRange();
     r.setStart(a.node, a.offset);
     r.setEnd(b.node, b.offset + 1);

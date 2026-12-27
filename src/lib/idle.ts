@@ -5,15 +5,29 @@
  * Returns a function that cancels it.
  */
 export function whenIdle(f: () => void, delay = 2500): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined, idle = 0, done = false;
+  let timer: ReturnType<typeof setTimeout> | undefined,
+    idle = 0,
+    done = false;
   const go = () => {
     timer = setTimeout(() => {
       if (done) return;
       // Safari has no requestIdleCallback.
-      if ("requestIdleCallback" in window) idle = requestIdleCallback(() => { if (!done) f(); }, { timeout: 4000 });
+      if ("requestIdleCallback" in window)
+        idle = requestIdleCallback(
+          () => {
+            if (!done) f();
+          },
+          { timeout: 4000 },
+        );
       else f();
     }, delay);
   };
-  if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
-  return () => { done = true; window.removeEventListener("load", go); clearTimeout(timer); if (idle) cancelIdleCallback(idle); };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+  return () => {
+    done = true;
+    window.removeEventListener("load", go);
+    clearTimeout(timer);
+    if (idle) cancelIdleCallback(idle);
+  };
 }

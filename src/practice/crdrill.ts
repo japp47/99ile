@@ -10,8 +10,19 @@ const unseenFirst = (items: CrItem[], seed: string, seen: Set<string>) =>
  * A mixed drill takes one question from each type in turn, so six questions cover all six types.
  */
 export function customCr(items: CrItem[], type: CrType | "mix", n: number, seed: string, seen: Set<string>): CrItem[] {
-  if (type !== "mix") return unseenFirst(items.filter((c) => c.type === type), seed, seen).slice(0, n);
-  const lists = shuffle(CR_TYPES, seed).map((t) => unseenFirst(items.filter((c) => c.type === t), seed + t, seen));
+  if (type !== "mix")
+    return unseenFirst(
+      items.filter((c) => c.type === type),
+      seed,
+      seen,
+    ).slice(0, n);
+  const lists = shuffle(CR_TYPES, seed).map((t) =>
+    unseenFirst(
+      items.filter((c) => c.type === t),
+      seed + t,
+      seen,
+    ),
+  );
   const out: CrItem[] = [];
   for (let round = 0; out.length < n && lists.some((l) => l[round]); round++) {
     for (const l of lists) if (l[round] && out.length < n) out.push(l[round]);

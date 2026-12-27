@@ -34,12 +34,16 @@ ${rows(LR_SETS.map(lrMeta))}
 
 /** The content/rc file that holds each set, so a page loads only that file. */
 export const RC_FILE: Record<string, string> = {
-${Object.entries(RC_BY_FILE).flatMap(([f, sets]) => sets.map((s) => "  " + JSON.stringify(s.id) + ": " + JSON.stringify(f) + ",")).join("\n")}
+${Object.entries(RC_BY_FILE)
+  .flatMap(([f, sets]) => sets.map((s) => "  " + JSON.stringify(s.id) + ": " + JSON.stringify(f) + ","))
+  .join("\n")}
 };
 
 /** The content/lr file that holds each set. */
 export const LR_FILE: Record<string, string> = {
-${Object.entries(LR_BY_FILE).flatMap(([f, sets]) => sets.map((s) => "  " + JSON.stringify(s.id) + ": " + JSON.stringify(f) + ",")).join("\n")}
+${Object.entries(LR_BY_FILE)
+  .flatMap(([f, sets]) => sets.map((s) => "  " + JSON.stringify(s.id) + ": " + JSON.stringify(f) + ","))
+  .join("\n")}
 };
 `;
 writeFileSync(new URL("../src/practice/catalog.gen.ts", import.meta.url), out);
@@ -53,4 +57,6 @@ ${RC_SETS.map((s) => "  " + JSON.stringify(s.id) + ": " + JSON.stringify(rcLead(
 };
 `;
 writeFileSync(new URL("../src/practice/leads.gen.ts", import.meta.url), leads);
-console.log(`catalog: ${RC_SETS.length} RC sets, ${VA_PARAS.length} VA paragraphs, ${CR_ITEMS.length} CR questions, ${LR_SETS.length} LR sets`);
+console.log(
+  `catalog: ${RC_SETS.length} RC sets, ${VA_PARAS.length} VA paragraphs, ${CR_ITEMS.length} CR questions, ${LR_SETS.length} LR sets`,
+);

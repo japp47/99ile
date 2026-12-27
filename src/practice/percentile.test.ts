@@ -1,6 +1,21 @@
 import { describe as suite, expect, it } from "vitest";
 import { VARC_TABLES } from "../data/percentiles";
-import { describe, estimate, grid, GRID_ACCURACY, GRID_ATTEMPTS, marks, marksAt, marksNeeded, needs, ordinal, pctText, percentileAt, rightNeeded, targetBand } from "./percentile";
+import {
+  describe,
+  estimate,
+  grid,
+  GRID_ACCURACY,
+  GRID_ATTEMPTS,
+  marks,
+  marksAt,
+  marksNeeded,
+  needs,
+  ordinal,
+  pctText,
+  percentileAt,
+  rightNeeded,
+  targetBand,
+} from "./percentile";
 
 const table = (year: string) => VARC_TABLES.find((t) => t.year === year)!;
 const [t24, t25] = [table("2024"), table("2025")];
@@ -9,7 +24,9 @@ suite("percentile tables", () => {
   it("rise with the score, so a higher score never has a lower percentile", () => {
     for (const t of VARC_TABLES) {
       const p = [...t.points].sort((a, b) => a.score - b.score);
-      p.slice(1).forEach((x, i) => { expect(x.pct, t.year).toBeGreaterThan(p[i].pct); });
+      p.slice(1).forEach((x, i) => {
+        expect(x.pct, t.year).toBeGreaterThan(p[i].pct);
+      });
     }
   });
 });
@@ -28,7 +45,8 @@ suite("percentileAt and marksAt", () => {
     expect(percentileAt(t24, 60)).toEqual({ pct: 99.9, edge: "above" });
   });
   it("marksAt is the inverse of percentileAt inside the table", () => {
-    for (const score of [16, 20, 25, 31, 38, 42, 50]) expect(marksAt(t24, percentileAt(t24, score).pct)).toBeCloseTo(score, 5);
+    for (const score of [16, 20, 25, 31, 38, 42, 50])
+      expect(marksAt(t24, percentileAt(t24, score).pct)).toBeCloseTo(score, 5);
   });
 });
 
@@ -64,7 +82,20 @@ suite("pctText", () => {
 
 suite("ordinal", () => {
   it("handles 1st, 2nd, 3rd and the teens", () => {
-    expect(["1", "2", "3", "4", "11", "12", "13", "21", "22", "93", "95", "99.4"].map(ordinal)).toEqual(["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "93rd", "95th", "99.4th"]);
+    expect(["1", "2", "3", "4", "11", "12", "13", "21", "22", "93", "95", "99.4"].map(ordinal)).toEqual([
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "11th",
+      "12th",
+      "13th",
+      "21st",
+      "22nd",
+      "93rd",
+      "95th",
+      "99.4th",
+    ]);
   });
 });
 
@@ -100,7 +131,11 @@ suite("needs", () => {
   it("gives the marks range, the middle figure and ways to reach it", () => {
     const n = needs(99);
     expect([n.low, n.high, n.mid]).toEqual([40, 44, 41]);
-    expect(n.ways).toEqual([{ attempted: 16, right: 15 }, { attempted: 18, right: 15 }, { attempted: 20, right: 16 }]);
+    expect(n.ways).toEqual([
+      { attempted: 16, right: 15 },
+      { attempted: 18, right: 15 },
+      { attempted: 20, right: 16 },
+    ]);
     n.ways.forEach((w) => expect(marks(w.right, w.attempted - w.right)).toBeGreaterThanOrEqual(n.mid));
   });
   it("leaves out an attempt count that cannot reach the marks", () => {
@@ -120,6 +155,7 @@ suite("attempts and accuracy grid", () => {
     expect(cell.est.high).toBeGreaterThan(99);
   });
   it("never gives a lower percentile for more attempts at the same accuracy", () => {
-    for (let c = 0; c < GRID_ACCURACY.length; c++) for (let r = 1; r < g.length; r++) expect(g[r][c].est.high).toBeGreaterThanOrEqual(g[r - 1][c].est.high);
+    for (let c = 0; c < GRID_ACCURACY.length; c++)
+      for (let r = 1; r < g.length; r++) expect(g[r][c].est.high).toBeGreaterThanOrEqual(g[r - 1][c].est.high);
   });
 });

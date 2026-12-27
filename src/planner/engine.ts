@@ -63,7 +63,11 @@ export function missedDays(sec: SectionDef, st: AppState, today: string): { date
  * day follows it until tomorrow; otherwise it is the most recent missed core task. A catch-up ticked before ids
  * carried their date also counts as today's, though its day is unknown, so none is shown.
  */
-export function carryInfo(sec: SectionDef, st: AppState, today: string): { date: string; block: Block; done?: true } | null {
+export function carryInfo(
+  sec: SectionDef,
+  st: AppState,
+  today: string,
+): { date: string; block: Block; done?: true } | null {
   for (const k of Object.keys(st.days[today]?.done ?? {})) {
     const m = CARRY_KEY.exec(k);
     if (!m || !k.startsWith(sec.id + ":")) continue;
@@ -75,7 +79,9 @@ export function carryInfo(sec: SectionDef, st: AppState, today: string): { date:
 
 /** "Skip it" on a catch-up: every missed day still owed is let go, so an older one does not take its place. */
 export function skipCarry(st: AppState, sec: SectionDef, today: string): void {
-  missedDays(sec, st, today).forEach(({ date }) => { ((st.days[date] ??= {}).dismiss ??= {})[sec.id] = 1; });
+  missedDays(sec, st, today).forEach(({ date }) => {
+    ((st.days[date] ??= {}).dismiss ??= {})[sec.id] = 1;
+  });
 }
 
 /**
@@ -83,29 +89,58 @@ export function skipCarry(st: AppState, sec: SectionDef, today: string): void {
  * Pass 1 places each block at its minimum, in priority order. Pass 2 tops blocks up to their usual length, core first.
  * Leftover time adds extra blocks, and anything still left goes to reading.
  */
-export function buildDay(sec: SectionDef, st: AppState, d: string, budget: number, opts: { today: string; noCarry?: boolean }): PlacedBlock[] {
+export function buildDay(
+  sec: SectionDef,
+  st: AppState,
+  d: string,
+  budget: number,
+  opts: { today: string; noCarry?: boolean },
+): PlacedBlock[] {
   if (budget <= 0) return [];
   const t = templateFor(sec, st, d);
   const base: (Block & { carryFrom?: string })[] = [...t.base].sort((a, b) => a.pri - b.pri);
   const carry = !opts.noCarry && d === opts.today ? carryInfo(sec, st, opts.today) : null;
   if (carry) {
     base.splice(1, 0, {
-      ...carry.block, id: carryId(carry.date), carryFrom: carry.date, pri: 1.5, ord: 1.5,
-      name: "Catch up: " + carry.block.name, desc: "Missed on " + shortDate(carry.date) + ". " + carry.block.desc,
+      ...carry.block,
+      id: carryId(carry.date),
+      carryFrom: carry.date,
+      pri: 1.5,
+      ord: 1.5,
+      name: "Catch up: " + carry.block.name,
+      desc: "Missed on " + shortDate(carry.date) + ". " + carry.block.desc,
     });
   }
   const out: PlacedBlock[] = [];
   let rem = budget;
   const place = (b: Block, m: number, pri = b.pri) => out.push({ ...b, pri, key: doneKey(sec, b.id), mins: m });
-  base.forEach((b) => { if (b.mm <= rem) { place(b, b.mm); rem -= b.mm; } });
-  out.forEach((b) => { const add = Math.min(b.m - b.mins, rem); if (add > 0) { b.mins += add; rem -= add; } });
-  if (!out.length && base.length) { place(base[0], budget); rem = 0; }
-  t.extra.forEach((b) => { if (rem >= b.mm) { const m = Math.min(b.m, rem); place(b, m, 9); rem -= m; } });
+  base.forEach((b) => {
+    if (b.mm <= rem) {
+      place(b, b.mm);
+      rem -= b.mm;
+    }
+  });
+  out.forEach((b) => {
+    const add = Math.min(b.m - b.mins, rem);
+    if (add > 0) {
+      b.mins += add;
+      rem -= add;
+    }
+  });
+  if (!out.length && base.length) {
+    place(base[0], budget);
+    rem = 0;
+  }
+  t.extra.forEach((b) => {
+    if (rem >= b.mm) {
+      const m = Math.min(b.m, rem);
+      place(b, m, 9);
+      rem -= m;
+    }
+  });
   if (rem > 0 && out.length) (out.find((b) => b.id === "read") ?? out[out.length - 1]).mins += rem;
   return out.sort((a, b) => a.ord - b.ord);
 }
-
-
 
 /** A date inside the phase to preview a typical weekday or Saturday. */
 export function sampleDate(road: Road, phaseId: number, weekend: boolean, today: string): string {

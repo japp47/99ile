@@ -19,7 +19,8 @@ describe("usage counts (D5)", () => {
   });
 
   it("every page name passes the server's rule", () => {
-    for (const p of ["/", "/today", "/practice/rc/x", "/guides/a-b", "/panel/words", "/nope"]) expect(pageName(p)).toMatch(/^\/[a-z0-9/_-]{0,80}$/);
+    for (const p of ["/", "/today", "/practice/rc/x", "/guides/a-b", "/panel/words", "/nope"])
+      expect(pageName(p)).toMatch(/^\/[a-z0-9/_-]{0,80}$/);
   });
 
   it("names where a visit came from", () => {
@@ -51,7 +52,13 @@ describe("usage counts (D5)", () => {
   });
 
   it("puts an unsent batch back without losing what was counted meanwhile", () => {
-    const back: Batch = { day: "2026-12-02", pages: { "/today": 3 }, features: {}, refs: { direct: 1 }, sets: [{ id: "rc:a", v: "", secs: 600, c: 3, n: 4 }] };
+    const back: Batch = {
+      day: "2026-12-02",
+      pages: { "/today": 3 },
+      features: {},
+      refs: { direct: 1 },
+      sets: [{ id: "rc:a", v: "", secs: 600, c: 3, n: 4 }],
+    };
     let q = add([], "2026-12-02", "pages", "/today");
     q = merge(q, back);
     expect(q[0].pages["/today"]).toBe(4);
@@ -61,12 +68,32 @@ describe("usage counts (D5)", () => {
 
   it("drops batches older than a week or dated in the future", () => {
     const b = (day: string): Batch => ({ day, pages: {}, features: {}, refs: {}, sets: [] });
-    expect(fresh([b("2026-11-24"), b("2026-11-25"), b("2026-12-02"), b("2026-12-03")], "2026-12-02").map((x) => x.day)).toEqual(["2026-11-25", "2026-12-02"]);
+    expect(
+      fresh([b("2026-11-24"), b("2026-11-25"), b("2026-12-02"), b("2026-12-03")], "2026-12-02").map((x) => x.day),
+    ).toEqual(["2026-11-25", "2026-12-02"]);
   });
 
   it("names a visit by how long after the first day it falls, never by date or device", () => {
-    const names = ["2026-12-27", "2026-12-28", "2026-12-29", "2027-01-02", "2027-01-03", "2027-01-25", "2027-01-26", "2027-06-01"].map((d) => visitName("2026-12-27", d));
-    expect(names).toEqual(["visit:new", "visit:day-1", "visit:day-2-6", "visit:day-2-6", "visit:day-7-29", "visit:day-7-29", "visit:day-30", "visit:day-30"]);
+    const names = [
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-25",
+      "2027-01-26",
+      "2027-06-01",
+    ].map((d) => visitName("2026-12-27", d));
+    expect(names).toEqual([
+      "visit:new",
+      "visit:day-1",
+      "visit:day-2-6",
+      "visit:day-2-6",
+      "visit:day-7-29",
+      "visit:day-7-29",
+      "visit:day-30",
+      "visit:day-30",
+    ]);
     expect(visitName("2026-12-27", "2026-12-20")).toBe("visit:new"); // a clock that was set back
     names.forEach((n) => expect(n).toMatch(/^[a-z0-9][a-z0-9:_-]{0,59}$/)); // the server's rule
   });

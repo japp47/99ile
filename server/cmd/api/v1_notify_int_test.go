@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/japp47/CAT-Prep/server/internal/config"
+	"github.com/japp47/CAT-Prep/server/internal/dbtest"
 	"github.com/japp47/CAT-Prep/server/internal/ids"
 	"github.com/japp47/CAT-Prep/server/internal/notify"
 	"github.com/japp47/CAT-Prep/server/internal/store"
@@ -22,13 +23,15 @@ import (
 
 var notifyKey = []byte("0123456789abcdef0123456789abcdef")
 
-// notifyServer is apiServer with reminders configured and the practice hook on, as newV1 builds it.
+// notifyServer is apiServer with reminders configured and the practice hook on, as newV1 builds it. The reminder queue is
+// this test's alone until it ends: the tests of internal/notify run at the same time, on the same database.
 func notifyServer(t *testing.T) (*httptest.Server, *pgxpool.Pool) {
 	t.Helper()
 	owner := os.Getenv("TEST_DATABASE_URL")
 	if owner == "" {
 		t.Skip("TEST_DATABASE_URL not set")
 	}
+	dbtest.Alone(t, owner, dbtest.ReminderQueue)
 	ctx := context.Background()
 	admin, err := store.Open(ctx, owner)
 	if err != nil {
@@ -87,6 +90,7 @@ func TestRemindersEndToEnd(t *testing.T) {
 	for name, edit := range map[string]func(map[string]any){
 		"off the quarter hour": func(m map[string]any) { m["at"] = 1171 },
 		"unknown zone":         func(m map[string]any) { m["timeZone"] = "Mars/Olympus" },
+		"a zone only Go knows": func(m map[string]any) { m["timeZone"] = "Local" },
 		"day 7":                func(m map[string]any) { m["days"] = []int{7} },
 		"on with no days":      func(m map[string]any) { m["days"] = []int{} },
 		"email without google": func(m map[string]any) { m["email"] = "missed" },
@@ -114,6 +118,10 @@ func TestRemindersEndToEnd(t *testing.T) {
 	sub["endpoint"] = "http://plain.example/x"
 	if code := d.send("POST", "/v1/notify/push", sub, nil); code != http.StatusBadRequest {
 		t.Errorf("a plain http endpoint: %d", code)
+	}
+	sub["endpoint"] = "https://inside.example/x"
+	if code := d.send("POST", "/v1/notify/push", sub, nil); code != http.StatusBadRequest {
+		t.Errorf("a server that is no push service: %d", code)
 	}
 	if code := d.send("DELETE", "/v1/notify/push", nil, nil); code != http.StatusNoContent {
 		t.Errorf("unsubscribe: %d", code)

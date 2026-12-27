@@ -44,6 +44,12 @@ func FromContext(ctx context.Context) (Device, bool) {
 	return d, ok
 }
 
+// rowQuerier is the pool or a transaction. Code inside a transaction must read through it: taking a second connection
+// from the pool meanwhile can leave every request waiting for one when several students sign in at the same moment.
+type rowQuerier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
 // Limits per address and hour.
 type Limits struct {
 	NewIdentities int // turning sync on
@@ -95,7 +101,7 @@ func (a *about) clean() {
 // this once. A browser that already has a working device cookie gets its identity back instead of a second one.
 func (s *Service) CreateHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if d, ok, err := s.lookup(r); err != nil {
+		if d, ok, err := s.lookup(r, s.db); err != nil {
 			s.fail(w, r, err)
 			return
 		} else if ok {
@@ -242,7 +248,7 @@ func (s *Service) Require(next http.Handler) http.Handler {
 // missing or stale cookie is simply ignored.
 func (s *Service) Optional(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		d, ok, err := s.lookup(r)
+		d, ok, err := s.lookup(r, s.db)
 		if err != nil {
 			s.log.Warn("find device", "error", err)
 		}
@@ -254,7 +260,7 @@ func (s *Service) Optional(next http.Handler) http.Handler {
 }
 
 // lookup finds the device of a request that may or may not carry a cookie.
-func (s *Service) lookup(r *http.Request) (Device, bool, error) {
+func (s *Service) lookup(r *http.Request, q rowQuerier) (Device, bool, error) {
 	c, err := r.Cookie(CookieName)
 	if err != nil {
 		return Device{}, false, nil
@@ -264,7 +270,7 @@ func (s *Service) lookup(r *http.Request) (Device, bool, error) {
 		return Device{}, false, nil
 	}
 	var d Device
-	err = s.db.QueryRow(r.Context(), `
+	err = q.QueryRow(r.Context(), `
 		select d.id::text, d.identity_id::text from account.devices d join account.identities i on i.id = d.identity_id
 		where d.secret_hash = $1 and d.revoked_at is null and i.status = 'active'`, hash).Scan(&d.DeviceID, &d.IdentityID)
 	if errors.Is(err, pgx.ErrNoRows) {

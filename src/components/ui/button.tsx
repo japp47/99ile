@@ -1,7 +1,7 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
-import { Slot } from "radix-ui"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+import { Slot } from "radix-ui";
 
 /** One filled action per screen (default). The rest are secondary (a tint of the brand blue), ghost or link. */
 const buttonVariants = cva(
@@ -12,7 +12,8 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         // In dark the accent fill (#222b45) stands only 1.23:1 off a card (#161b24), so the button read as part of
         // the surface or as switched off. Light has the separation already; dark gets a hairline of the brand ink.
-        secondary: "bg-accent text-accent-foreground hover:bg-primary/15 dark:ring-1 dark:ring-inset dark:ring-primary/30",
+        secondary:
+          "bg-accent text-accent-foreground hover:bg-primary/15 dark:ring-1 dark:ring-inset dark:ring-primary/30",
         outline: "bg-card text-foreground ring-1 ring-inset ring-input hover:bg-muted",
         ghost: "text-foreground hover:bg-secondary",
         destructive: "bg-danger-soft text-danger hover:bg-danger-soft/70",
@@ -27,8 +28,8 @@ const buttonVariants = cva(
       },
     },
     defaultVariants: { variant: "default", size: "default" },
-  }
-)
+  },
+);
 
 function Button({
   className,
@@ -37,7 +38,7 @@ function Button({
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button"
+  const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
       data-slot="button"
@@ -46,7 +47,7 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

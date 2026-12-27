@@ -10,7 +10,11 @@ export const PROVE = {
   line: "For a child whose experience has taught that promises are often broken, taking the sweet at once is not a failure of willpower but a rational wager.",
   stem: "The 2013 experiment implies that a child who eats the marshmallow at once may be:",
   options: [
-    { t: "lacking the capacity for self-control that other children possess.", trap: "Distorts the passage", why: "The experiment's point is that this is not a failure of willpower." },
+    {
+      t: "lacking the capacity for self-control that other children possess.",
+      trap: "Distorts the passage",
+      why: "The experiment's point is that this is not a failure of willpower.",
+    },
     { t: "acting sensibly, given experience that promises are often broken." },
   ] as { t: string; trap?: string; why?: string }[],
 };

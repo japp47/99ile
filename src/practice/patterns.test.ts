@@ -3,8 +3,21 @@ import type { ErrorEntry, PracticeSet } from "../lib/state";
 import { patterns, PATTERN_MIN } from "./report";
 
 const T = "2026-10-21";
-const err = (t: string, trap: string, d = "2026-10-15", cause?: ErrorEntry["cause"]): ErrorEntry => ({ id: Math.random().toString(36), d, sec: "VARC", t, trap, src: "", why: "", fix: "", ...(cause ? { cause } : {}) });
-const practice: PracticeSet[] = [{ id: "p", d: "2026-10-10", sec: "VARC", t: "RC", a: 20, c: 12, src: "" }, { id: "q", d: "2026-10-10", sec: "VARC", t: "Para jumble", a: 4, c: 1, src: "" }];
+const err = (t: string, trap: string, d = "2026-10-15", cause?: ErrorEntry["cause"]): ErrorEntry => ({
+  id: Math.random().toString(36),
+  d,
+  sec: "VARC",
+  t,
+  trap,
+  src: "",
+  why: "",
+  fix: "",
+  ...(cause ? { cause } : {}),
+});
+const practice: PracticeSet[] = [
+  { id: "p", d: "2026-10-10", sec: "VARC", t: "RC", a: 20, c: 12, src: "" },
+  { id: "q", d: "2026-10-10", sec: "VARC", t: "Para jumble", a: 4, c: 1, src: "" },
+];
 
 describe("patterns", () => {
   it("need the same trap on the same kind of question four times", () => {
@@ -25,7 +38,10 @@ describe("patterns", () => {
     expect(patterns(old, practice, T)).toEqual([]);
   });
   it("put traps from the content before causes the student picked", () => {
-    const xs = [...Array.from({ length: 5 }, () => err("RC: tone or purpose", "", T, "slip")), ...Array.from({ length: 4 }, () => err("RC: inference", "Distorts the passage"))];
+    const xs = [
+      ...Array.from({ length: 5 }, () => err("RC: tone or purpose", "", T, "slip")),
+      ...Array.from({ length: 4 }, () => err("RC: inference", "Distorts the passage")),
+    ];
     const p = patterns(xs, practice, T);
     expect(p.map((x) => x.key.split("|")[0])).toEqual(["trap", "cause"]);
     expect(p[1].text).toContain("you marked “careless slip”");

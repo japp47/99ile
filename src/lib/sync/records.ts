@@ -1,25 +1,79 @@
-import { normalize, type AppState, type DayRec } from "../state";
+import { blankState, normalize, unknownFields, type AppState, type DayRec } from "../state";
 
 /**
  * Sync records (docs/architecture.md §6.1). AppState keeps its shape; for sync it is seen as a set of records,
  * one per row, each with a kind and an id. Merging two copies of a record follows the kind's rule, and every rule
  * gives the same answer whichever copy is "ours", so two devices that exchange records end up equal.
  */
-export const KINDS = ["rc", "va", "cr", "lr", "lrDrill", "arena", "speed", "hold", "sectional", "mockReview", "summary", "article", "error", "word", "mock", "practice", "recommendation", "weekReview", "redo", "day", "tick", "setting", "profile"] as const;
+export const KINDS = [
+  "rc",
+  "va",
+  "cr",
+  "lr",
+  "lrDrill",
+  "arena",
+  "speed",
+  "hold",
+  "sectional",
+  "mockReview",
+  "summary",
+  "article",
+  "error",
+  "word",
+  "mock",
+  "practice",
+  "recommendation",
+  "weekReview",
+  "redo",
+  "day",
+  "tick",
+  "setting",
+  "profile",
+] as const;
 export type Kind = (typeof KINDS)[number];
 
-export interface Rec { kind: Kind; id: string; data: unknown }
+const KNOWN: ReadonlySet<string> = new Set(KINDS);
+/** False for a kind added by a newer version of the site, met in a tab opened before the update. */
+export const isKind = (k: string): k is Kind => KNOWN.has(k);
+
+export interface Rec {
+  kind: Kind;
+  id: string;
+  data: unknown;
+}
 /** A record with what sync needs: when it last changed on a device (ms) and whether it was deleted. */
-export interface SyncRecord extends Rec { updatedAt: number; deleted: boolean }
+export interface SyncRecord extends Rec {
+  updatedAt: number;
+  deleted: boolean;
+}
 
 export const recKey = (r: { kind: Kind; id: string }) => r.kind + ":" + r.id;
 /** The kind and id of a ledger key. Ids may contain ":" (redo keys such as "rc:set:2"); kinds never do. */
-export const parseKey = (key: string) => { const i = key.indexOf(":"); return { kind: key.slice(0, i) as Kind, id: key.slice(i + 1) }; };
+export const parseKey = (key: string) => {
+  const i = key.indexOf(":");
+  return { kind: key.slice(0, i) as Kind, id: key.slice(i + 1) };
+};
 
 /** List fields of AppState and the kind each becomes. All rows have an `id`. */
 const LISTS = {
-  rcAttempts: "rc", vaAttempts: "va", crAttempts: "cr", lrAttempts: "lr", lrDrills: "lrDrill", arenaRounds: "arena", speedRuns: "speed", holdRuns: "hold", sectionals: "sectional", mockReviews: "mockReview",
-  summaries: "summary", articles: "article", errors: "error", vocab: "word", mocks: "mock", practice: "practice", recs: "recommendation", weekReviews: "weekReview",
+  rcAttempts: "rc",
+  vaAttempts: "va",
+  crAttempts: "cr",
+  lrAttempts: "lr",
+  lrDrills: "lrDrill",
+  arenaRounds: "arena",
+  speedRuns: "speed",
+  holdRuns: "hold",
+  sectionals: "sectional",
+  mockReviews: "mockReview",
+  summaries: "summary",
+  articles: "article",
+  errors: "error",
+  vocab: "word",
+  mocks: "mock",
+  practice: "practice",
+  recs: "recommendation",
+  weekReviews: "weekReview",
 } as const satisfies Partial<Record<keyof AppState, Kind>>;
 type ListField = keyof typeof LISTS;
 const FIELD = Object.fromEntries(Object.entries(LISTS).map(([f, k]) => [k, f])) as Record<string, ListField>;
@@ -29,13 +83,43 @@ const WRITE_ONCE = new Set<Kind>(["rc", "va", "cr", "lrDrill", "arena", "speed",
 
 export function toRecords(st: AppState): Rec[] {
   const out: Rec[] = [];
-  (Object.keys(LISTS) as ListField[]).forEach((f) => (st[f] as { id: string }[]).forEach((row) => out.push({ kind: LISTS[f], id: row.id, data: row })));
+  (Object.keys(LISTS) as ListField[]).forEach((f) =>
+    (st[f] as { id: string }[]).forEach((row) => out.push({ kind: LISTS[f], id: row.id, data: row })),
+  );
   st.redo.forEach((r) => out.push({ kind: "redo", id: r.k, data: r }));
   Object.entries(st.days).forEach(([d, rec]) => out.push({ kind: "day", id: d, data: rec }));
   Object.keys(st.ticks).forEach((k) => out.push({ kind: "tick", id: k, data: 1 }));
   Object.entries(st.settings).forEach(([sec, s]) => out.push({ kind: "setting", id: sec, data: s }));
   out.push({ kind: "profile", id: "me", data: { since: st.since, targets: st.targets, about: st.about } });
   return out;
+}
+
+/** JSON with sorted keys: Postgres stores JSON with its own key order, so equal records must compare equal. */
+export function canon(x: unknown): string {
+  if (Array.isArray(x)) return "[" + x.map(canon).join(",") + "]";
+  if (x && typeof x === "object")
+    return (
+      "{" +
+      Object.keys(x)
+        .sort()
+        .map((k) => JSON.stringify(k) + ":" + canon((x as Record<string, unknown>)[k]))
+        .join(",") +
+      "}"
+    );
+  return JSON.stringify(x) ?? "null";
+}
+
+/**
+ * Keys of the settings and profile rows nobody has changed on this device. They are the site's defaults, not a
+ * choice, so they must never win over what the student chose on another device.
+ */
+export function untouchedKeys(st: AppState): Set<string> {
+  const blank = new Map(toRecords({ ...blankState(), since: st.since }).map((r) => [recKey(r), canon(r.data)]));
+  return new Set(
+    toRecords(st)
+      .filter((r) => blank.get(recKey(r)) === canon(r.data))
+      .map(recKey),
+  );
 }
 
 /** The time a row carries itself, when it has one (sectionals, summaries, reviews, recommendations). */
@@ -57,20 +141,25 @@ function newer(a: SyncRecord, b: SyncRecord): SyncRecord {
 
 const maxMap = (x: Record<string, number> = {}, y: Record<string, number> = {}) => {
   const o: Record<string, number> = { ...x };
-  Object.entries(y).forEach(([k, v]) => { o[k] = Math.max(o[k] ?? 0, v); });
+  Object.entries(y).forEach(([k, v]) => {
+    o[k] = Math.max(o[k] ?? 0, v);
+  });
   return o;
 };
 const union = <T extends object>(x?: T, y?: T): T | undefined => (x || y ? ({ ...x, ...y } as T) : undefined);
 
 /** Two days merged field by field: ticked blocks and timer minutes keep the larger value, flags (carried, dismissed, auto-ticked) are kept from both, minutes set for the day come from the newer copy. */
 function mergeDay(a: SyncRecord, b: SyncRecord): DayRec {
-  const x = a.data as DayRec, y = b.data as DayRec;
+  const x = a.data as DayRec,
+    y = b.data as DayRec;
   const n = newer(a, b).data as DayRec;
   const out: DayRec = {};
   if (n.min) out.min = n.min;
   if (x.done || y.done) out.done = maxMap(x.done, y.done);
   if (x.spent || y.spent) out.spent = maxMap(x.spent, y.spent);
-  const carried = union(x.carried, y.carried), dismiss = union(x.dismiss, y.dismiss), auto = union(x.auto, y.auto);
+  const carried = union(x.carried, y.carried),
+    dismiss = union(x.dismiss, y.dismiss),
+    auto = union(x.auto, y.auto);
   if (carried) out.carried = carried;
   if (dismiss) out.dismiss = dismiss;
   if (auto) out.auto = auto;
@@ -83,13 +172,15 @@ export function mergeRecord(a: SyncRecord, b: SyncRecord): SyncRecord {
   if (a.deleted || b.deleted) return newer(a, b);
   if (WRITE_ONCE.has(a.kind)) return newer(a, b);
   if (a.kind === "redo") {
-    const ta = (a.data as { tries: number }).tries, tb = (b.data as { tries: number }).tries;
+    const ta = (a.data as { tries: number }).tries,
+      tb = (b.data as { tries: number }).tries;
     return ta === tb ? newer(a, b) : ta > tb ? a : b;
   }
   if (a.kind === "day") return { ...a, data: mergeDay(a, b), updatedAt };
   if (a.kind === "profile") {
     type P = Pick<AppState, "since" | "targets" | "about">;
-    const x = a.data as P, y = b.data as P;
+    const x = a.data as P,
+      y = b.data as P;
     const since = x.since && y.since ? (x.since < y.since ? x.since : y.since) : x.since || y.since;
     // Everything but since comes from the newer copy, whole: fields added later (about) are kept, never dropped.
     return { ...a, data: { ...(newer(a, b).data as P), since }, updatedAt };
@@ -98,11 +189,21 @@ export function mergeRecord(a: SyncRecord, b: SyncRecord): SyncRecord {
 }
 
 /** Sort key that keeps lists in the order they were made, the same on every device. Ids start with the time (`uid()`). */
-const order = (row: Record<string, unknown>) => String(row.d ?? row.added ?? "") + "|" + String(row.id ?? row.k ?? "");
+const order = (row: Record<string, unknown>) => {
+  const text = (x: unknown) => (typeof x === "string" ? x : "");
+  return text(row.d ?? row.added) + "|" + text(row.id ?? row.k);
+};
 
 /** Builds a state from live records. Lists come out in a fixed order; everything goes through normalize(). */
 export function fromRecords(recs: Rec[]): AppState {
-  const raw: Record<string, unknown> = { ticks: {}, days: {}, settings: {}, redo: [], redoSeeded: true, lrRedoSeeded: true };
+  const raw: Record<string, unknown> = {
+    ticks: {},
+    days: {},
+    settings: {},
+    redo: [],
+    redoSeeded: true,
+    lrRedoSeeded: true,
+  };
   (Object.keys(LISTS) as ListField[]).forEach((f) => (raw[f] = []));
   recs.forEach((r) => {
     if (r.kind in FIELD) (raw[FIELD[r.kind]] as unknown[]).push(r.data);
@@ -110,30 +211,50 @@ export function fromRecords(recs: Rec[]): AppState {
     else if (r.kind === "day") (raw.days as Record<string, unknown>)[r.id] = r.data;
     else if (r.kind === "tick") (raw.ticks as Record<string, unknown>)[r.id] = 1;
     else if (r.kind === "setting") (raw.settings as Record<string, unknown>)[r.id] = r.data;
-    else if (r.kind === "profile") Object.assign(raw, r.data);
+    else if (r.kind === "profile") {
+      // Only the profile's own fields: a damaged record must not be able to replace a list.
+      const p = (r.data ?? {}) as Partial<AppState>;
+      Object.assign(raw, { since: p.since, targets: p.targets, about: p.about });
+    }
   });
-  [...Object.keys(LISTS), "redo"].forEach((f) => (raw[f] as Record<string, unknown>[]).sort((x, y) => (order(x) < order(y) ? -1 : order(x) > order(y) ? 1 : 0)));
+  [...Object.keys(LISTS), "redo"].forEach((f) =>
+    (raw[f] as Record<string, unknown>[]).sort((x, y) => (order(x) < order(y) ? -1 : order(x) > order(y) ? 1 : 0)),
+  );
   return normalize(raw);
 }
+
+/** A live record carries its row as an object (a tick is just 1). Anything else is damaged and left out. */
+const readable = (r: SyncRecord) => r.deleted || r.kind === "tick" || (typeof r.data === "object" && r.data !== null);
 
 /**
  * Merges incoming records into a state. `timeOf` gives the stamp of each local row (from the sync ledger); rows it
  * does not know count as old (0). `gone` are this device's deletions, so an older copy from elsewhere does not bring
  * a deleted row back. Records that are not kinds we know are ignored.
  */
-export function applyRecords(st: AppState, incoming: SyncRecord[], timeOf: (key: string) => number = () => 0, gone: SyncRecord[] = []): AppState {
+export function applyRecords(
+  st: AppState,
+  incoming: SyncRecord[],
+  timeOf: (key: string) => number = () => 0,
+  gone: SyncRecord[] = [],
+): AppState {
   const live = new Map<string, SyncRecord>();
-  toRecords(st).forEach((r) => { const k = recKey(r); live.set(k, { ...r, updatedAt: timeOf(k) || ownTime(r.data), deleted: false }); });
-  gone.forEach((r) => { if (!live.has(recKey(r))) live.set(recKey(r), r); });
+  toRecords(st).forEach((r) => {
+    const k = recKey(r);
+    live.set(k, { ...r, updatedAt: timeOf(k) || ownTime(r.data), deleted: false });
+  });
+  gone.forEach((r) => {
+    if (!live.has(recKey(r))) live.set(recKey(r), r);
+  });
   incoming.forEach((r) => {
-    if (!(KINDS as readonly string[]).includes(r.kind)) return;
-    const k = recKey(r), mine = live.get(k);
+    if (!isKind(r.kind) || !readable(r)) return;
+    const k = recKey(r),
+      mine = live.get(k);
     live.set(k, mine ? mergeRecord(mine, r) : r);
   });
   const out = fromRecords([...live.values()].filter((r) => !r.deleted));
   out.redoSeeded = st.redoSeeded;
   out.lrRedoSeeded = st.lrRedoSeeded;
-  return out;
+  return Object.assign(out, unknownFields(st));
 }
 
 /**

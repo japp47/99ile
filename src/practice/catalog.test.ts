@@ -27,12 +27,29 @@ describe("content catalog", () => {
   it("keeps the full content out of the main bundle", () => {
     // The content files are reached only through the loaders in bank.ts, which content.ts calls; everything else uses the catalog.
     // full.ts loads everything at once and is for tests and the catalog script only.
-    const files = import.meta.glob<string>(["/src/**/*.{ts,tsx}", "!/src/**/*.test.ts", "!/src/practice/rc/**", "!/src/practice/cr/**", "!/src/practice/lr/**", "!/src/practice/full.ts"], { query: "?raw", import: "default", eager: true });
-    const content = Object.keys(files).filter((f) => /from "[./]*(?:practice\/)?(?:rc|cr|lr|va\/paragraphs|full)"|from "[./]*content\/(?:rc|cr|lr|hold)\//.test(files[f]));
+    const files = import.meta.glob<string>(
+      [
+        "/src/**/*.{ts,tsx}",
+        "!/src/**/*.test.ts",
+        "!/src/test/**",
+        "!/src/practice/rc/**",
+        "!/src/practice/cr/**",
+        "!/src/practice/lr/**",
+        "!/src/practice/full.ts",
+      ],
+      { query: "?raw", import: "default", eager: true },
+    );
+    const content = Object.keys(files).filter((f) =>
+      /from "[./]*(?:practice\/)?(?:rc|cr|lr|va\/paragraphs|full)"|from "[./]*content\/(?:rc|cr|lr|hold)\//.test(
+        files[f],
+      ),
+    );
     const bank = Object.keys(files).filter((f) => /from "[./]*(?:practice\/)?bank"/.test(files[f]));
     expect(Object.keys(files).length).toBeGreaterThan(30);
     expect(content).toEqual([]);
     expect(bank).toEqual(["/src/practice/content.ts"]);
+    // The helpers in src/test/ load all of it, so nothing the site is built from may use them.
+    expect(Object.keys(files).filter((f) => /from "[./@]*test\//.test(files[f]))).toEqual([]);
   });
 
   it("can load every RC file, and knows which file holds each set", () => {
@@ -46,6 +63,10 @@ describe("content catalog", () => {
     // A file added to content/lr/ but not to lr/index.ts (or the other way round) fails here.
     expect([...LR_FILES].sort()).toEqual(Object.keys(LR_BY_FILE).sort());
     expect(Object.keys(LR_FILE).sort()).toEqual(CONTENT.lrSets.map((s) => s.id).sort());
-    for (const [file, sets] of Object.entries(LR_BY_FILE)) sets.forEach((s) => { expect(LR_FILE[s.id], s.id).toBe(file); expect(s.type, s.id).toBe(file); });
+    for (const [file, sets] of Object.entries(LR_BY_FILE))
+      sets.forEach((s) => {
+        expect(LR_FILE[s.id], s.id).toBe(file);
+        expect(s.type, s.id).toBe(file);
+      });
   });
 });

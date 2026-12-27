@@ -114,7 +114,7 @@ func (s *Service) useCode(kind string, n int) http.Handler {
 			return
 		}
 		code := codes.Normalize(body.Code, n)
-		current, signedIn, err := s.lookup(r)
+		current, signedIn, err := s.lookup(r, s.db)
 		if err != nil {
 			s.fail(w, r, err)
 			return

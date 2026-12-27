@@ -13,10 +13,17 @@ import { CARDS, fixedPages, guidePage, lrPage, pageHtml, rcPage, replayPage } fr
 import { LR_CATALOG, RC_CATALOG } from "../src/practice/catalog.gen";
 import { isDi } from "../src/practice/types";
 
-for (const card of Object.keys(CARDS)) if (!existsSync(`dist/og/${card}.png`)) throw new Error(`public/og/${card}.png is missing: run npm run og`);
+for (const card of Object.keys(CARDS))
+  if (!existsSync(`dist/og/${card}.png`)) throw new Error(`public/og/${card}.png is missing: run npm run og`);
 
 const di = LR_CATALOG.filter((s) => isDi(s.type)).length;
-const pages = [...fixedPages({ rc: RC_CATALOG.length, lr: LR_CATALOG.length - di, di }), ...GUIDES.map(guidePage), ...RC_CATALOG.map(rcPage), ...LR_CATALOG.map(lrPage), ...replays.map(replayPage)];
+const pages = [
+  ...fixedPages({ rc: RC_CATALOG.length, lr: LR_CATALOG.length - di, di }),
+  ...GUIDES.map(guidePage),
+  ...RC_CATALOG.map(rcPage),
+  ...LR_CATALOG.map(lrPage),
+  ...replays.map(replayPage),
+];
 const index = readFileSync("dist/index.html", "utf8");
 for (const p of pages) {
   const file = `dist${p.path}.html`;

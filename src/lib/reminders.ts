@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { API_ENABLED } from "./api";
-import { browserZone, loadReminders, pushHere, saveReminders, turnOffPush, turnOnPush, type ReminderPrefs } from "./notify";
+import {
+  browserZone,
+  loadReminders,
+  pushHere,
+  saveReminders,
+  turnOffPush,
+  turnOnPush,
+  type ReminderPrefs,
+} from "./notify";
 import { usePref } from "./prefs";
 import { loadLedger } from "./sync/ledger";
 
@@ -23,56 +31,90 @@ export function useReminderPrefs(enabled = true) {
   // This browser remembers whether the weekly review is on, so the layout knows to keep the week's figures current
   // (D97) without asking the server on every page. Off, it forgets what it sent: the server has deleted the figures.
   const [, setWeekly] = usePref("weeklyReview", false);
-  const noteWeekly = useCallback((on: boolean) => {
-    setWeekly(on);
-    if (!on) try { localStorage.removeItem(WEEKMAIL_SENT); } catch { /* ignore */ }
-  }, [setWeekly]);
+  const noteWeekly = useCallback(
+    (on: boolean) => {
+      setWeekly(on);
+      if (!on)
+        try {
+          localStorage.removeItem(WEEKMAIL_SENT);
+        } catch {
+          /* ignore */
+        }
+    },
+    [setWeekly],
+  );
 
   useEffect(() => {
     if (!enabled) return;
-    if (!syncOn) { setPhase("no-sync"); return; }
+    if (!syncOn) {
+      setPhase("no-sync");
+      return;
+    }
     let live = true;
     void loadReminders().then((r) => {
       if (!live) return;
-      if (r.ok) { setPrefs(r.data); setPhase("ready"); noteWeekly(r.data.weekly); } else { setMsg(r.message); setPhase("unavailable"); }
+      if (r.ok) {
+        setPrefs(r.data);
+        setPhase("ready");
+        noteWeekly(r.data.weekly);
+      } else {
+        setMsg(r.message);
+        setPhase("unavailable");
+      }
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [enabled, syncOn, noteWeekly]);
 
-  const save = useCallback(async (next: ReminderPrefs) => {
-    setPrefs(next);
-    setMsg(null);
-    const r = await saveReminders({ ...next, timeZone: browserZone() });
-    if (r.ok) { setPrefs(r.data); noteWeekly(r.data.weekly); }
-    else {
-      setMsg(r.message);
-      const back = await loadReminders();
-      if (back.ok) setPrefs(back.data);
-    }
-    return r.ok;
-  }, [noteWeekly]);
+  const asked = useRef(0);
+  const save = useCallback(
+    async (next: ReminderPrefs) => {
+      const mine = ++asked.current;
+      setPrefs(next);
+      setMsg(null);
+      const r = await saveReminders({ ...next, timeZone: browserZone() });
+      if (mine !== asked.current) return r.ok; // a later choice is on its way: this reply is old
+      if (r.ok) {
+        setPrefs(r.data);
+        noteWeekly(r.data.weekly);
+      } else {
+        setMsg(r.message);
+        const back = await loadReminders();
+        if (back.ok) setPrefs(back.data);
+      }
+      return r.ok;
+    },
+    [noteWeekly],
+  );
 
   /**
    * Reminders on or off. A tap is the only moment a browser lets us ask for notifications, so turning them on asks
    * here; a refusal still leaves reminders on, with email or another device to fall back on.
    */
-  const setOn = useCallback(async (on: boolean) => {
-    if (!prefs) return;
-    let note: string | null = null;
-    if (on && !prefs.thisDevice && pushHere(prefs) === "yes") {
-      const p = await turnOnPush();
-      if (!p.ok) note = p.message;
-    }
-    const fresh = on ? await loadReminders() : null;
-    await save({ ...(fresh?.ok ? fresh.data : prefs), on });
-    if (note) setMsg(note);
-  }, [prefs, save]);
+  const setOn = useCallback(
+    async (on: boolean) => {
+      if (!prefs) return;
+      let note: string | null = null;
+      if (on && !prefs.thisDevice && pushHere(prefs) === "yes") {
+        const p = await turnOnPush();
+        if (!p.ok) note = p.message;
+      }
+      const fresh = on ? await loadReminders() : null;
+      await save({ ...(fresh?.ok ? fresh.data : prefs), on });
+      if (note) setMsg(note);
+    },
+    [prefs, save],
+  );
 
   /** Notifications in this browser: the permission prompt and the subscription the server sends to. */
   const setPush = useCallback(async (on: boolean) => {
     setBusy(true);
     setMsg(null);
-    if (on) { const p = await turnOnPush(); if (!p.ok) setMsg(p.message); } else await turnOffPush();
+    if (on) {
+      const p = await turnOnPush();
+      if (!p.ok) setMsg(p.message);
+    } else await turnOffPush();
     const fresh = await loadReminders();
     if (fresh.ok) setPrefs(fresh.data);
     setBusy(false);

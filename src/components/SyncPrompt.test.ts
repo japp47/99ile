@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { blankState } from "../lib/state";
 import { promptKind } from "./SyncPrompt";
 
-const att = (id: string) => ({ id, d: "2026-10-22", set: "s", mode: "library" as const, ans: [0], c: 1, w: 0, secs: 60, first: 0 });
+const att = (id: string) => ({
+  id,
+  d: "2026-10-22",
+  set: "s",
+  mode: "library" as const,
+  ans: [0],
+  c: 1,
+  w: 0,
+  secs: 60,
+  first: 0,
+});
 const none = { invite: false, nudge: false };
 
 describe("sync prompts", () => {

@@ -19,9 +19,17 @@ export const TONE_MEANS: Record<Tone, string> = {
 
 /** Pairs a careful reader can mix up: a pick in one of these is a close call, not a misreading. */
 const CLOSE: [Tone, Tone][] = [
-  ["analytical", "neutral"], ["analytical", "critical"], ["analytical", "sceptical"], ["analytical", "cautionary"],
-  ["critical", "sceptical"], ["critical", "ironic"], ["critical", "cautionary"], ["sceptical", "cautionary"],
-  ["appreciative", "optimistic"], ["appreciative", "persuasive"], ["persuasive", "cautionary"],
+  ["analytical", "neutral"],
+  ["analytical", "critical"],
+  ["analytical", "sceptical"],
+  ["analytical", "cautionary"],
+  ["critical", "sceptical"],
+  ["critical", "ironic"],
+  ["critical", "cautionary"],
+  ["sceptical", "cautionary"],
+  ["appreciative", "optimistic"],
+  ["appreciative", "persuasive"],
+  ["persuasive", "cautionary"],
 ];
 
 export const isClose = (a: Tone, b: Tone) => CLOSE.some(([x, y]) => (x === a && y === b) || (x === b && y === a));

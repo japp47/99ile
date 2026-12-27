@@ -8,8 +8,15 @@ const sum = (r: Record<string, number>) => Object.values(r).reduce((s, n) => s +
 
 describe("a plan that fits you (F82, D116)", () => {
   it("starts each profile modestly, with the default among the choices offered", () => {
-    expect(TIME_BY_WORK).toEqual({ studying: { wd: 60, we: 120 }, working: { wd: 45, we: 120 }, both: { wd: 30, we: 90 } });
-    for (const t of Object.values(TIME_BY_WORK)) { expect(WD_CHOICES).toContain(t.wd); expect(WE_CHOICES).toContain(t.we); }
+    expect(TIME_BY_WORK).toEqual({
+      studying: { wd: 60, we: 120 },
+      working: { wd: 45, we: 120 },
+      both: { wd: 30, we: 90 },
+    });
+    for (const t of Object.values(TIME_BY_WORK)) {
+      expect(WD_CHOICES).toContain(t.wd);
+      expect(WE_CHOICES).toContain(t.we);
+    }
   });
 
   it("splits as today's plan does when no section is named: VARC two parts, DILR one", () => {
@@ -27,11 +34,15 @@ describe("a plan that fits you (F82, D116)", () => {
   it("always adds up to the time chosen and keeps every live section at its floor or more", () => {
     for (const total of [...WD_CHOICES, ...WE_CHOICES]) {
       const floor = total >= 60 && WE_CHOICES.includes(total) && !WD_CHOICES.includes(total) ? FLOOR.we : FLOOR.wd;
-      for (const weak of [null, "varc", "dilr"] as (SectionId | null)[]) for (const repeat of [false, true]) {
-        const r = split(total, LIVE, weak, repeat, floor);
-        expect(sum(r), `${total} ${weak} ${repeat}`).toBe(total);
-        for (const id of LIVE) { expect(r[id] % 5).toBe(0); expect(r[id]).toBeGreaterThanOrEqual(Math.min(floor, total / LIVE.length)); }
-      }
+      for (const weak of [null, "varc", "dilr"] as (SectionId | null)[])
+        for (const repeat of [false, true]) {
+          const r = split(total, LIVE, weak, repeat, floor);
+          expect(sum(r), `${total} ${weak} ${repeat}`).toBe(total);
+          for (const id of LIVE) {
+            expect(r[id] % 5).toBe(0);
+            expect(r[id]).toBeGreaterThanOrEqual(Math.min(floor, total / LIVE.length));
+          }
+        }
     }
   });
 

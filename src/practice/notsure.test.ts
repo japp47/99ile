@@ -14,11 +14,18 @@ describe("not sure", () => {
     const st = blankState();
     recordRc(st, "a", set, right, 400, 90, "library", "2026-10-21", [0]);
     expect(st.redo.map((r) => r.k)).toEqual([rcRedoKey(set.id, 0)]);
-    expect(st.rcAttempts[0]).toMatchObject({ c: set.questions.length, w: 0, unsure: [0], lucky: [0], v: rcVersion(set) });
+    expect(st.rcAttempts[0]).toMatchObject({
+      c: set.questions.length,
+      w: 0,
+      unsure: [0],
+      lucky: [0],
+      v: rcVersion(set),
+    });
     expect(luckyGuesses(st)).toEqual([["RC", 1]]);
   });
   it("does not change the score", () => {
-    const a = blankState(), b = blankState();
+    const a = blankState(),
+      b = blankState();
     recordRc(a, "a", set, right, 400, 90, "library", "2026-10-21");
     recordRc(b, "b", set, right, 400, 90, "library", "2026-10-21", [0, 1]);
     expect([b.rcAttempts[0].c, b.rcAttempts[0].w]).toEqual([a.rcAttempts[0].c, a.rcAttempts[0].w]);

@@ -32,44 +32,72 @@ export default function Contact() {
       </PageHeader>
 
       <div className="flex flex-col gap-3">
-        <Route title="Something is broken, or you have an idea"
-          action={<LinkButton to={mailTo("99ile: feedback")}>Write to us</LinkButton>}>
-          A page that will not load, a number that looks wrong, a drill you wish existed. Tell us what you were
-          doing when it happened and we can usually find it.
+        <Route
+          title="Something is broken, or you have an idea"
+          action={<LinkButton to={mailTo("99ile: feedback")}>Write to us</LinkButton>}
+        >
+          A page that will not load, a number that looks wrong, a drill you wish existed. Tell us what you were doing
+          when it happened and we can usually find it.
         </Route>
 
-        <Route title="A question or its answer looks wrong"
-          action={<LinkButton to="/practice" variant="secondary">Go to practice</LinkButton>}>
+        <Route
+          title="A question or its answer looks wrong"
+          action={
+            <LinkButton to="/practice" variant="secondary">
+              Go to practice
+            </LinkButton>
+          }
+        >
           Use <b className="font-semibold text-foreground">Report a problem with this question</b> under the question
           itself. That way the question travels with your report and we know exactly which one you mean.
         </Route>
 
-        <Route title="Your data or your privacy"
-          action={<LinkButton to={mailTo("99ile: my data")} variant="ghost">Email about your data</LinkButton>}>
+        <Route
+          title="Your data or your privacy"
+          action={
+            <LinkButton to={mailTo("99ile: my data")} variant="ghost">
+              Email about your data
+            </LinkButton>
+          }
+        >
           A copy of what we hold, a correction, or delete everything. What we keep and for how long is on the{" "}
           <TextLink to="/privacy">privacy page</TextLink>, which also names the grievance contact.
         </Route>
       </div>
 
-      <section aria-labelledby="reach-h" className="flex flex-col gap-5 rounded-2xl bg-accent p-6 text-accent-foreground sm:p-8">
+      <section
+        aria-labelledby="reach-h"
+        className="flex flex-col gap-5 rounded-2xl bg-accent p-6 text-accent-foreground sm:p-8"
+      >
         <div className="flex flex-col gap-1.5">
-          <h2 id="reach-h" className="text-heading font-semibold">Where to find us</h2>
+          <h2 id="reach-h" className="text-heading font-semibold">
+            Where to find us
+          </h2>
           <p className="measure text-base text-foreground/75">
             Replies come from {CONTACT_EMAIL}. Every message is read, and the ones that change the site show up on{" "}
             <TextLink to="/updates">Updates</TextLink>.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-          <a href={"mailto:" + CONTACT_EMAIL}
-            className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-background/70 px-4 text-base font-semibold transition-colors hover:bg-background active:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none">
+          <a
+            href={"mailto:" + CONTACT_EMAIL}
+            className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-background/70 px-4 text-base font-semibold transition-colors hover:bg-background active:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+          >
             <Mail className="size-5 shrink-0 text-primary" aria-hidden />
             {CONTACT_EMAIL}
           </a>
-          <Ext href={INSTAGRAM_URL}
-            className="group inline-flex min-h-12 items-center gap-3 rounded-xl bg-background/70 px-4 text-base font-semibold transition-colors hover:bg-background active:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none">
-            <span className="shrink-0 text-primary [&_svg]:size-5" aria-hidden><IconInstagram /></span>
+          <Ext
+            href={INSTAGRAM_URL}
+            className="group inline-flex min-h-12 items-center gap-3 rounded-xl bg-background/70 px-4 text-base font-semibold transition-colors hover:bg-background active:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+          >
+            <span className="shrink-0 text-primary [&_svg]:size-5" aria-hidden>
+              <IconInstagram />
+            </span>
             {INSTAGRAM_HANDLE}
-            <ArrowUpRight className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+            <ArrowUpRight
+              className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+              aria-hidden
+            />
           </Ext>
         </div>
       </section>

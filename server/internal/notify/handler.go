@@ -1,14 +1,17 @@
 package notify
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/japp47/CAT-Prep/server/internal/account"
@@ -176,6 +179,15 @@ func (a *API) SavePrefsHandler() http.Handler {
 			bad("That time zone is not known.")
 			return
 		}
+		// Postgres works out each student's day in this zone, for everybody in one query, so a name only Go knows
+		// ("Local") would stop the reminders of every student.
+		if known, err := a.zoneKnown(r.Context(), in.TimeZone); err != nil {
+			a.fail(w, r, err)
+			return
+		} else if !known {
+			bad("That time zone is not known.")
+			return
+		}
 		if in.Email != EmailOff || in.Weekly {
 			var verified bool
 			if err := a.DB.QueryRow(r.Context(), `select exists (select 1 from account.users where identity_id = $1 and email_verified)`, d.IdentityID).Scan(&verified); err != nil {
@@ -212,6 +224,26 @@ func (a *API) SavePrefsHandler() http.Handler {
 			return
 		}
 		httpx.WriteJSON(w, http.StatusOK, p)
+	})
+}
+
+// zoneKnown says whether Postgres can use a time zone.
+func (a *API) zoneKnown(ctx context.Context, tz string) (bool, error) {
+	_, err := a.DB.Exec(ctx, `select now() at time zone $1::text`, tz)
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) && pg.Code == "22023" { // invalid_parameter_value
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// pushServices are the hosts browsers hand out push addresses on (Chrome, Edge, Brave, Opera and Samsung use Google's;
+// a leading dot takes any subdomain). The server posts to these addresses, so it takes no others.
+var pushServices = []string{"fcm.googleapis.com", "android.googleapis.com", ".google.com", ".push.services.mozilla.com", ".notify.windows.com", ".push.apple.com"}
+
+func isPushService(host string) bool {
+	return slices.ContainsFunc(pushServices, func(p string) bool {
+		return host == p || (strings.HasPrefix(p, ".") && strings.HasSuffix(host, p))
 	})
 }
 
@@ -252,7 +284,7 @@ func (a *API) SubscribeHandler() http.Handler {
 		u, err := url.Parse(in.Endpoint)
 		ua, err1 := b64.DecodeString(in.Keys.P256dh)
 		secret, err2 := b64.DecodeString(in.Keys.Auth)
-		if err != nil || u.Scheme != "https" || u.Host == "" || len(in.Endpoint) > 1000 || err1 != nil || len(ua) != 65 || err2 != nil || len(secret) != 16 {
+		if err != nil || u.Scheme != "https" || !isPushService(u.Host) || len(in.Endpoint) > 1000 || err1 != nil || len(ua) != 65 || err2 != nil || len(secret) != 16 {
 			httpx.WriteError(w, http.StatusBadRequest, "bad_request", "That push subscription could not be read.")
 			return
 		}

@@ -5,7 +5,13 @@ import { CAUSE_IDS, type Cause, type ErrorEntry } from "../lib/state";
  * report card and patterns can link straight to the matching entries.
  * t is an error type ("RC: inference", "Para jumble") or a practice type: "RC" means every RC kind.
  */
-export interface ErrorFilter { sec?: string; t?: string; trap?: string; cause?: Cause; status?: Status }
+export interface ErrorFilter {
+  sec?: string;
+  t?: string;
+  trap?: string;
+  cause?: Cause;
+  status?: Status;
+}
 
 /**
  * fixed: the question was answered right on its latest try after the mistake (or left the redo queue).
@@ -20,7 +26,11 @@ const isCause = (c: string | null): c is Cause => !!c && (CAUSE_IDS as readonly 
 
 export function parseFilter(sp: URLSearchParams): ErrorFilter {
   const f: ErrorFilter = {};
-  const sec = sp.get("sec"), t = sp.get("t"), trap = sp.get("trap"), cause = sp.get("cause"), status = sp.get("status");
+  const sec = sp.get("sec"),
+    t = sp.get("t"),
+    trap = sp.get("trap"),
+    cause = sp.get("cause"),
+    status = sp.get("status");
   if (sec) f.sec = sec;
   if (t) f.t = t;
   if (trap) f.trap = trap;
@@ -31,7 +41,9 @@ export function parseFilter(sp: URLSearchParams): ErrorFilter {
 
 export function filterHref(f: ErrorFilter): string {
   const sp = new URLSearchParams();
-  (["sec", "t", "trap", "cause", "status"] as const).forEach((k) => { if (f[k]) sp.set(k, f[k]!); });
+  (["sec", "t", "trap", "cause", "status"] as const).forEach((k) => {
+    if (f[k]) sp.set(k, f[k]);
+  });
   const q = sp.toString();
   return "/errors" + (q ? "?" + q : "");
 }
@@ -51,5 +63,8 @@ export const isEmpty = (f: ErrorFilter) => !f.t && !f.trap && !f.cause && !f.sta
 
 /** Entries matching a filter, newest first. */
 export function filterErrors(errors: ErrorEntry[], f: ErrorFilter, st: Map<string, Status | null>): ErrorEntry[] {
-  return errors.filter((e) => matches(e, f, st.get(e.id))).slice().reverse();
+  return errors
+    .filter((e) => matches(e, f, st.get(e.id)))
+    .slice()
+    .reverse();
 }

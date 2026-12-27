@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { writeMp4, type Mp4Sample } from "./mp4";
 
 /** Reads boxes back: type, start and size, descending into the containers this writer makes. */
-interface Box { type: string; start: number; size: number; kids: Box[] }
+interface Box {
+  type: string;
+  start: number;
+  size: number;
+  kids: Box[];
+}
 const CONTAINERS = new Set(["moov", "trak", "mdia", "minf", "stbl", "dinf"]);
 function boxes(b: Uint8Array, start: number, end: number): Box[] {
   const dv = new DataView(b.buffer, b.byteOffset);
@@ -26,14 +31,21 @@ const find = (list: Box[], path: string[]): Box => {
 const u32At = (b: Uint8Array, at: number) => new DataView(b.buffer, b.byteOffset).getUint32(at);
 
 function frames(n: number): Mp4Sample[] {
-  return Array.from({ length: n }, (_, i) => ({ data: Uint8Array.from({ length: 10 + i }, (_, j) => (i * 7 + j) & 0xff), duration: 1000, key: i % 30 === 0 }));
+  return Array.from({ length: n }, (_, i) => ({
+    data: Uint8Array.from({ length: 10 + i }, (_, j) => (i * 7 + j) & 0xff),
+    duration: 1000,
+    key: i % 30 === 0,
+  }));
 }
 const AVCC = Uint8Array.from([1, 0x42, 0xc0, 0x2a, 0xff, 0xe1, 0, 4, 0x67, 0x42, 0xc0, 0x2a, 1, 0, 2, 0x68, 0xce]);
 const file = (samples: Mp4Sample[]) => {
   const parts = writeMp4({ width: 1080, height: 1920, timescale: 30000, avcC: AVCC, samples });
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.length; }
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
   return out;
 };
 
@@ -83,7 +95,9 @@ describe("writeMp4", () => {
   it("carries the decoder configuration in avc1's avcC", () => {
     const stsd = find(top, ["moov", "trak", "mdia", "minf", "stbl", "stsd"]);
     const at = b.indexOf(0x61, stsd.start); // search from stsd for the 'avcC' box
-    const i = [...b.subarray(at, stsd.start + stsd.size)].findIndex((_, k) => String.fromCharCode(...b.subarray(at + k, at + k + 4)) === "avcC");
+    const i = [...b.subarray(at, stsd.start + stsd.size)].findIndex(
+      (_, k) => String.fromCharCode(...b.subarray(at + k, at + k + 4)) === "avcC",
+    );
     expect([...b.subarray(at + i + 4, at + i + 4 + AVCC.length)]).toEqual([...AVCC]);
   });
 

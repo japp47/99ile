@@ -5,7 +5,8 @@ import { drillForType, focusOptions, focusToday, latestWeek, reviewWeek, weekFac
 import { reviewReady } from "./weekopen";
 
 const MON = "2026-10-19"; // a Monday
-const row = (st: AppState, d: string, t: string, a: number, c: number) => st.practice.push({ id: d + t + a, d, sec: "VARC", t, a, c, src: "" });
+const row = (st: AppState, d: string, t: string, a: number, c: number) =>
+  st.practice.push({ id: d + t + a, d, sec: "VARC", t, a, c, src: "" });
 
 describe("when the review is open", () => {
   it("opens Saturday evening for this week, stays Sunday, and on Monday covers the week that ended", () => {
@@ -57,10 +58,13 @@ describe("week facts", () => {
   });
   it("finds the trap that cost most, from two hits up", () => {
     const st = blankState();
-    const e = (trap: string, d = "2026-10-20") => st.errors.push({ id: trap + Math.random(), d, sec: "VARC", t: "RC", trap, src: "", why: "", fix: "" });
+    const e = (trap: string, d = "2026-10-20") =>
+      st.errors.push({ id: trap + Math.random(), d, sec: "VARC", t: "RC", trap, src: "", why: "", fix: "" });
     e("Extreme wording");
     expect(weekFacts(st, MON, "2026-10-25").trap).toBeNull();
-    e("Extreme wording"); e("Out of scope"); e("Out of scope", "2026-10-12");
+    e("Extreme wording");
+    e("Out of scope");
+    e("Out of scope", "2026-10-12");
     expect(weekFacts(st, MON, "2026-10-25").trap).toEqual({ name: "Extreme wording", n: 2 });
   });
   it("calls for a lighter week after three missed days in a row", () => {
@@ -77,7 +81,11 @@ describe("focus for next week", () => {
     row(st, "2026-10-20", "Para jumble", 8, 3);
     row(st, "2026-10-20", "RC", 16, 14);
     const o = focusOptions(st, MON, "2026-10-25");
-    expect(o[0]).toMatchObject({ skill: { kind: "type", key: "Para jumble" }, to: "/practice/va?type=pj&n=6", before: { c: 3, n: 8 } });
+    expect(o[0]).toMatchObject({
+      skill: { kind: "type", key: "Para jumble" },
+      to: "/practice/va?type=pj&n=6",
+      before: { c: 3, n: 8 },
+    });
     expect(o.length).toBeLessThanOrEqual(3);
   });
   it("offers nothing without evidence", () => {
@@ -85,7 +93,17 @@ describe("focus for next week", () => {
   });
   it("shows on Today in the next week until done three times", () => {
     const st = blankState();
-    st.recs.push({ id: "r", d: "2026-10-25", updatedAt: 1, from: "week", sec: "VARC", skill: { kind: "type", key: "RC" }, text: "x", why: "y", status: "open" });
+    st.recs.push({
+      id: "r",
+      d: "2026-10-25",
+      updatedAt: 1,
+      from: "week",
+      sec: "VARC",
+      skill: { kind: "type", key: "RC" },
+      text: "x",
+      why: "y",
+      status: "open",
+    });
     st.weekReviews.push({ id: MON, d: "2026-10-25", updatedAt: 1, focus: "r", days: [], closed: true });
     expect(focusToday(st, "2026-10-25")).toBeNull(); // still the reviewed week
     expect(focusToday(st, "2026-10-27")).toMatchObject({ doneToday: false, left: 3 });
@@ -104,7 +122,16 @@ describe("state", () => {
   it("keeps a week review through a save, and old backups load with none", () => {
     expect(normalize({ settings: {} }).weekReviews).toEqual([]);
     const st = blankState();
-    st.weekReviews.push({ id: MON, d: "2026-10-25", updatedAt: 1, focus: "r", light: true, note: "Read slower.", days: ["2026-10-27"], closed: true });
+    st.weekReviews.push({
+      id: MON,
+      d: "2026-10-25",
+      updatedAt: 1,
+      focus: "r",
+      light: true,
+      note: "Read slower.",
+      days: ["2026-10-27"],
+      closed: true,
+    });
     expect(normalize(JSON.parse(JSON.stringify(st))).weekReviews).toEqual(st.weekReviews);
   });
 });

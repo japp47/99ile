@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Mail } from "lucide-react";
 import { SECTIONS } from "../sections";
 import Brand from "./Brand";
@@ -14,7 +14,8 @@ import type { SiteNavItem } from "./SiteHeader";
  * never the identity. Nothing is listed twice.
  */
 
-const LINK = "inline-flex min-h-11 items-center lg:min-h-9 gap-2 rounded-sm text-sm font-medium text-foreground/70 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none";
+const LINK =
+  "inline-flex min-h-11 items-center lg:min-h-9 gap-2 rounded-sm text-sm font-medium text-foreground/70 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none";
 
 function FooterColumn({ title, items }: { title: string; items: SiteNavItem[] }) {
   return (
@@ -24,7 +25,8 @@ function FooterColumn({ title, items }: { title: string; items: SiteNavItem[] })
         {items.map((item) => (
           <li key={item.to}>
             <Link to={item.to} className={LINK}>
-              {item.label}{item.soon && <span className="font-normal text-muted-foreground">Soon</span>}
+              {item.label}
+              {item.soon && <span className="font-normal text-muted-foreground">Soon</span>}
             </Link>
           </li>
         ))}
@@ -34,10 +36,25 @@ function FooterColumn({ title, items }: { title: string; items: SiteNavItem[] })
 }
 
 /** One way to reach the team: a 44px target with the mark alone, its name left to screen readers. */
-function Reach({ href, label, external, children }: { href: string; label: string; external?: boolean; children: ReactNode }) {
+function Reach({
+  href,
+  label,
+  external,
+  children,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <a href={href} aria-label={label} title={label} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="grid size-11 place-items-center rounded-lg bg-background/60 text-foreground/75 transition-colors hover:bg-background hover:text-primary active:bg-background active:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none [&_svg]:size-5">
+    <a
+      href={href}
+      aria-label={label}
+      title={label}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="grid size-11 place-items-center rounded-lg bg-background/60 text-foreground/75 transition-colors hover:bg-background hover:text-primary active:bg-background active:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none [&_svg]:size-5"
+    >
       {children}
     </a>
   );
@@ -49,24 +66,76 @@ export default function SiteFooter() {
       <div className="flex flex-col gap-10 lg:grid lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12 xl:grid-cols-[1.4fr_repeat(5,minmax(0,1fr))]">
         <div className="flex max-w-80 flex-col items-start gap-4">
           <Brand />
-          <p className="text-sm leading-relaxed text-foreground/70">99ile is a free CAT study space for steady practice, clear review, and a plan that fits your day.</p>
+          <p className="text-sm leading-relaxed text-foreground/70">
+            99ile is a free CAT study space for steady practice, clear review, and a plan that fits your day.
+          </p>
           {/* Pulled left by the icon button's own padding, so the marks line up with the text above them. */}
           <div className="-ml-3 flex items-center gap-1">
-            <Reach href={"mailto:" + CONTACT_EMAIL} label={`Email us at ${CONTACT_EMAIL}`}><Mail aria-hidden /></Reach>
-            <Reach href={INSTAGRAM_URL} external label={`99ile on Instagram, ${INSTAGRAM_HANDLE}`}><IconInstagram /></Reach>
+            <Reach href={"mailto:" + CONTACT_EMAIL} label={`Email us at ${CONTACT_EMAIL}`}>
+              <Mail aria-hidden />
+            </Reach>
+            <Reach href={INSTAGRAM_URL} external label={`99ile on Instagram, ${INSTAGRAM_HANDLE}`}>
+              <IconInstagram />
+            </Reach>
           </div>
         </div>
-        <FooterColumn title="Study" items={[{ to: "/today", label: "Today" }, { to: "/practice", label: "Practice" }, { to: "/plan", label: "Plan and time" }]} />
-        <FooterColumn title="Sections" items={SECTIONS.map((section) => ({ to: "/" + section.id, label: section.short, soon: section.status === "soon" }))} />
-        <FooterColumn title="Progress" items={[{ to: "/progress", label: "Overview" }, { to: "/history", label: "History" }, { to: "/review", label: "Weekly review" }, { to: "/errors", label: "Error log" }, { to: "/words", label: "Words" }, { to: "/journal", label: "Reading journal" }]} />
-        <FooterColumn title="Explore" items={[{ to: "/updates", label: "Updates" }, { to: "/exams", label: "CAT and other exams" }, { to: "/guides", label: "Guides" }, { to: "/stories", label: "Topper stories" }, { to: "/roadmap", label: "What's coming" }]} />
-        <FooterColumn title="Support" items={[{ to: "/contact", label: "Contact us" }, { to: "/settings", label: "Settings and backup" }, { to: "/privacy", label: "Privacy" }]} />
+        <FooterColumn
+          title="Study"
+          items={[
+            { to: "/today", label: "Today" },
+            { to: "/practice", label: "Practice" },
+            { to: "/plan", label: "Plan and time" },
+          ]}
+        />
+        <FooterColumn
+          title="Sections"
+          items={SECTIONS.map((section) => ({
+            to: "/" + section.id,
+            label: section.short,
+            soon: section.status === "soon",
+          }))}
+        />
+        <FooterColumn
+          title="Progress"
+          items={[
+            { to: "/progress", label: "Overview" },
+            { to: "/history", label: "History" },
+            { to: "/review", label: "Weekly review" },
+            { to: "/errors", label: "Error log" },
+            { to: "/words", label: "Words" },
+            { to: "/journal", label: "Reading journal" },
+          ]}
+        />
+        <FooterColumn
+          title="Explore"
+          items={[
+            { to: "/updates", label: "Updates" },
+            { to: "/exams", label: "CAT and other exams" },
+            { to: "/guides", label: "Guides" },
+            { to: "/stories", label: "Topper stories" },
+            { to: "/roadmap", label: "What's coming" },
+          ]}
+        />
+        <FooterColumn
+          title="Support"
+          items={[
+            { to: "/contact", label: "Contact us" },
+            { to: "/settings", label: "Settings and backup" },
+            { to: "/privacy", label: "Privacy" },
+          ]}
+        />
 
         {/* A phone gets the three that belong at the end of a page, not all twenty: the rest are a tap away in the menu. */}
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 lg:hidden">
-          <Link to="/contact" className={LINK}>Contact us</Link>
-          <Link to="/settings" className={LINK}>Settings and backup</Link>
-          <Link to="/privacy" className={LINK}>Privacy</Link>
+          <Link to="/contact" className={LINK}>
+            Contact us
+          </Link>
+          <Link to="/settings" className={LINK}>
+            Settings and backup
+          </Link>
+          <Link to="/privacy" className={LINK}>
+            Privacy
+          </Link>
         </nav>
       </div>
 

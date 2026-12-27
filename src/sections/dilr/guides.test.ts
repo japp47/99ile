@@ -5,9 +5,15 @@ import { RESOURCES } from "./resources";
 import { LR_GUIDES } from "./guides";
 
 describe("LR type guides (F21)", () => {
+  // The practice pages count on this: they link to a type's guide without loading the guides to ask if there is one.
   it("has a guide for every LR type that has sets, and none for a type that is unknown", () => {
     const withSets = new Set(LR_CATALOG.map((m) => m.type));
-    withSets.forEach((t) => expect(LR_GUIDES.some((g) => g.id === t), t).toBe(true));
+    withSets.forEach((t) =>
+      expect(
+        LR_GUIDES.some((g) => g.id === t),
+        t,
+      ).toBe(true),
+    );
     LR_GUIDES.forEach((g) => expect(Object.keys(LR_TYPE)).toContain(g.id));
     expect(new Set(LR_GUIDES.map((g) => g.id)).size).toBe(LR_GUIDES.length);
   });
@@ -23,7 +29,10 @@ describe("LR type guides (F21)", () => {
     });
     it(`${g.id}: every link is one of the checked DILR resources`, () => {
       const checked = new Set(RESOURCES.map((r) => r.u));
-      g.links.forEach((l) => { expect(l.u).toMatch(/^https:\/\//); expect(checked.has(l.u), l.u).toBe(true); });
+      g.links.forEach((l) => {
+        expect(l.u).toMatch(/^https:\/\//);
+        expect(checked.has(l.u), l.u).toBe(true);
+      });
     });
   }
 });

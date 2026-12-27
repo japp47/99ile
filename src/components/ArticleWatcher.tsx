@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { articleJob } from "../lib/ai";
 import { readPending, setJobState, setPending } from "../lib/articleJobs";
@@ -31,8 +31,14 @@ export default function ArticleWatcher() {
       setPending(null);
       setJobState(null);
       const home = where.current.startsWith("/panel") ? PANEL_PAGE : ARTICLE_PAGE;
-      if (where.current === ARTICLE_PAGE || where.current === PANEL_PAGE) { nav(home + "/" + encodeURIComponent(id)); return; }
-      toast(title === UNTITLED ? "Your RC is ready." : `Your RC from "${title}" is ready.`, { duration: 20_000, action: { label: "Start", onClick: () => nav(home + "/" + encodeURIComponent(id)) } });
+      if (where.current === ARTICLE_PAGE || where.current === PANEL_PAGE) {
+        nav(home + "/" + encodeURIComponent(id));
+        return;
+      }
+      toast(title === UNTITLED ? "Your RC is ready." : `Your RC from "${title}" is ready.`, {
+        duration: 20_000,
+        action: { label: "Start", onClick: () => nav(home + "/" + encodeURIComponent(id)) },
+      });
       if (document.hidden) markTab();
     };
     const tick = async () => {
@@ -42,7 +48,11 @@ export default function ArticleWatcher() {
       if (!live) return;
       if (!r.ok) {
         // A job that is not there any more (a different account, or cleared): stop waiting for it.
-        if (r.status === 404) { setPending(null); setJobState({ phase: "failed", msg: "That set could not be found. Your article is still here; try again." }); return; }
+        if (r.status === 404) {
+          setPending(null);
+          setJobState({ phase: "failed", msg: "That set could not be found. Your article is still here; try again." });
+          return;
+        }
         setTimeout(tick, 6000);
         return;
       }
@@ -53,8 +63,21 @@ export default function ArticleWatcher() {
         update((st) => {
           if (st.articles.some((a) => a.id === id)) return;
           // The student's title, else the one written with the set, else a plain fallback.
-          st.articles.push({ id, job: p.job, d: todayIso(), updatedAt: Date.now(), title, origin: p.origin ?? "paste", ...(p.file ? { file: p.file } : {}), ...(p.site ? { site: p.site } : {}), ...(p.link ? { link: p.link } : {}),
-            words: p.paras.reduce((t, x) => t + words(x), 0), dropped: j.set!.dropped, questions: j.set!.questions.map((q) => ({ ...q, lines: q.lines ?? [] })), summary: j.set!.summary });
+          st.articles.push({
+            id,
+            job: p.job,
+            d: todayIso(),
+            updatedAt: Date.now(),
+            title,
+            origin: p.origin ?? "paste",
+            ...(p.file ? { file: p.file } : {}),
+            ...(p.site ? { site: p.site } : {}),
+            ...(p.link ? { link: p.link } : {}),
+            words: p.paras.reduce((t, x) => t + words(x), 0),
+            dropped: j.set!.dropped,
+            questions: j.set!.questions.map((q) => ({ ...q, lines: q.lines ?? [] })),
+            summary: j.set!.summary,
+          });
         });
         saveArticleText(id, p.paras);
         void import("../lib/usage").then((m) => m.countFeature("article:made"));
@@ -64,14 +87,23 @@ export default function ArticleWatcher() {
       if (j.state === "failed") {
         setPending(null);
         setJobState({ phase: "failed", msg: j.error });
-        if (where.current !== ARTICLE_PAGE && where.current !== PANEL_PAGE) toast(j.error ?? "The set could not be made.", { duration: 12_000, action: { label: "Open", onClick: () => nav(where.current.startsWith("/panel") ? PANEL_PAGE : ARTICLE_PAGE) } });
+        if (where.current !== ARTICLE_PAGE && where.current !== PANEL_PAGE)
+          toast(j.error ?? "The set could not be made.", {
+            duration: 12_000,
+            action: {
+              label: "Open",
+              onClick: () => nav(where.current.startsWith("/panel") ? PANEL_PAGE : ARTICLE_PAGE),
+            },
+          });
         return;
       }
       setJobState({ phase: j.state === "running" ? "running" : "queued", stage: j.stage, ahead: j.ahead });
       setTimeout(tick, 3000);
     };
     void tick();
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [nav, update]);
   return null;
 }
@@ -80,6 +112,11 @@ export default function ArticleWatcher() {
 function markTab() {
   const was = document.title;
   document.title = "(1) Ready · " + was;
-  const back = () => { if (!document.hidden) { document.title = was; document.removeEventListener("visibilitychange", back); } };
+  const back = () => {
+    if (!document.hidden) {
+      document.title = was;
+      document.removeEventListener("visibilitychange", back);
+    }
+  };
   document.addEventListener("visibilitychange", back);
 }

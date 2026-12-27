@@ -13,6 +13,10 @@ describe("study reminder", () => {
     expect(ics.split("\r\n").every((l) => l.length <= 75)).toBe(true);
     expect(ics).toMatch(/DTSTAMP:\d{8}T\d{6}Z/);
   });
+  it("escapes what the format would read as its own", () => {
+    const ics = reminderIcs({ ...r, url: "https://example.org/t?a=1;b=2,3" }).replace(/\r\n /g, "");
+    expect(ics).toContain("DESCRIPTION:Open your timetable: https://example.org/t?a=1\\;b=2\\,3");
+  });
   it("does not run past midnight", () => {
     expect(reminderIcs({ ...r, time: "23:30" })).toContain("DTEND:20261018T235900");
   });

@@ -1,7 +1,7 @@
 import type { ApiResult, CallOptions } from "../api";
 import { blankState, type AppState } from "../state";
 import { dirty, hash, receive, records, track, type Ledger, type Row } from "./ledger";
-import { KINDS, parseKey, recKey, toRecords, type Kind, type SyncRecord } from "./records";
+import { canon, KINDS, parseKey, recKey, toRecords, untouchedKeys, type Kind, type SyncRecord } from "./records";
 
 /**
  * One sync round (docs/architecture.md §6.2): pull what the server has after the cursor and merge it in by kind,
@@ -19,31 +19,70 @@ export interface SyncIO {
   /** Applies a change to the latest state; resolves once it is committed. */
   apply: (fn: (prev: AppState) => AppState) => Promise<void>;
   load: () => Ledger;
-  save: (L: Ledger) => void;
+  /** False when the browser would not store it. */
+  save: (L: Ledger) => boolean;
   now: () => number;
   /** Told how far a long push has got, for "Copying your progress… 340 of 1,200". */
   progress?: (done: number, total: number) => void;
 }
 
 /** A record as the API sends it. */
-export interface WireRecord { kind: Kind; id: string; data: unknown; deleted: boolean; stamp: number; rev: number }
-interface PullAnswer { cursor: number; records: WireRecord[]; more: boolean }
-interface PushAnswer { applied: { kind: Kind; id: string; rev: number }[]; stale: WireRecord[]; rejected?: { kind: Kind; id: string; code: string }[] }
-export interface Who { identityId: string; deviceId: string; account?: { email: string; name: string } }
+export interface WireRecord {
+  kind: Kind;
+  id: string;
+  data: unknown;
+  deleted: boolean;
+  stamp: number;
+  rev: number;
+}
+interface PullAnswer {
+  cursor: number;
+  records: WireRecord[];
+  more: boolean;
+}
+interface PushAnswer {
+  applied: { kind: Kind; id: string; rev: number }[];
+  stale: WireRecord[];
+  rejected?: { kind: Kind; id: string; code: string }[];
+}
+export interface Who {
+  identityId: string;
+  deviceId: string;
+  account?: { email: string; name: string };
+}
 
 export type Outcome = { ok: true } | { ok: false; code: string; message: string; status: number };
 
 const PUSH_ROWS = 200;
-const BAD_ANSWER: Outcome = { ok: false, status: 200, code: "bad_answer", message: "The server sent something unexpected. Your progress is safe on this device." };
+const BAD_ANSWER: Outcome = {
+  ok: false,
+  status: 200,
+  code: "bad_answer",
+  message: "The server sent something unexpected. Your progress is safe on this device.",
+};
+
+const FULL: Outcome = {
+  ok: false,
+  status: 0,
+  code: "storage_full",
+  message: "This browser's storage is full, so sync has stopped here. Your other devices still sync.",
+};
 
 /** A row the server refused at this content is marked so (row[3] = "!" + hash) and skipped until it changes. */
 const refused = (row: Row) => row[3] === "!" + row[0];
 
 const isRecord = (r: unknown): r is WireRecord => {
   const x = r as WireRecord;
-  return !!x && typeof x.kind === "string" && typeof x.id === "string" && typeof x.rev === "number" && typeof x.stamp === "number" && typeof x.deleted === "boolean";
+  return (
+    !!x &&
+    typeof x.kind === "string" &&
+    typeof x.id === "string" &&
+    typeof x.rev === "number" &&
+    typeof x.stamp === "number" &&
+    typeof x.deleted === "boolean"
+  );
 };
-const isList = <T,>(x: unknown, ok: (v: unknown) => v is T): x is T[] => Array.isArray(x) && x.every(ok);
+const isList = <T>(x: unknown, ok: (v: unknown) => v is T): x is T[] => Array.isArray(x) && x.every(ok);
 const isApplied = (a: unknown): a is { kind: Kind; id: string; rev: number } => {
   const x = a as { kind: unknown; id: unknown; rev: unknown };
   return !!x && typeof x.kind === "string" && typeof x.id === "string" && typeof x.rev === "number";
@@ -54,32 +93,40 @@ const isRefusal = (a: unknown): a is { kind: Kind; id: string; code: string } =>
 };
 const PUSH_BYTES = 48_000; // under the server's 64 KB body cap, and under fetch keepalive's limit
 
-/** JSON with sorted keys: Postgres stores JSON with its own key order, so equal records must compare equal. */
-export function canon(x: unknown): string {
-  if (Array.isArray(x)) return "[" + x.map(canon).join(",") + "]";
-  if (x && typeof x === "object") return "{" + Object.keys(x).sort().map((k) => JSON.stringify(k) + ":" + canon((x as Record<string, unknown>)[k])).join(",") + "}";
-  return JSON.stringify(x) ?? "null";
-}
-
 /**
  * Merges records from the server into the state and notes, for each, the rev and what the server holds. A merged
  * row that differs from the server's copy stays dirty and is pushed next.
  */
-async function take(io: SyncIO, recs: WireRecord[], cursor?: number) {
+async function take(io: SyncIO, recs: WireRecord[], cursor?: number): Promise<boolean> {
+  let kept = true;
   const mine = recs.filter((r) => SYNC_KINDS.has(r.kind));
   await io.apply((prev) => {
-    const incoming: SyncRecord[] = mine.map((r) => ({ kind: r.kind, id: r.id, data: r.deleted ? null : r.data, updatedAt: r.stamp, deleted: r.deleted }));
+    const incoming: SyncRecord[] = mine.map((r) => ({
+      kind: r.kind,
+      id: r.id,
+      data: r.deleted ? null : r.data,
+      updatedAt: r.stamp,
+      deleted: r.deleted,
+    }));
     const { L, st } = receive(io.load(), prev, incoming, io.now());
     const live = new Map(toRecords(st).map((r) => [recKey(r), r.data]));
     mine.forEach((r) => {
-      const k = recKey(r), row: Row = L.rows[k] ?? ["", r.stamp, 0, ""], here = live.get(k);
-      const server = r.deleted ? "" : here !== undefined && canon(here) === canon(r.data) ? row[0] : hash(JSON.stringify(r.data));
+      const k = recKey(r),
+        row = L.rows[k],
+        here = live.get(k);
+      if (!row) return; // one this version cannot hold (see receive)
+      const server = r.deleted
+        ? ""
+        : here !== undefined && canon(here) === canon(r.data)
+          ? row[0]
+          : hash(JSON.stringify(r.data));
       L.rows[k] = [row[0], row[1], r.rev, server];
     });
     if (cursor !== undefined) L.cursor = Math.max(L.cursor, cursor);
-    io.save(L);
+    kept = io.save(L);
     return st;
   });
+  return kept;
 }
 
 async function pull(io: SyncIO, opts: CallOptions): Promise<Outcome> {
@@ -87,7 +134,7 @@ async function pull(io: SyncIO, opts: CallOptions): Promise<Outcome> {
     const res = await io.call<PullAnswer>("/sync/pull", { cursor: io.load().cursor }, opts);
     if (!res.ok) return res;
     if (!res.data || typeof res.data.cursor !== "number" || !isList(res.data.records, isRecord)) return BAD_ANSWER;
-    if (res.data.records.length) await take(io, res.data.records, res.data.cursor);
+    if (res.data.records.length && !(await take(io, res.data.records, res.data.cursor))) return FULL;
     if (!res.data.more) return { ok: true };
   }
   return { ok: true };
@@ -100,7 +147,14 @@ function batch(L: Ledger, st: AppState, wait: ReadonlySet<string>) {
   const sent = new Map<string, string>();
   let bytes = 0;
   for (const r of records(L, st, keys)) {
-    const c = { kind: r.kind, id: r.id, data: r.deleted ? null : r.data, deleted: r.deleted, stamp: Math.max(1, r.updatedAt), baseRev: L.rows[recKey(r)][2] };
+    const c = {
+      kind: r.kind,
+      id: r.id,
+      data: r.deleted ? null : r.data,
+      deleted: r.deleted,
+      stamp: Math.max(1, r.updatedAt),
+      baseRev: L.rows[recKey(r)][2],
+    };
     const size = JSON.stringify(c).length;
     if (changes.length && (changes.length >= PUSH_ROWS || bytes + size > PUSH_BYTES)) break;
     changes.push(c);
@@ -118,7 +172,9 @@ function batch(L: Ledger, st: AppState, wait: ReadonlySet<string>) {
 async function push(io: SyncIO, opts: CallOptions): Promise<Outcome> {
   // `onlyStale` counts pushes in a row where another device won every row: after three, the round ends and the
   // rows wait for the next round instead of racing a busy device.
-  let total = 0, done = 0, onlyStale = 0;
+  let total = 0,
+    done = 0,
+    onlyStale = 0;
   const wait = new Set<string>();
   for (let round = 0; round < 1000; round++) {
     const st = io.getState();
@@ -126,27 +182,45 @@ async function push(io: SyncIO, opts: CallOptions): Promise<Outcome> {
     io.save(L);
     const { changes, sent } = batch(L, st, wait);
     if (!changes.length) return { ok: true };
-    total = Math.max(total, done + changes.length + dirty(L).filter((k) => SYNC_KINDS.has(parseKey(k).kind) && !refused(L.rows[k]) && !wait.has(k) && !sent.has(k)).length);
+    total = Math.max(
+      total,
+      done +
+        changes.length +
+        dirty(L).filter((k) => SYNC_KINDS.has(parseKey(k).kind) && !refused(L.rows[k]) && !wait.has(k) && !sent.has(k))
+          .length,
+    );
     if (total > PUSH_ROWS) io.progress?.(done, total);
     const res = await io.call<PushAnswer>("/sync/push", { changes }, opts);
     if (!res.ok) return res;
     const ans = res.data;
-    if (!ans || !isList(ans.applied, isApplied) || !isList(ans.stale, isRecord) || (ans.rejected !== undefined && !isList(ans.rejected, isRefusal))) return BAD_ANSWER;
+    if (
+      !ans ||
+      !isList(ans.applied, isApplied) ||
+      !isList(ans.stale, isRecord) ||
+      (ans.rejected !== undefined && !isList(ans.rejected, isRefusal))
+    )
+      return BAD_ANSWER;
     const after = io.load();
     ans.applied.forEach((a) => {
-      const k = recKey(a), row = after.rows[k];
+      const k = recKey(a),
+        row = after.rows[k];
       if (row) after.rows[k] = [row[0], row[1], a.rev, sent.get(k) ?? row[3]];
     });
     (ans.rejected ?? []).forEach((x) => {
-      const k = recKey(x), row = after.rows[k];
-      if (x.code === "unknown_kind") { wait.add(k); return; }
+      const k = recKey(x),
+        row = after.rows[k];
+      if (x.code === "unknown_kind") {
+        wait.add(k);
+        return;
+      }
       if (row && row[0] === sent.get(k)) after.rows[k] = [row[0], row[1], row[2], "!" + row[0]];
     });
-    io.save(after);
+    // Without a saved ledger the next batch would be this one again, for as long as the loop runs.
+    if (!io.save(after)) return FULL;
     done += ans.applied.length;
     if (!ans.applied.length && !ans.stale.length) return { ok: true };
     onlyStale = ans.applied.length ? 0 : onlyStale + 1;
-    if (ans.stale.length) await take(io, ans.stale);
+    if (ans.stale.length && !(await take(io, ans.stale))) return FULL;
     if (onlyStale >= 3) return { ok: true };
   }
   return { ok: true };
@@ -160,7 +234,12 @@ export async function round(io: SyncIO, opts: CallOptions = {}): Promise<Outcome
     const pulled = await pull(io, opts);
     out = pulled.ok ? await push(io, opts) : pulled;
   } catch {
-    out = { ok: false, status: 0, code: "client_error", message: "Sync stopped on an error. It will try again later; your progress is safe on this device." };
+    out = {
+      ok: false,
+      status: 0,
+      code: "client_error",
+      message: "Sync stopped on an error. It will try again later; your progress is safe on this device.",
+    };
   }
   const L = io.load();
   if (!out.ok && out.status === 401) L.on = false;
@@ -169,26 +248,67 @@ export async function round(io: SyncIO, opts: CallOptions = {}): Promise<Outcome
   return out;
 }
 
-/** Starts syncing as `who`: the server has nothing this device has seen yet, so every row is sent (first sync, §6.3). */
+/**
+ * Starts syncing as `who`: the server has nothing this device has seen yet, so every row is sent (first sync, §6.3).
+ * Settings nobody has changed here are stamped as old: a phone linked today must not put the site's defaults over the
+ * times and targets the student chose weeks ago.
+ */
 function begin(io: SyncIO, who: Who) {
-  const L = track(io.load(), io.getState(), io.now());
-  Object.keys(L.rows).forEach((k) => { const r = L.rows[k]; L.rows[k] = [r[0], r[1], 0, ""]; });
+  const st = io.getState();
+  const L = track(io.load(), st, io.now());
+  const untouched = untouchedKeys(st);
+  Object.keys(L.rows).forEach((k) => {
+    const r = L.rows[k];
+    L.rows[k] = [r[0], untouched.has(k) ? 1 : r[1], 0, ""];
+  });
   io.save({ ...L, on: true, cursor: 0, who, last: undefined });
 }
 
 /** Describes this browser for the device list: "Chrome on Android" and an icon. */
 export function describe(ua: string, touch = 0): { label: string; platform: string } {
-  const platform = /Android/.test(ua) ? "android" : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1) ? "ios"
-    : /Mac OS X|Macintosh/.test(ua) ? "mac" : /Windows/.test(ua) ? "windows" : /Linux|CrOS/.test(ua) ? "linux" : "other";
-  const browser = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /CriOS|Chrome\//.test(ua) ? "Chrome"
-    : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Browser";
-  const os = { android: "Android", ios: "iPhone or iPad", mac: "Mac", windows: "Windows", linux: "Linux", other: "this device" }[platform];
+  const platform = /Android/.test(ua)
+    ? "android"
+    : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1)
+      ? "ios"
+      : /Mac OS X|Macintosh/.test(ua)
+        ? "mac"
+        : /Windows/.test(ua)
+          ? "windows"
+          : /Linux|CrOS/.test(ua)
+            ? "linux"
+            : "other";
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /SamsungBrowser/.test(ua)
+      ? "Samsung Internet"
+      : /CriOS|Chrome\//.test(ua)
+        ? "Chrome"
+        : /FxiOS|Firefox\//.test(ua)
+          ? "Firefox"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : "Browser";
+  const os = {
+    android: "Android",
+    ios: "iPhone or iPad",
+    mac: "Mac",
+    windows: "Windows",
+    linux: "Linux",
+    other: "this device",
+  }[platform];
   return { label: browser + " on " + os, platform };
 }
 
 /** Turns sync on: a new identity for this browser, then the first round. The recovery code comes back only now. */
-export async function turnOn(io: SyncIO, about: { label: string; platform: string }, turnstileToken = ""): Promise<Outcome & { recoveryCode?: string }> {
-  const res = await io.call<Who & { recoveryCode: string }>("/identity", { ...about, ...(turnstileToken ? { turnstileToken } : {}) });
+export async function turnOn(
+  io: SyncIO,
+  about: { label: string; platform: string },
+  turnstileToken = "",
+): Promise<Outcome & { recoveryCode?: string }> {
+  const res = await io.call<Who & { recoveryCode: string }>("/identity", {
+    ...about,
+    ...(turnstileToken ? { turnstileToken } : {}),
+  });
   if (!res.ok) return res;
   begin(io, { identityId: res.data.identityId, deviceId: res.data.deviceId });
   const out = await round(io);
@@ -200,7 +320,13 @@ export async function turnOn(io: SyncIO, about: { label: string; platform: strin
  * this device's progress to it (the first round merges both, nothing is overwritten); otherwise this device starts
  * from what the server has. Local data is cleared only after the code has worked.
  */
-export async function link(io: SyncIO, kind: "link" | "recover", code: string, about: { label: string; platform: string }, keep: boolean): Promise<Outcome> {
+export async function link(
+  io: SyncIO,
+  kind: "link" | "recover",
+  code: string,
+  about: { label: string; platform: string },
+  keep: boolean,
+): Promise<Outcome> {
   const res = await io.call<Who>(kind === "link" ? "/identity/link" : "/identity/recover", { code, ...about });
   if (!res.ok) return res;
   if (!keep) {
@@ -212,11 +338,21 @@ export async function link(io: SyncIO, kind: "link" | "recover", code: string, a
 }
 
 /** The account that owns this progress (B7), or null for sync without an account. */
-export interface Account { email: string; name: string; createdAt?: string }
+export interface Account {
+  email: string;
+  name: string;
+  createdAt?: string;
+}
 export const whoAmI = (io: SyncIO) => io.call<Who & { account: Account | null }>("/identity");
 
 /** What the page must ask after Google sends the student back with a ticket (docs/architecture.md §5.2). */
-export interface TicketInfo { email: string; name: string; account: "new" | "existing"; accountHasProgress: boolean; device: "guest" | "anonymous" | "other_account" }
+export interface TicketInfo {
+  email: string;
+  name: string;
+  account: "new" | "existing";
+  accountHasProgress: boolean;
+  device: "guest" | "anonymous" | "other_account";
+}
 export const ticketInfo = (io: SyncIO, ticket: string) => io.call<TicketInfo>("/auth/ticket", { ticket });
 
 /**
@@ -224,23 +360,40 @@ export const ticketInfo = (io: SyncIO, ticket: string) => io.call<TicketInfo>("/
  * device run here. `keep` adds this device's progress (merged, nothing overwritten); otherwise this device starts
  * from the account's progress, cleared only after the server said yes.
  */
-export async function completeSignIn(io: SyncIO, ticket: string, about: { label: string; platform: string }, keep: boolean): Promise<Outcome> {
+export async function completeSignIn(
+  io: SyncIO,
+  ticket: string,
+  about: { label: string; platform: string },
+  keep: boolean,
+): Promise<Outcome> {
   const res = await io.call<Who & { account: Account }>("/auth/complete", { ticket, keep, ...about });
   if (!res.ok) return res;
   if (!keep) {
     io.save({ ...io.load(), on: false, rows: {} });
     await io.apply(() => blankState());
   }
-  begin(io, { identityId: res.data.identityId, deviceId: res.data.deviceId, account: { email: res.data.account.email, name: res.data.account.name } });
+  begin(io, {
+    identityId: res.data.identityId,
+    deviceId: res.data.deviceId,
+    account: { email: res.data.account.email, name: res.data.account.name },
+  });
   return round(io);
 }
 
-export interface DeviceInfo { id: string; label: string; platform: string; createdAt: string; lastSyncedAt: string | null; current: boolean }
+export interface DeviceInfo {
+  id: string;
+  label: string;
+  platform: string;
+  createdAt: string;
+  lastSyncedAt: string | null;
+  current: boolean;
+}
 
 export const newLinkCode = (io: SyncIO) => io.call<{ code: string; expiresAt: string }>("/identity/link-codes", {});
 export const newRecoveryCode = (io: SyncIO) => io.call<{ recoveryCode: string }>("/identity/recovery-code", {});
 export const listDevices = (io: SyncIO) => io.call<{ devices: DeviceInfo[] }>("/devices");
-export const removeDevice = (io: SyncIO, id: string) => io.call<null>("/devices/" + encodeURIComponent(id), undefined, { method: "DELETE" });
+export const removeDevice = (io: SyncIO, id: string) =>
+  io.call<null>("/devices/" + encodeURIComponent(id), undefined, { method: "DELETE" });
 
 /**
  * Stops syncing on this device: tells the server (so this device leaves the list) and turns sync off here, even
@@ -265,9 +418,4 @@ export async function deleteEverywhere(io: SyncIO): Promise<Outcome> {
   io.save({ ...io.load(), on: false, rows: {}, cursor: 0, who: undefined, last: undefined });
   await io.apply(() => blankState());
   return { ok: true };
-}
-
-/** Stops syncing on this device without telling the server (used when it already said this device is gone). */
-export function turnOff(io: SyncIO) {
-  io.save({ ...io.load(), on: false });
 }

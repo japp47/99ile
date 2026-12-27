@@ -17,6 +17,18 @@ describe("the home page score curve", () => {
   });
 
   it("writes ordinals", () => {
-    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 50, 99].map(ordinal)).toEqual(["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "50th", "99th"]);
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 50, 99].map(ordinal)).toEqual([
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "11th",
+      "12th",
+      "13th",
+      "21st",
+      "22nd",
+      "50th",
+      "99th",
+    ]);
   });
 });

@@ -6,10 +6,16 @@ import { rcStale } from "./versions";
 import { CR_TYPE, CR_TYPES, GENRES, RC_QTYPE, type CrMeta, type Difficulty, type RcMeta, type RcSet } from "./types";
 
 /** Questions attempted and right for one group, such as one question type or one genre. Skipped questions are not counted. */
-export interface Row { key: string; label: string; attempted: number; correct: number }
+export interface Row {
+  key: string;
+  label: string;
+  attempted: number;
+  correct: number;
+}
 
 /** Accuracy as a whole percent, or null when nothing was attempted. */
-export const accuracy = (r: { attempted: number; correct: number }) => (r.attempted ? Math.round((r.correct / r.attempted) * 100) : null);
+export const accuracy = (r: { attempted: number; correct: number }) =>
+  r.attempted ? Math.round((r.correct / r.attempted) * 100) : null;
 
 /** Fewest questions a group needs before the report card says anything about it. */
 export const MIN_Q = 6;
@@ -22,22 +28,32 @@ const add = (m: Map<string, Row>, key: string, label: string, ok: boolean) => {
   if (ok) r.correct++;
   m.set(key, r);
 };
-const inOrder = (m: Map<string, Row>, order: string[]) => [...order.filter((k) => m.has(k)).map((k) => m.get(k)!), ...[...m.values()].filter((r) => !order.includes(r.key))];
+const inOrder = (m: Map<string, Row>, order: string[]) => [
+  ...order.filter((k) => m.has(k)).map((k) => m.get(k)!),
+  ...[...m.values()].filter((r) => !order.includes(r.key)),
+];
 
 /** Accuracy per practice type from the logged sets of one section. Types without sets are kept, with zero, so the list stays complete. */
 export function byPracticeType(practice: PracticeSet[], sec: string, types: string[]): Row[] {
   const m = new Map<string, Row>(types.map((t) => [t, { key: t, label: t, attempted: 0, correct: 0 }]));
-  practice.filter((p) => p.sec === sec).forEach((p) => {
-    const r = m.get(p.t) ?? { key: p.t, label: p.t, attempted: 0, correct: 0 };
-    r.attempted += p.a;
-    r.correct += p.c;
-    m.set(p.t, r);
-  });
+  practice
+    .filter((p) => p.sec === sec)
+    .forEach((p) => {
+      const r = m.get(p.t) ?? { key: p.t, label: p.t, attempted: 0, correct: 0 };
+      r.attempted += p.a;
+      r.correct += p.c;
+      m.set(p.t, r);
+    });
   return [...m.values()];
 }
 
 /** Accuracy of RC attempts grouped by something about the passage, read from the catalog. Only groups with attempts are returned. */
-function rcGrouped(attempts: RcAttempt[], catalog: RcMeta[], group: (m: RcMeta) => [string, string], order: string[]): Row[] {
+function rcGrouped(
+  attempts: RcAttempt[],
+  catalog: RcMeta[],
+  group: (m: RcMeta) => [string, string],
+  order: string[],
+): Row[] {
   const meta = new Map(catalog.map((m) => [m.id, m]));
   const m = new Map<string, Row>();
   attempts.forEach((a) => {
@@ -52,9 +68,11 @@ function rcGrouped(attempts: RcAttempt[], catalog: RcMeta[], group: (m: RcMeta) 
   return inOrder(m, order);
 }
 
-export const rcByGenre = (attempts: RcAttempt[], catalog: RcMeta[]) => rcGrouped(attempts, catalog, (x) => [x.genre, GENRES[x.genre]], Object.keys(GENRES));
+export const rcByGenre = (attempts: RcAttempt[], catalog: RcMeta[]) =>
+  rcGrouped(attempts, catalog, (x) => [x.genre, GENRES[x.genre]], Object.keys(GENRES));
 const LEVELS: Difficulty[] = ["easy", "medium", "hard"];
-export const rcByDifficulty = (attempts: RcAttempt[], catalog: RcMeta[]) => rcGrouped(attempts, catalog, (x) => [x.difficulty, x.difficulty[0].toUpperCase() + x.difficulty.slice(1)], LEVELS);
+export const rcByDifficulty = (attempts: RcAttempt[], catalog: RcMeta[]) =>
+  rcGrouped(attempts, catalog, (x) => [x.difficulty, x.difficulty[0].toUpperCase() + x.difficulty.slice(1)], LEVELS);
 
 /** Accuracy of RC attempts by kind of question (main idea, inference, tone…). Needs the passages, so it is built once they have loaded. */
 export function rcByQuestionType(attempts: RcAttempt[], rcById: (id: string) => RcSet | undefined): Row[] {
@@ -75,10 +93,12 @@ export function rcByQuestionType(attempts: RcAttempt[], rcById: (id: string) => 
 export function crByKind(attempts: CrAttempt[], catalog: CrMeta[]): Row[] {
   const meta = new Map(catalog.map((m) => [m.id, m]));
   const m = new Map<string, Row>();
-  attempts.forEach((a) => a.items.forEach((i) => {
-    const x = meta.get(i.k.slice(3));
-    if (x && i.a !== null) add(m, x.type, CR_TYPE[x.type].label, i.ok);
-  }));
+  attempts.forEach((a) =>
+    a.items.forEach((i) => {
+      const x = meta.get(i.k.slice(3));
+      if (x && i.a !== null) add(m, x.type, CR_TYPE[x.type].label, i.ok);
+    }),
+  );
   return inOrder(m, CR_TYPES);
 }
 
@@ -86,7 +106,9 @@ export function crByKind(attempts: CrAttempt[], catalog: CrMeta[]): Row[] {
 export function weakest(rows: Row[], min = MIN_Q): Row | null {
   const ok = rows.filter((r) => r.attempted >= min);
   if (!ok.length) return null;
-  return ok.reduce((w, r) => (accuracy(r)! < accuracy(w)! || (accuracy(r) === accuracy(w) && r.attempted > w.attempted) ? r : w));
+  return ok.reduce((w, r) =>
+    accuracy(r)! < accuracy(w)! || (accuracy(r) === accuracy(w) && r.attempted > w.attempted) ? r : w,
+  );
 }
 
 export interface Pace {
@@ -116,49 +138,108 @@ export function topTraps(errors: ErrorEntry[], sec: string, n = 6): [string, num
   return [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n);
 }
 
-export interface FocusLine { text: string; to: string; cta: string }
+export interface FocusLine {
+  text: string;
+  to: string;
+  cta: string;
+}
 
 /** Plain sentences on what to work on next, from what the student has logged. Empty until there is enough to say. */
-export function focusLines(i: { types: Row[]; genres: Row[]; traps: [string, number][]; pace: Pace; examPace: number; pattern?: Pattern; skipType?: boolean }): FocusLine[] {
+export function focusLines(i: {
+  types: Row[];
+  genres: Row[];
+  traps: [string, number][];
+  pace: Pace;
+  examPace: number;
+  pattern?: Pattern;
+  skipType?: boolean;
+}): FocusLine[] {
   const total = i.types.reduce((s, r) => s + r.attempted, 0);
   if (total < MIN_TOTAL) return [];
   const out: FocusLine[] = [];
 
   const t = weakest(i.types);
   // Progress's skill map names the weakest skill itself (D63), so it asks for the rest only.
-  if (t && !i.skipType && accuracy(t)! < 80) out.push({ text: `${t.label} is your weakest type: ${t.correct} of ${t.attempted} right, ${accuracy(t)}%.`, to: "/varc/practice", cta: "Drill it in Practice" });
+  if (t && !i.skipType && accuracy(t)! < 80)
+    out.push({
+      text: `${t.label} is your weakest type: ${t.correct} of ${t.attempted} right, ${accuracy(t)}%.`,
+      to: "/varc/practice",
+      cta: "Drill it in Practice",
+    });
 
-  const rc = i.genres.reduce((s, r) => ({ attempted: s.attempted + r.attempted, correct: s.correct + r.correct }), { attempted: 0, correct: 0 });
+  const rc = i.genres.reduce((s, r) => ({ attempted: s.attempted + r.attempted, correct: s.correct + r.correct }), {
+    attempted: 0,
+    correct: 0,
+  });
   const g = weakest(i.genres, 8);
   if (g && accuracy(rc) !== null && accuracy(g)! <= accuracy(rc)! - 10) {
-    out.push({ text: `${g.label} passages trail the rest: ${accuracy(g)}% right, against ${accuracy(rc)}% across all your RCs.`, to: "/practice/library", cta: "Pick one in the library" });
+    out.push({
+      text: `${g.label} passages trail the rest: ${accuracy(g)}% right, against ${accuracy(rc)}% across all your RCs.`,
+      to: "/practice/library",
+      cta: "Pick one in the library",
+    });
   }
 
   if (i.pace.best) {
-    out.push(i.pace.best < i.examPace
-      ? { text: `Your best reading pace with full recall is ${i.pace.best} words a minute. CAT needs about ${i.examPace}.`, to: "/practice/speed", cta: "Test your pace again" }
-      : { text: `Your reading pace with full recall, ${i.pace.best} words a minute, is at CAT pace.`, to: "/practice/speed", cta: "Test your pace again" });
+    out.push(
+      i.pace.best < i.examPace
+        ? {
+            text: `Your best reading pace with full recall is ${i.pace.best} words a minute. CAT needs about ${i.examPace}.`,
+            to: "/practice/speed",
+            cta: "Test your pace again",
+          }
+        : {
+            text: `Your reading pace with full recall, ${i.pace.best} words a minute, is at CAT pace.`,
+            to: "/practice/speed",
+            cta: "Test your pace again",
+          },
+    );
   }
 
   // A pattern (same trap on the same kind of question) says more than the most common trap overall.
-  if (i.pattern) { out.push({ text: i.pattern.text, to: i.pattern.to, cta: "Drill it" }); return out; }
+  if (i.pattern) {
+    out.push({ text: i.pattern.text, to: i.pattern.to, cta: "Drill it" });
+    return out;
+  }
   const [trap, n] = i.traps[0] ?? [];
-  if (trap && n >= 2) out.push({ text: `The trap that caught you most is “${trap}”, ${n} times.`, to: "/errors", cta: "Open the Error log" });
+  if (trap && n >= 2)
+    out.push({
+      text: `The trap that caught you most is “${trap}”, ${n} times.`,
+      to: "/errors",
+      cta: "Open the Error log",
+    });
   return out;
 }
-
 
 /** The practice type an Error log type belongs to: "RC: inference" counts under "RC". */
 export const practiceTypeOf = (t: string) => (t.startsWith("RC") ? "RC" : t);
 
 /** Where to drill a practice type ("Para jumble", "RC", "Critical reasoning"). */
 export function drillForType(t: string): string {
-  const va: Record<string, string> = { "Para summary": "ps", "Para jumble": "pj", "Odd sentence out": "oso", "Sentence insertion": "si" };
-  return va[t] ? `/practice/va?type=${va[t]}&n=6` : t === "Critical reasoning" ? "/practice/cr?n=6" : t === "RC" ? "/practice/library" : "/varc/practice";
+  const va: Record<string, string> = {
+    "Para summary": "ps",
+    "Para jumble": "pj",
+    "Odd sentence out": "oso",
+    "Sentence insertion": "si",
+  };
+  return va[t]
+    ? `/practice/va?type=${va[t]}&n=6`
+    : t === "Critical reasoning"
+      ? "/practice/cr?n=6"
+      : t === "RC"
+        ? "/practice/library"
+        : "/varc/practice";
 }
 
 /** to drills the pattern; list opens its entries in the Error log. */
-export interface Pattern { key: string; text: string; n: number; of: number; to: string; list: string }
+export interface Pattern {
+  key: string;
+  text: string;
+  n: number;
+  of: number;
+  to: string;
+  list: string;
+}
 /** Errors in one pair before it is a pattern, and questions of the type practised (docs/research/step-2g.md). */
 export const PATTERN_MIN = 4;
 
@@ -166,19 +247,29 @@ export const PATTERN_MIN = 4;
  * Mistakes that repeat: the same trap, or the same cause, on the same kind of question within the last 30 days.
  * Traps come from the content, so they are evidence; causes are the student's own read, so they come second.
  */
-export function patterns(errors: ErrorEntry[], practice: PracticeSet[], today: string, sec = "VARC", days = 30): Pattern[] {
+export function patterns(
+  errors: ErrorEntry[],
+  practice: PracticeSet[],
+  today: string,
+  sec = "VARC",
+  days = 30,
+): Pattern[] {
   const from = addDays(today, -days);
   const recent = errors.filter((e) => e.sec === sec && e.d >= from && e.d <= today);
   const practised = new Map<string, number>();
-  practice.forEach((p) => { if (p.sec === sec) practised.set(p.t, (practised.get(p.t) ?? 0) + p.a); });
-  const ofType = new Map<string, number>(), pairs = new Map<string, { t: string; what: string; kind: "trap" | "cause"; n: number }>();
+  practice.forEach((p) => {
+    if (p.sec === sec) practised.set(p.t, (practised.get(p.t) ?? 0) + p.a);
+  });
+  const ofType = new Map<string, number>(),
+    pairs = new Map<string, { t: string; what: string; kind: "trap" | "cause"; n: number }>();
   const traps = new Set<string>(OPTION_TRAPS);
   recent.forEach((e) => {
     ofType.set(e.t, (ofType.get(e.t) ?? 0) + 1);
     const bump = (kind: "trap" | "cause", what: string) => {
       const k = kind + "|" + e.t + "|" + what;
       const p = pairs.get(k) ?? { t: e.t, what, kind, n: 0 };
-      p.n++; pairs.set(k, p);
+      p.n++;
+      pairs.set(k, p);
     };
     if (e.trap && traps.has(e.trap)) bump("trap", e.trap);
     if (e.cause) bump("cause", e.cause);
@@ -190,24 +281,44 @@ export function patterns(errors: ErrorEntry[], practice: PracticeSet[], today: s
     .slice(0, 3)
     .map(([key, p]) => {
       const of = ofType.get(p.t) ?? p.n;
-      const text = p.kind === "trap"
-        ? `${p.n} of your last ${of} ${name(p.t)} misses fell for “${p.what.toLowerCase()}”.`
-        : `${p.n} of your last ${of} ${name(p.t)} misses: you marked “${CAUSES[p.what as keyof typeof CAUSES].toLowerCase()}”.`;
-      const list = filterHref(p.kind === "trap" ? { sec, t: p.t, trap: p.what } : { sec, t: p.t, cause: p.what as Cause });
+      const text =
+        p.kind === "trap"
+          ? `${p.n} of your last ${of} ${name(p.t)} misses fell for “${p.what.toLowerCase()}”.`
+          : `${p.n} of your last ${of} ${name(p.t)} misses: you marked “${CAUSES[p.what as keyof typeof CAUSES].toLowerCase()}”.`;
+      const list = filterHref(
+        p.kind === "trap" ? { sec, t: p.t, trap: p.what } : { sec, t: p.t, cause: p.what as Cause },
+      );
       return { key, text, n: p.n, of, to: drillForType(practiceTypeOf(p.t)), list };
     });
 }
 
-const VA_LABEL: Record<string, string> = { ps: "Para summary", pj: "Para jumble", oso: "Odd sentence out", si: "Sentence insertion" };
+const VA_LABEL: Record<string, string> = {
+  ps: "Para summary",
+  pj: "Para jumble",
+  oso: "Odd sentence out",
+  si: "Sentence insertion",
+};
 /**
  * Right answers the student marked "Not sure", by practice type, most first. Lucky guesses: the score counted them,
  * but the skill may not be there yet (docs/research/step-2g.md).
  */
-export function luckyGuesses(st: { rcAttempts: RcAttempt[]; vaAttempts: { items: { k: string; ok: boolean; unsure?: true }[] }[]; crAttempts: CrAttempt[] }): [string, number][] {
+export function luckyGuesses(st: {
+  rcAttempts: RcAttempt[];
+  vaAttempts: { items: { k: string; ok: boolean; unsure?: true }[] }[];
+  crAttempts: CrAttempt[];
+}): [string, number][] {
   const m = new Map<string, number>();
   const bump = (t: string) => m.set(t, (m.get(t) ?? 0) + 1);
   st.rcAttempts.forEach((a) => a.lucky?.forEach(() => bump("RC")));
-  st.vaAttempts.forEach((a) => a.items.forEach((i) => { if (i.unsure && i.ok) bump(VA_LABEL[i.k.split(":")[0]] ?? "VA"); }));
-  st.crAttempts.forEach((a) => a.items.forEach((i) => { if (i.unsure && i.ok) bump("Critical reasoning"); }));
+  st.vaAttempts.forEach((a) =>
+    a.items.forEach((i) => {
+      if (i.unsure && i.ok) bump(VA_LABEL[i.k.split(":")[0]] ?? "VA");
+    }),
+  );
+  st.crAttempts.forEach((a) =>
+    a.items.forEach((i) => {
+      if (i.unsure && i.ok) bump("Critical reasoning");
+    }),
+  );
   return [...m].sort((a, b) => b[1] - a[1]);
 }

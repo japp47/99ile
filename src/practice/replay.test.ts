@@ -1,7 +1,28 @@
 import { describe, expect, it } from "vitest";
 import replayJson from "../../content/lrdrill/replay.json";
 import { LR_SETS } from "./lr";
-import { REPLAY_OF_SET, answerOf, biggestCut, boardOf, cellKey, COUNT_CAP, FORMATS, hintFor, marksOf, modelOf, settledBy, shownOf, solvedBy, stepCheck, tap, trailOf, ways, wrongMarks, type Marks, type ReplayPuzzle } from "./replay";
+import {
+  REPLAY_OF_SET,
+  answerOf,
+  biggestCut,
+  boardOf,
+  cellKey,
+  COUNT_CAP,
+  FORMATS,
+  hintFor,
+  marksOf,
+  modelOf,
+  settledBy,
+  shownOf,
+  solvedBy,
+  stepCheck,
+  tap,
+  trailOf,
+  ways,
+  wrongMarks,
+  type Marks,
+  type ReplayPuzzle,
+} from "./replay";
 import { allCases, gridCsp, gridVars, namesOf } from "./solver";
 
 const PUZZLES = replayJson as unknown as ReplayPuzzle[];
@@ -15,9 +36,19 @@ describe("replay sets (F57): every set proven by the solver", () => {
     const m = modelOf(p);
     it(`${p.id} has exactly one answer, one expression per clue, and names only its own values`, () => {
       expect(m.clues).toHaveLength(p.clues.length);
-      expect(allCases(gridCsp(m, m.clues.map((_, i) => i + 1)), 3)).toHaveLength(1);
+      expect(
+        allCases(
+          gridCsp(
+            m,
+            m.clues.map((_, i) => i + 1),
+          ),
+          3,
+        ),
+      ).toHaveLength(1);
       const names = new Set(gridVars(m).map((v) => v.name));
-      m.clues.forEach((c, i) => namesOf(c, m.league).forEach((n) => expect(names.has(n), `clue ${i + 1}: ${n}`).toBe(true)));
+      m.clues.forEach((c, i) =>
+        namesOf(c, m.league).forEach((n) => expect(names.has(n), `clue ${i + 1}: ${n}`).toBe(true)),
+      );
     });
     it(`${p.id} needs every clue: drop any one and more than one answer fits`, () => {
       m.clues.forEach((_, j) => {
@@ -35,24 +66,28 @@ describe("replay sets (F57): every set proven by the solver", () => {
       }
       expect(trail[trail.length - 1].settled.count).toBe(1);
       // The last board is the answer: every row has its one tick.
-      const answer = answerOf(p), groups = boardOf(m);
+      const answer = answerOf(p),
+        groups = boardOf(m);
       expect(solvedBy(groups, marksOf(trail[trail.length - 1].settled), answer)).toBe(true);
     });
     it(`${p.id} is listed for its LR set's review, if it replays one`, () => {
       expect(p.set ? REPLAY_OF_SET[p.set] : undefined).toBe(p.set ? p.id : undefined);
     });
-    if (p.set) it(`${p.id} replays the LR set ${p.set} word for word`, () => {
-      const set = LR_SETS.find((s) => s.id === p.set);
-      expect(set).toBeDefined();
-      expect(p.clues).toEqual(set!.clues);
-      expect(p.intro).toEqual(set!.intro);
-    });
+    if (p.set)
+      it(`${p.id} replays the LR set ${p.set} word for word`, () => {
+        const set = LR_SETS.find((s) => s.id === p.set);
+        expect(set).toBeDefined();
+        expect(p.clues).toEqual(set!.clues);
+        expect(p.intro).toEqual(set!.intro);
+      });
   }
 });
 
 describe("the board", () => {
   const talks = PUZZLES.find((p) => p.id === "rp-talk-week")!;
-  const m = modelOf(talks), groups = boardOf(m), answer = answerOf(talks);
+  const m = modelOf(talks),
+    groups = boardOf(m),
+    answer = answerOf(talks);
   it("shows a grid per group, named and labelled, and one-each grids cross their columns", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0].cols.map((c) => c.label)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri"]);
@@ -65,11 +100,15 @@ describe("the board", () => {
   });
   it("cycles a tap through cross, tick and empty", () => {
     const k = cellKey("Dev", 3);
-    const a = tap({}, k), b = tap(a, k), c = tap(b, k);
+    const a = tap({}, k),
+      b = tap(a, k),
+      c = tap(b, k);
     expect([a[k], b[k], c[k]]).toEqual(["out", "in", undefined]);
   });
   it("finds wrong marks, and calls the board solved only when every row is known", () => {
-    expect(wrongMarks({ [cellKey("Asha", 2)]: "in", [cellKey("Asha", 1)]: "out", [cellKey("Dev", 3)]: "in" }, answer).sort()).toEqual([cellKey("Asha", 1), cellKey("Asha", 2)].sort());
+    expect(
+      wrongMarks({ [cellKey("Asha", 2)]: "in", [cellKey("Asha", 1)]: "out", [cellKey("Dev", 3)]: "in" }, answer).sort(),
+    ).toEqual([cellKey("Asha", 1), cellKey("Asha", 2)].sort());
     const ticks: Marks = Object.fromEntries([...answer].map(([n, v]) => [cellKey(n, v), "in"]));
     expect(solvedBy(groups, ticks, answer)).toBe(true);
     const four = { ...ticks };
@@ -88,11 +127,15 @@ describe("the board", () => {
     expect(r.missed).toContain(cellKey("Esha", 4));
     expect(r.missed).not.toContain(cellKey("Asha", 1));
     // Before any clue nothing is settled, so a right tick is still a guess.
-    expect(stepCheck(groups, { [cellKey("Asha", 1)]: "in" }, answer, trail[0].settled).ahead).toEqual([cellKey("Asha", 1)]);
+    expect(stepCheck(groups, { [cellKey("Asha", 1)]: "in" }, answer, trail[0].settled).ahead).toEqual([
+      cellKey("Asha", 1),
+    ]);
   });
   it("hints at wrong marks first, then the first step not yet on the board", () => {
     const trail = trailOf(talks);
-    expect(hintFor(groups, talks, trail, { [cellKey("Asha", 2)]: "in" }, answer)).toEqual({ wrong: [cellKey("Asha", 2)] });
+    expect(hintFor(groups, talks, trail, { [cellKey("Asha", 2)]: "in" }, answer)).toEqual({
+      wrong: [cellKey("Asha", 2)],
+    });
     expect(hintFor(groups, talks, trail, {}, answer)).toEqual({ step: 1, clues: talks.steps[0].use });
     expect(hintFor(groups, talks, trail, marksOf(trail[trail.length - 1].settled), answer)).toBeNull();
   });

@@ -1,7 +1,21 @@
 import { useEffect, useRef } from "react";
 import {
-  AmbientLight, BoxGeometry, Color, DirectionalLight, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial,
-  PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Object3D,
+  AmbientLight,
+  BoxGeometry,
+  Color,
+  DirectionalLight,
+  EdgesGeometry,
+  Group,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshLambertMaterial,
+  PerspectiveCamera,
+  Raycaster,
+  Scene,
+  Vector2,
+  WebGLRenderer,
+  type Object3D,
 } from "three";
 import { calm, loadGsap } from "../lib/motion";
 
@@ -14,12 +28,31 @@ import { calm, loadGsap } from "../lib/motion";
  */
 
 export type Sec = "varc" | "dilr" | "quant";
-export interface Tower { sec: Sec; blocks: number; soon?: boolean }
+export interface Tower {
+  sec: Sec;
+  blocks: number;
+  soon?: boolean;
+}
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
-const W = 0.95, H = 0.2, GAP = 0.06, APART = 1.75;
+const W = 0.95,
+  H = 0.2,
+  GAP = 0.06,
+  APART = 1.75;
 
-export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { towers: Tower[]; hot: Sec | null; onHot: (s: Sec | null) => void; onPick: (s: Sec) => void; onFail: () => void }) {
+export default function SectionTowers({
+  towers,
+  hot,
+  onHot,
+  onPick,
+  onFail,
+}: {
+  towers: Tower[];
+  hot: Sec | null;
+  onHot: (s: Sec | null) => void;
+  onPick: (s: Sec) => void;
+  onFail: () => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const api = useRef<{ setHot: (s: Sec | null) => void } | null>(null);
   const cb = useRef({ onHot, onPick });
@@ -86,7 +119,10 @@ export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { 
         blocks.push(b);
       }
       // A hit box the height of the tower, so the pointer finds a short tower as easily as a tall one.
-      const hit = new Mesh(new BoxGeometry(W + 0.3, Math.max(1.2, n * (H + GAP)) + 0.3, W + 0.3), new MeshLambertMaterial({ visible: false }));
+      const hit = new Mesh(
+        new BoxGeometry(W + 0.3, Math.max(1.2, n * (H + GAP)) + 0.3, W + 0.3),
+        new MeshLambertMaterial({ visible: false }),
+      );
       hit.position.y = (n * (H + GAP)) / 2;
       hit.userData.sec = t.sec;
       g.add(hit);
@@ -94,9 +130,11 @@ export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { 
       return { g, mat, blocks, soon: !!t.soon, hit };
     });
 
-    let w = 0, h = 0;
+    let w = 0,
+      h = 0;
     const size = () => {
-      w = el.clientWidth; h = el.clientHeight;
+      w = el.clientWidth;
+      h = el.clientHeight;
       renderer.setSize(w, h, false);
       renderer.domElement.style.width = w + "px";
       renderer.domElement.style.height = h + "px";
@@ -105,27 +143,39 @@ export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { 
     };
     size();
     const render = () => renderer.render(scene, camera);
-    const ro = new ResizeObserver(() => { size(); render(); });
+    const ro = new ResizeObserver(() => {
+      size();
+      render();
+    });
     ro.observe(el);
 
     let gsap: Awaited<ReturnType<typeof loadGsap>> | null = null;
     let current: Sec | null = null;
-    const paint = (s: Sec | null) => groups.forEach(({ g, mat, soon }) => {
-      const color = s === null ? rest : g.userData.sec === s ? primary : quiet;
-      const lift = s !== null && g.userData.sec === s ? 0.28 : 0;
-      if (gsap && !still) {
-        if (!soon) gsap.to(mat.color, { r: color.r, g: color.g, b: color.b, duration: 0.3, ease: "power2.out" });
-        gsap.to(g.position, { y: lift, duration: 0.45, ease: "back.out(2)" });
-      } else {
-        if (!soon) mat.color.copy(color);
-        g.position.y = lift;
-        render();
-      }
-    });
-    api.current = { setHot: (s) => { if (s !== current) { current = s; paint(s); } } };
+    const paint = (s: Sec | null) =>
+      groups.forEach(({ g, mat, soon }) => {
+        const color = s === null ? rest : g.userData.sec === s ? primary : quiet;
+        const lift = s !== null && g.userData.sec === s ? 0.28 : 0;
+        if (gsap && !still) {
+          if (!soon) gsap.to(mat.color, { r: color.r, g: color.g, b: color.b, duration: 0.3, ease: "power2.out" });
+          gsap.to(g.position, { y: lift, duration: 0.45, ease: "back.out(2)" });
+        } else {
+          if (!soon) mat.color.copy(color);
+          g.position.y = lift;
+          render();
+        }
+      });
+    api.current = {
+      setHot: (s) => {
+        if (s !== current) {
+          current = s;
+          paint(s);
+        }
+      },
+    };
 
     // Pointer: which tower is under it, and a slight lean towards it.
-    const ray = new Raycaster(), at = new Vector2();
+    const ray = new Raycaster(),
+      at = new Vector2();
     const hits = groups.map((x) => x.hit);
     const pick = (e: PointerEvent): Sec | null => {
       const r = renderer.domElement.getBoundingClientRect();
@@ -133,7 +183,8 @@ export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { 
       ray.setFromCamera(at, camera);
       return (ray.intersectObjects(hits)[0]?.object.userData.sec as Sec | undefined) ?? null;
     };
-    let lean = 0, leanTo = 0;
+    let lean = 0,
+      leanTo = 0;
     const move = (e: PointerEvent) => {
       const s = pick(e);
       renderer.domElement.style.cursor = s && !towers.find((t) => t.sec === s)?.soon ? "pointer" : "default";
@@ -141,33 +192,54 @@ export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { 
       const r = renderer.domElement.getBoundingClientRect();
       leanTo = ((e.clientX - r.left) / r.width - 0.5) * 0.35;
     };
-    const leave = () => { cb.current.onHot(null); leanTo = 0; };
-    const click = (e: PointerEvent) => { const s = pick(e); if (s && !towers.find((t) => t.sec === s)?.soon) cb.current.onPick(s); };
+    const leave = () => {
+      cb.current.onHot(null);
+      leanTo = 0;
+    };
+    const click = (e: PointerEvent) => {
+      const s = pick(e);
+      if (s && !towers.find((t) => t.sec === s)?.soon) cb.current.onPick(s);
+    };
     renderer.domElement.addEventListener("pointermove", move);
     renderer.domElement.addEventListener("pointerleave", leave);
     renderer.domElement.addEventListener("click", click as EventListener);
 
     const tick = () => {
-      if (!still) { lean += (leanTo - lean) * 0.08; world.rotation.y = lean; }
+      if (!still) {
+        lean += (leanTo - lean) * 0.08;
+        world.rotation.y = lean;
+      }
       render();
     };
     let gone = false;
     render();
     if (!still) {
-      loadGsap().then((g) => {
-        if (gone) return;
-        gsap = g;
-        g.ticker.add(tick);
-        // The one moment: blocks drop onto their plates, tower by tower, bottom first.
-        groups.forEach(({ blocks }, i) => blocks.forEach((b, k) => {
-          const y = b.userData.y as number;
-          b.position.y = y + 2.4;
-          b.scale.setScalar(0.001);
-          g.to(b.position, { y, duration: 0.55, delay: 0.08 + i * 0.12 + k * 0.035, ease: "bounce.out" });
-          g.to(b.scale, { x: 1, y: 1, z: 1, duration: 0.25, delay: 0.08 + i * 0.12 + k * 0.035, ease: "power2.out" });
-        }));
-        paint(current);
-      }, () => {});
+      loadGsap().then(
+        (g) => {
+          if (gone) return;
+          gsap = g;
+          g.ticker.add(tick);
+          // The one moment: blocks drop onto their plates, tower by tower, bottom first.
+          groups.forEach(({ blocks }, i) =>
+            blocks.forEach((b, k) => {
+              const y = b.userData.y as number;
+              b.position.y = y + 2.4;
+              b.scale.setScalar(0.001);
+              g.to(b.position, { y, duration: 0.55, delay: 0.08 + i * 0.12 + k * 0.035, ease: "bounce.out" });
+              g.to(b.scale, {
+                x: 1,
+                y: 1,
+                z: 1,
+                duration: 0.25,
+                delay: 0.08 + i * 0.12 + k * 0.035,
+                ease: "power2.out",
+              });
+            }),
+          );
+          paint(current);
+        },
+        () => {},
+      );
     }
 
     return () => {
@@ -177,7 +249,11 @@ export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { 
       renderer.domElement.removeEventListener("pointermove", move);
       renderer.domElement.removeEventListener("pointerleave", leave);
       renderer.domElement.removeEventListener("click", click as EventListener);
-      scene.traverse((o) => { const m = o as Mesh; m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((x) => x.dispose()); });
+      scene.traverse((o) => {
+        const m = o as Mesh;
+        m.geometry?.dispose();
+        (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((x) => x.dispose());
+      });
       renderer.dispose();
       renderer.domElement.remove();
       api.current = null;
@@ -186,7 +262,9 @@ export default function SectionTowers({ towers, hot, onHot, onPick, onFail }: { 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { api.current?.setHot(hot); }, [hot]);
+  useEffect(() => {
+    api.current?.setHot(hot);
+  }, [hot]);
 
   return <div ref={box} className="h-full w-full" />;
 }

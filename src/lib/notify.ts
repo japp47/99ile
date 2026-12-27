@@ -1,4 +1,5 @@
 import { api, type ApiResult } from "./api";
+import { andList } from "./text";
 import { DOW } from "./date";
 
 /**
@@ -34,7 +35,11 @@ export const loadReminders = () => api<ReminderPrefs>("/notify/prefs");
 
 export function saveReminders(p: ReminderPrefs): Promise<ApiResult<ReminderPrefs>> {
   const { on, at, days, timeZone, quietFrom, quietTo, email, weekly, pausedUntil } = p;
-  return api<ReminderPrefs>("/notify/prefs", { on, at, days, timeZone, quietFrom, quietTo, email, weekly, pausedUntil }, { method: "PUT" });
+  return api<ReminderPrefs>(
+    "/notify/prefs",
+    { on, at, days, timeZone, quietFrom, quietTo, email, weekly, pausedUntil },
+    { method: "PUT" },
+  );
 }
 
 /** The browser's own time zone; reminders follow it. */
@@ -46,7 +51,8 @@ export const browserZone = () => {
   }
 };
 
-export const toClock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+export const toClock = (m: number) =>
+  `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 /** "19:37" → 1170 + 30: the nearest quarter hour, as the server keeps it. */
 export function fromClock(s: string): number | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(s);
@@ -55,12 +61,10 @@ export function fromClock(s: string): number | null {
 }
 /** 1170 → "7:30 pm", for sentences. */
 export function spokenTime(m: number): string {
-  const h = Math.floor(m / 60), mm = m % 60;
+  const h = Math.floor(m / 60),
+    mm = m % 60;
   return `${h % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${h < 12 ? "am" : "pm"}`;
 }
-
-/** "Mon, Wed and Fri": plain words, never a bare list. */
-const spoken = (parts: string[]) => (parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] ?? "");
 
 /** The reminder days as a student would say them: "every day", "on weekdays", "on Mon, Wed and Fri". */
 export function daysLine(days: number[]): string {
@@ -70,7 +74,7 @@ export function daysLine(days: number[]): string {
   if (d.length === 5 && [1, 2, 3, 4, 5].every((x) => d.includes(x))) return "on weekdays";
   if (d.length === 2 && d.includes(0) && d.includes(6)) return "at the weekend";
   if (d.length === 6) return `every day except ${DOW[[0, 1, 2, 3, 4, 5, 6].find((x) => !d.includes(x)) as number]}`;
-  return "on " + spoken(d.map((x) => DOW[x].slice(0, 3)));
+  return "on " + andList(d.map((x) => DOW[x].slice(0, 3)));
 }
 
 /**
@@ -83,7 +87,8 @@ export function toggleDay(days: number[], day: number): number[] | null {
 }
 
 /** What a reminder promises, in one sentence: when it comes and the one condition. */
-export const whenLine = (p: ReminderPrefs) => `Around ${spokenTime(p.at)}, ${daysLine(p.days)}, if you haven't practised yet.`;
+export const whenLine = (p: ReminderPrefs) =>
+  `Around ${spokenTime(p.at)}, ${daysLine(p.days)}, if you haven't practised yet.`;
 
 /**
  * Where reminders actually go right now, or "" when nothing is switched on. Reminders can be on with no channel —
@@ -95,11 +100,12 @@ export function whereLine(p: ReminderPrefs): string {
   if (p.thisDevice) parts.push("this device");
   if (others) parts.push(`${others} other ${others === 1 ? "device" : "devices"}`);
   if (p.email !== "off" && p.emailAddress) parts.push(p.emailAddress);
-  return spoken(parts);
+  return andList(parts);
 }
 
 /** Whether reminders are on hold, and until when. */
-export const pausedUntil = (p: ReminderPrefs) => (p.pausedUntil && new Date(p.pausedUntil) > new Date() ? p.pausedUntil : null);
+export const pausedUntil = (p: ReminderPrefs) =>
+  p.pausedUntil && new Date(p.pausedUntil) > new Date() ? p.pausedUntil : null;
 
 export type PushSupport = "yes" | "install" | "no";
 
@@ -109,13 +115,15 @@ export const pushHere = (p: ReminderPrefs): PushSupport => (p.pushReady ? pushSu
 /** Whether this browser can show reminders: on iPhone and iPad only once 99ile is on the Home Screen (iOS 16.4+). */
 export function pushSupport(): PushSupport {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return "no";
-  const apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  const apple =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone =
+    matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
   if (apple && !standalone) return "install";
   return "PushManager" in window && "Notification" in window ? "yes" : "no";
 }
 
-function keyBytes(b64url: string): Uint8Array {
+function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
   const s = atob(b64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64url.length % 4)) % 4));
   const out = new Uint8Array(new ArrayBuffer(s.length));
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
@@ -133,15 +141,27 @@ export async function turnOnPush(): Promise<PushOutcome> {
   if (pushSupport() !== "yes") return { ok: false, why: "unsupported", message: "This browser cannot show reminders." };
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
-    return { ok: false, why: "denied", message: "Notifications are blocked for 99ile in this browser. Allow them in the site settings (the icon left of the address), then try again." };
+    return {
+      ok: false,
+      why: "denied",
+      message:
+        "Notifications are blocked for 99ile in this browser. Allow them in the site settings (the icon left of the address), then try again.",
+    };
   }
   try {
     // The offline service worker shows the notifications; without it (a development build) there is nothing to ask.
     const reg = await navigator.serviceWorker.getRegistration();
-    if (!reg) return { ok: false, why: "unsupported", message: "Notifications need this page to finish loading. Reload it and try again." };
+    if (!reg)
+      return {
+        ok: false,
+        why: "unsupported",
+        message: "Notifications need this page to finish loading. Reload it and try again.",
+      };
     const key = await api<{ key: string }>("/notify/push-key");
     if (!key.ok) return { ok: false, why: "failed", message: key.message };
-    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key.data.key) }));
+    const sub =
+      (await reg.pushManager.getSubscription()) ??
+      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key.data.key) }));
     const saved = await api("/notify/push", sub.toJSON());
     return saved.ok ? { ok: true } : { ok: false, why: "failed", message: saved.message };
   } catch {
@@ -154,7 +174,9 @@ export async function turnOffPush(): Promise<void> {
   try {
     const reg = await navigator.serviceWorker.getRegistration();
     await (await reg?.pushManager.getSubscription())?.unsubscribe();
-  } catch { /* the server copy is removed below either way */ }
+  } catch {
+    /* the server copy is removed below either way */
+  }
   await api("/notify/push", undefined, { method: "DELETE" });
 }
 
@@ -167,13 +189,16 @@ const VISIT = "cat-prep-reminder-visit";
 export function takeReminderVisit() {
   try {
     const u = new URL(location.href);
-    const from = u.searchParams.get("from"), m = u.searchParams.get("m");
+    const from = u.searchParams.get("from"),
+      m = u.searchParams.get("m");
     if (!from?.startsWith("reminder-")) return;
     if (m && /^\d{1,18}$/.test(m)) sessionStorage.setItem(VISIT, m);
     u.searchParams.delete("from");
     u.searchParams.delete("m");
     history.replaceState(history.state, "", u.pathname + u.search + u.hash);
-  } catch { /* storage blocked: the visit is simply not counted */ }
+  } catch {
+    /* storage blocked: the visit is simply not counted */
+  }
 }
 
 export async function reportReminderVisit() {
@@ -182,5 +207,7 @@ export async function reportReminderVisit() {
     if (!m) return;
     sessionStorage.removeItem(VISIT);
     await api("/notify/opened", { m: Number(m) });
-  } catch { /* not counted */ }
+  } catch {
+    /* not counted */
+  }
 }

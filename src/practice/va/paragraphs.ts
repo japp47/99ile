@@ -9,14 +9,21 @@ import type { VaPara } from "../types";
  */
 export const VA_PARAS: VaPara[] = [
   {
-    id: "defaults", topic: "Defaults and choice", difficulty: "medium",
+    id: "defaults",
+    topic: "Defaults and choice",
+    difficulty: "medium",
     s: [
       "Behavioural economists have found that defaults exert a remarkable pull on human choices.",
       "When employees are automatically enrolled in a pension scheme and must opt out, far more of them end up saving than when they must actively sign up.",
       "The same pattern appears in organ donation, where countries with opt-out systems record much higher rates of consent.",
       "Such findings suggest that the design of a choice can matter as much as the preferences of the people making it.",
     ],
-    marks: ["defaults exert a remarkable pull", "When employees are automatically enrolled", "The same pattern", "Such findings"],
+    marks: [
+      "defaults exert a remarkable pull",
+      "When employees are automatically enrolled",
+      "The same pattern",
+      "Such findings",
+    ],
     cues: [
       "Opens the topic, defaults, without pointing back to anything earlier.",
       "Gives the first example of the pull that defaults exert.",
@@ -27,16 +34,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It mentions pensions, but it is about how funds invest, not about defaults shaping people's choices.",
     ins: "In both cases, people seem to treat the pre-selected option as advice, or simply never get round to changing it.",
     insAt: 3,
-    insWhy: "'In both cases' needs the pension and organ examples before it, and its explanation should come before 'Such findings' draws the conclusion.",
+    insWhy:
+      "'In both cases' needs the pension and organ examples before it, and its explanation should come before 'Such findings' draws the conclusion.",
     sum: [
-      o("Pre-set options steer people's choices so strongly that how a choice is designed can matter as much as what people prefer.", "Covers the claim, both examples and the conclusion in the last sentence."),
-      o("Employees save more for their pensions when they are enrolled automatically than when they must sign up.", "This is only the first example, not the point it supports.", "Too narrow or too broad"),
-      o("People have no real preferences of their own and will accept whatever option they are handed, whether in pensions, organ donation or anything else.", "The paragraph says design can matter as much as preferences, not that preferences do not exist.", "Extreme wording"),
-      o("Governments should make pension saving and organ donation automatic for everyone.", "The paragraph describes an effect; it recommends no policy.", "Out of scope"),
+      o(
+        "Pre-set options steer people's choices so strongly that how a choice is designed can matter as much as what people prefer.",
+        "Covers the claim, both examples and the conclusion in the last sentence.",
+      ),
+      o(
+        "Employees save more for their pensions when they are enrolled automatically than when they must sign up.",
+        "This is only the first example, not the point it supports.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "People have no real preferences of their own and will accept whatever option they are handed, whether in pensions, organ donation or anything else.",
+        "The paragraph says design can matter as much as preferences, not that preferences do not exist.",
+        "Extreme wording",
+      ),
+      o(
+        "Governments should make pension saving and organ donation automatic for everyone.",
+        "The paragraph describes an effect; it recommends no policy.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "bees", topic: "Which bees are in trouble", difficulty: "easy",
+    id: "bees",
+    topic: "Which bees are in trouble",
+    difficulty: "easy",
     s: [
       "Honeybees have become a symbol of environmental anxiety.",
       "Yet they are, in an important sense, farm animals, bred and moved by beekeepers to pollinate crops.",
@@ -54,16 +79,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about the uses of honey, not about which bees are actually declining.",
     ins: "Hives are loaded onto lorries and driven across countries to follow the flowering of almonds, apples and sunflowers.",
     insAt: 2,
-    insWhy: "It illustrates honeybees being 'moved by beekeepers to pollinate crops', so it belongs right after that sentence.",
+    insWhy:
+      "It illustrates honeybees being 'moved by beekeepers to pollinate crops', so it belongs right after that sentence.",
     sum: [
-      o("Honeybee numbers are falling because beekeeping no longer pays.", "The paragraph says managed colonies are growing worldwide.", "Distorts the passage"),
-      o("Honeybees are managed livestock whose numbers are secure; the declines that should worry us are among wild bees.", "Captures the correction the paragraph makes: wrong bee, real worry elsewhere."),
-      o("Bees of every kind are in decline, and the honeybee, bred and moved across countries by beekeepers, has rightly become the symbol of that loss.", "The paragraph argues the opposite: honeybees are the wrong symbol.", "Distorts the passage"),
-      o("Beekeepers move hives across countries to pollinate crops such as almonds and apples.", "One supporting detail about managed bees, not the paragraph's point.", "Too narrow or too broad"),
+      o(
+        "Honeybee numbers are falling because beekeeping no longer pays.",
+        "The paragraph says managed colonies are growing worldwide.",
+        "Distorts the passage",
+      ),
+      o(
+        "Honeybees are managed livestock whose numbers are secure; the declines that should worry us are among wild bees.",
+        "Captures the correction the paragraph makes: wrong bee, real worry elsewhere.",
+      ),
+      o(
+        "Bees of every kind are in decline, and the honeybee, bred and moved across countries by beekeepers, has rightly become the symbol of that loss.",
+        "The paragraph argues the opposite: honeybees are the wrong symbol.",
+        "Distorts the passage",
+      ),
+      o(
+        "Beekeepers move hives across countries to pollinate crops such as almonds and apples.",
+        "One supporting detail about managed bees, not the paragraph's point.",
+        "Too narrow or too broad",
+      ),
     ],
   },
   {
-    id: "sleep", topic: "What sleep does", difficulty: "medium",
+    id: "sleep",
+    topic: "What sleep does",
+    difficulty: "medium",
     s: [
       "For a long time sleep was thought of as a pause, a period in which the brain simply rested.",
       "Research over the past few decades has overturned that view.",
@@ -81,16 +124,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about falling asleep, not about what the sleeping brain does for memory.",
     ins: "This has been observed directly in rats, whose brains repeat the activity of running a maze while they sleep.",
     insAt: 3,
-    insWhy: "'This' refers to the brain replaying experiences, so it must follow that sentence and come before the conclusion.",
+    insWhy:
+      "'This' refers to the brain replaying experiences, so it must follow that sentence and come before the conclusion.",
     sum: [
-      o("Rats replay the paths of mazes in their brains while they sleep.", "Only the evidence for one claim.", "Too narrow or too broad"),
-      o("Research has confirmed that the sleeping brain is simply resting.", "Research overturned that view; deep sleep is when memories are replayed.", "Distorts the passage"),
-      o("Sleep is not idle rest but the time when the brain sorts the day's experiences, making it part of learning.", "Gives the old view's reversal and the conclusion in 'in other words'."),
-      o("The longer a person sleeps, the better their memory will always be.", "Nothing is said about length of sleep, and 'always' goes far beyond the paragraph.", "Extreme wording"),
+      o(
+        "Rats replay the paths of mazes in their brains while they sleep.",
+        "Only the evidence for one claim.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Research has confirmed that the sleeping brain is simply resting.",
+        "Research overturned that view; deep sleep is when memories are replayed.",
+        "Distorts the passage",
+      ),
+      o(
+        "Sleep is not idle rest but the time when the brain sorts the day's experiences, making it part of learning.",
+        "Gives the old view's reversal and the conclusion in 'in other words'.",
+      ),
+      o(
+        "The longer a person sleeps, the better their memory will always be.",
+        "Nothing is said about length of sleep, and 'always' goes far beyond the paragraph.",
+        "Extreme wording",
+      ),
     ],
   },
   {
-    id: "roads", topic: "Roman roads", difficulty: "easy",
+    id: "roads",
+    topic: "Roman roads",
+    difficulty: "easy",
     s: [
       "The Romans built more than eighty thousand kilometres of paved roads across their empire.",
       "These roads were designed first for soldiers, allowing legions to reach troubled provinces quickly.",
@@ -108,16 +169,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about aqueducts. The paragraph is about roads and how they were used over time.",
     ins: "Because they were built in deep layers of stone and gravel, they outlasted the state that made them.",
     insAt: 3,
-    insWhy: "It explains how the roads could survive the empire, so it sets up the sentence about routes still in use after the fall.",
+    insWhy:
+      "It explains how the roads could survive the empire, so it sets up the sentence about routes still in use after the fall.",
     sum: [
-      o("Built for armies, Rome's roads came to carry its trade and government and outlived the empire.", "Covers the purpose, the wider use and the long life of the roads."),
-      o("Roman roads were made of deep layers of stone and gravel.", "A detail explaining why the roads lasted, not the summary.", "Too narrow or too broad"),
-      o("The empire fell because its roads let enemy armies reach the provinces as quickly as Roman legions could.", "Nothing links the roads to the fall of the empire.", "Out of scope"),
-      o("Roman roads were built for soldiers alone, and that is why many are still in use.", "Soldiers came first, but merchants, officials and messengers followed.", "Half right, half wrong"),
+      o(
+        "Built for armies, Rome's roads came to carry its trade and government and outlived the empire.",
+        "Covers the purpose, the wider use and the long life of the roads.",
+      ),
+      o(
+        "Roman roads were made of deep layers of stone and gravel.",
+        "A detail explaining why the roads lasted, not the summary.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "The empire fell because its roads let enemy armies reach the provinces as quickly as Roman legions could.",
+        "Nothing links the roads to the fall of the empire.",
+        "Out of scope",
+      ),
+      o(
+        "Roman roads were built for soldiers alone, and that is why many are still in use.",
+        "Soldiers came first, but merchants, officials and messengers followed.",
+        "Half right, half wrong",
+      ),
     ],
   },
   {
-    id: "labels", topic: "Museum labels", difficulty: "medium",
+    id: "labels",
+    topic: "Museum labels",
+    difficulty: "medium",
     s: [
       "The labels beside museum objects are among the most read and least noticed texts in the world.",
       "Visitors glance at them for a few seconds, and in that time a curator must decide what the visitor most needs to know.",
@@ -137,14 +216,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 3,
     insWhy: "'Tells another' completes 'tells one kind of story', so it must come straight after that sentence.",
     sum: [
-      o("Most objects in museums were stolen or looted.", "The paragraph says some labels now mention theft and looting, not that most objects were taken that way.", "Extreme wording"),
-      o("Visitors spend only a few seconds reading the labels next to museum objects.", "A detail that sets up the point about what curators must choose.", "Too narrow or too broad"),
-      o("Because visitors read labels for only a few seconds, curators should write longer and more detailed labels so that visitors learn more about each object's date and material.", "Length is never discussed; the issue is what the label chooses to say.", "Out of scope"),
-      o("Brief as they are, museum labels shape how objects are understood, and many now tell how objects were acquired.", "Covers the choice in every label and the current change toward histories of collection."),
+      o(
+        "Most objects in museums were stolen or looted.",
+        "The paragraph says some labels now mention theft and looting, not that most objects were taken that way.",
+        "Extreme wording",
+      ),
+      o(
+        "Visitors spend only a few seconds reading the labels next to museum objects.",
+        "A detail that sets up the point about what curators must choose.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Because visitors read labels for only a few seconds, curators should write longer and more detailed labels so that visitors learn more about each object's date and material.",
+        "Length is never discussed; the issue is what the label chooses to say.",
+        "Out of scope",
+      ),
+      o(
+        "Brief as they are, museum labels shape how objects are understood, and many now tell how objects were acquired.",
+        "Covers the choice in every label and the current change toward histories of collection.",
+      ),
     ],
   },
   {
-    id: "languages", topic: "Disappearing languages", difficulty: "medium",
+    id: "languages",
+    topic: "Disappearing languages",
+    difficulty: "medium",
     s: [
       "Of the roughly seven thousand languages spoken today, linguists expect a large share to disappear within this century.",
       "Most of them have few speakers, and those speakers are often elderly.",
@@ -162,16 +258,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about borrowing between two thriving languages, not about languages dying out.",
     ins: "A language can survive for a long time with few speakers, provided they pass it on.",
     insAt: 2,
-    insWhy: "It qualifies the point about few, elderly speakers and leads into what happens when they do not pass the language on.",
+    insWhy:
+      "It qualifies the point about few, elderly speakers and leads into what happens when they do not pass the language on.",
     sum: [
-      o("Many languages may die this century; survival depends on children learning them, so revival now targets the young.", "Links the threat, the cause (no new generation) and the response (immersion schools)."),
-      o("Most endangered languages will survive the century once linguists have recorded their words in dictionaries, since a written record keeps a language alive even when its last speakers are gone.", "The paragraph says revival is moving away from relying on dictionaries alone.", "Distorts the passage"),
-      o("A language with only a few speakers is certain to die out within a generation.", "The paragraph says a language can survive with few speakers if they pass it on.", "Extreme wording"),
-      o("About seven thousand languages are spoken around the world today.", "True, but only the opening figure.", "True but not the answer"),
+      o(
+        "Many languages may die this century; survival depends on children learning them, so revival now targets the young.",
+        "Links the threat, the cause (no new generation) and the response (immersion schools).",
+      ),
+      o(
+        "Most endangered languages will survive the century once linguists have recorded their words in dictionaries, since a written record keeps a language alive even when its last speakers are gone.",
+        "The paragraph says revival is moving away from relying on dictionaries alone.",
+        "Distorts the passage",
+      ),
+      o(
+        "A language with only a few speakers is certain to die out within a generation.",
+        "The paragraph says a language can survive with few speakers if they pass it on.",
+        "Extreme wording",
+      ),
+      o(
+        "About seven thousand languages are spoken around the world today.",
+        "True, but only the opening figure.",
+        "True but not the answer",
+      ),
     ],
   },
   {
-    id: "openplan", topic: "Open-plan offices", difficulty: "easy",
+    id: "openplan",
+    topic: "Open-plan offices",
+    difficulty: "easy",
     s: [
       "Open-plan offices were promoted as a way to bring colleagues together.",
       "Without walls, the reasoning went, people would talk more and ideas would flow.",
@@ -191,14 +305,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 3,
     insWhy: "It adds a second finding to the drop in conversation, and the explanation that follows covers both.",
     sum: [
-      o("By removing walls, open-plan offices increased the messages colleagues sent each other by email and chat, and so improved collaboration across the office as their designers intended.", "Messages rose, but face-to-face talk fell sharply; nothing says collaboration improved.", "Half right, half wrong"),
-      o("Workers in open-plan offices often wear headphones.", "A detail explaining the main finding.", "Too narrow or too broad"),
-      o("Open-plan offices, meant to get colleagues talking, cut face-to-face conversation as people guarded their concentration.", "States the intention, the opposite result and its likely cause."),
-      o("Offices without walls can never be productive places to work.", "Productivity is not discussed, and 'never' is too strong.", "Extreme wording"),
+      o(
+        "By removing walls, open-plan offices increased the messages colleagues sent each other by email and chat, and so improved collaboration across the office as their designers intended.",
+        "Messages rose, but face-to-face talk fell sharply; nothing says collaboration improved.",
+        "Half right, half wrong",
+      ),
+      o(
+        "Workers in open-plan offices often wear headphones.",
+        "A detail explaining the main finding.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Open-plan offices, meant to get colleagues talking, cut face-to-face conversation as people guarded their concentration.",
+        "States the intention, the opposite result and its likely cause.",
+      ),
+      o(
+        "Offices without walls can never be productive places to work.",
+        "Productivity is not discussed, and 'never' is too strong.",
+        "Extreme wording",
+      ),
     ],
   },
   {
-    id: "diamonds", topic: "Water and diamonds", difficulty: "medium",
+    id: "diamonds",
+    topic: "Water and diamonds",
+    difficulty: "medium",
     s: [
       "Adam Smith was puzzled that water, essential to life, costs almost nothing, while diamonds, useless for survival, are expensive.",
       "The answer lies in thinking about the next unit rather than the whole.",
@@ -218,14 +349,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 3,
     insWhy: "'By contrast' sets the desert against 'water is usually plentiful', so it follows that sentence.",
     sum: [
-      o("Adam Smith was puzzled that something as essential as water costs so little.", "Only the puzzle, not its answer.", "Too narrow or too broad"),
-      o("Prices reflect the value of one more unit, which depends on scarcity, so plentiful water is cheap and rare diamonds dear.", "States the puzzle's resolution: value at the margin."),
-      o("A traveller in a desert shows that water is really worth more than diamonds, so in every market water would cost more if prices were fair.", "The traveller shows value at the margin changing with scarcity, not that prices are unfair.", "Distorts the passage"),
-      o("Diamonds are, in the end, worth more to human life than water.", "The paragraph says the opposite about total value.", "Distorts the passage"),
+      o(
+        "Adam Smith was puzzled that something as essential as water costs so little.",
+        "Only the puzzle, not its answer.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Prices reflect the value of one more unit, which depends on scarcity, so plentiful water is cheap and rare diamonds dear.",
+        "States the puzzle's resolution: value at the margin.",
+      ),
+      o(
+        "A traveller in a desert shows that water is really worth more than diamonds, so in every market water would cost more if prices were fair.",
+        "The traveller shows value at the margin changing with scarcity, not that prices are unfair.",
+        "Distorts the passage",
+      ),
+      o(
+        "Diamonds are, in the end, worth more to human life than water.",
+        "The paragraph says the opposite about total value.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "photography", topic: "Photography and painting", difficulty: "medium",
+    id: "photography",
+    topic: "Photography and painting",
+    difficulty: "medium",
     s: [
       "When photography was invented, some painters feared that their art had lost its purpose.",
       "If a machine could record a face or a landscape exactly, why would anyone pay for a painted likeness?",
@@ -245,14 +393,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 2,
     insWhy: "'That question' refers to the question in the second sentence, and the turn with 'Yet' answers it.",
     sum: [
-      o("Painters across Europe were anxious when photography was invented.", "The fear is the starting point, not the paragraph's conclusion.", "Too narrow or too broad"),
-      o("Photography has become a more accurate and therefore more valuable art than painting.", "The paragraph does not rank the two arts.", "Out of scope"),
-      o("Once a camera could record a face or a landscape exactly, painters across Europe lost their customers and abandoned portraits for good.", "The paragraph only reports a fear that this might happen.", "Distorts the passage"),
-      o("Photography, first feared as painting's rival, freed painters from exact recording and helped create modern art.", "Captures the fear and the turn the paragraph takes with 'Yet'."),
+      o(
+        "Painters across Europe were anxious when photography was invented.",
+        "The fear is the starting point, not the paragraph's conclusion.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Photography has become a more accurate and therefore more valuable art than painting.",
+        "The paragraph does not rank the two arts.",
+        "Out of scope",
+      ),
+      o(
+        "Once a camera could record a face or a landscape exactly, painters across Europe lost their customers and abandoned portraits for good.",
+        "The paragraph only reports a fear that this might happen.",
+        "Distorts the passage",
+      ),
+      o(
+        "Photography, first feared as painting's rival, freed painters from exact recording and helped create modern art.",
+        "Captures the fear and the turn the paragraph takes with 'Yet'.",
+      ),
     ],
   },
   {
-    id: "antibiotics", topic: "Antibiotic resistance", difficulty: "medium",
+    id: "antibiotics",
+    topic: "Antibiotic resistance",
+    difficulty: "medium",
     s: [
       "Every course of antibiotics is an evolutionary experiment.",
       "The drug kills most of the bacteria it meets, but any that happen to carry resistance survive and multiply.",
@@ -270,16 +435,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is the history of a discovery, not how resistance evolves.",
     ins: "That is why doctors are urged to prescribe them only when they are clearly needed.",
     insAt: 4,
-    insWhy: "It draws the practical lesson from the last sentence's point about unnecessary use, so it comes at the end.",
+    insWhy:
+      "It draws the practical lesson from the last sentence's point about unnecessary use, so it comes at the end.",
     sum: [
-      o("Bacteria, like every living thing, evolve over time.", "Far too general; the paragraph is about antibiotic use driving resistance.", "Too narrow or too broad"),
-      o("Using antibiotics favours resistant bacteria, so overuse speeds resistance and the drugs should be used only when needed.", "Covers the mechanism, what speeds it and the advice that follows."),
-      o("Every course of antibiotics breeds resistance, so doctors should stop prescribing them.", "The advice is to prescribe them only when clearly needed, not never.", "Extreme wording"),
-      o("Antibiotics no longer kill most of the bacteria they meet.", "The paragraph says the drug kills most of them; the survivors are the problem.", "Distorts the passage"),
+      o(
+        "Bacteria, like every living thing, evolve over time.",
+        "Far too general; the paragraph is about antibiotic use driving resistance.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Using antibiotics favours resistant bacteria, so overuse speeds resistance and the drugs should be used only when needed.",
+        "Covers the mechanism, what speeds it and the advice that follows.",
+      ),
+      o(
+        "Every course of antibiotics breeds resistance, so doctors should stop prescribing them.",
+        "The advice is to prescribe them only when clearly needed, not never.",
+        "Extreme wording",
+      ),
+      o(
+        "Antibiotics no longer kill most of the bacteria they meet.",
+        "The paragraph says the drug kills most of them; the survivors are the problem.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "peacock", topic: "The peacock's tail", difficulty: "hard",
+    id: "peacock",
+    topic: "The peacock's tail",
+    difficulty: "hard",
     s: [
       "The peacock's tail troubled Darwin, who wrote that the sight of one made him feel sick.",
       "It is heavy, conspicuous to predators and of no use in finding food or escaping danger.",
@@ -297,16 +480,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about the bird's origins, not the puzzle of why the tail exists.",
     ins: "Natural selection, which favours traits that help an animal survive, seemed unable to account for it.",
     insAt: 2,
-    insWhy: "It states why the costly tail is a puzzle, so it sits between the list of costs and the 'One explanation' that answers it.",
+    insWhy:
+      "It states why the costly tail is a puzzle, so it sits between the list of costs and the 'One explanation' that answers it.",
     sum: [
-      o("Darwin disliked peacocks because the sight of their heavy tails made him feel ill.", "His remark expressed a puzzle for his theory, not a dislike of the birds.", "Distorts the passage"),
-      o("Darwin's theory of natural selection could never explain a trait like the peacock's tail, which is heavy, conspicuous to predators and useless for finding food.", "The paragraph goes on to offer an explanation, and 'never' is too strong.", "Extreme wording"),
-      o("The peacock's costly tail may exist because only a healthy male can afford it, which makes it a signal females can trust.", "Gives the puzzle's proposed answer: cost makes the signal reliable."),
-      o("Peahens choose the males with the largest tails, so tails grow larger in every generation.", "Nothing is said about tails growing over generations.", "Out of scope"),
+      o(
+        "Darwin disliked peacocks because the sight of their heavy tails made him feel ill.",
+        "His remark expressed a puzzle for his theory, not a dislike of the birds.",
+        "Distorts the passage",
+      ),
+      o(
+        "Darwin's theory of natural selection could never explain a trait like the peacock's tail, which is heavy, conspicuous to predators and useless for finding food.",
+        "The paragraph goes on to offer an explanation, and 'never' is too strong.",
+        "Extreme wording",
+      ),
+      o(
+        "The peacock's costly tail may exist because only a healthy male can afford it, which makes it a signal females can trust.",
+        "Gives the puzzle's proposed answer: cost makes the signal reliable.",
+      ),
+      o(
+        "Peahens choose the males with the largest tails, so tails grow larger in every generation.",
+        "Nothing is said about tails growing over generations.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "beetles", topic: "Drinking fog", difficulty: "easy",
+    id: "beetles",
+    topic: "Drinking fog",
+    difficulty: "easy",
     s: [
       "In the Namib Desert, where rain may not fall for years, some beetles drink from the air.",
       "At dawn they climb to the crest of a dune and tilt their bodies into the fog rolling in from the ocean.",
@@ -324,16 +525,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about the desert's age, not how the beetles collect water.",
     ins: "When the droplets grow heavy enough, they roll down grooves into the beetle's mouth.",
     insAt: 3,
-    insWhy: "'The droplets' refers to the droplets collecting on the beetles' backs, and it completes the drinking process before the engineers appear.",
+    insWhy:
+      "'The droplets' refers to the droplets collecting on the beetles' backs, and it completes the drinking process before the engineers appear.",
     sum: [
-      o("Namib beetles drink fog that collects on their backs, a method engineers hope to copy for dry regions.", "Covers the beetles' method and why engineers study it."),
-      o("It never rains in the Namib Desert, so no animal there can drink rainwater.", "Rain may not fall for years, which is not never.", "Extreme wording"),
-      o("Engineers studying the backs of Namib beetles have built fog-catching nets that now supply water to the driest regions of southern Africa.", "They are studying the shells 'in the hope of' better nets.", "Distorts the passage"),
-      o("Some beetles climb to the top of dunes at dawn.", "One step in the process, not the summary.", "Too narrow or too broad"),
+      o(
+        "Namib beetles drink fog that collects on their backs, a method engineers hope to copy for dry regions.",
+        "Covers the beetles' method and why engineers study it.",
+      ),
+      o(
+        "It never rains in the Namib Desert, so no animal there can drink rainwater.",
+        "Rain may not fall for years, which is not never.",
+        "Extreme wording",
+      ),
+      o(
+        "Engineers studying the backs of Namib beetles have built fog-catching nets that now supply water to the driest regions of southern Africa.",
+        "They are studying the shells 'in the hope of' better nets.",
+        "Distorts the passage",
+      ),
+      o(
+        "Some beetles climb to the top of dunes at dawn.",
+        "One step in the process, not the summary.",
+        "Too narrow or too broad",
+      ),
     ],
   },
   {
-    id: "mercator", topic: "The Mercator map", difficulty: "medium",
+    id: "mercator",
+    topic: "The Mercator map",
+    difficulty: "medium",
     s: [
       "The map most familiar to many people was designed in 1569 for sailors, not for schoolchildren.",
       "Gerardus Mercator drew it so that a straight line on the map would be a line of constant compass bearing.",
@@ -351,16 +570,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about modern navigation, not the map's design and distortion.",
     ins: "For a navigator plotting a course, that property was invaluable.",
     insAt: 2,
-    insWhy: "'That property' needs the straight-line property described just before it, and it sets up 'this convenience'.",
+    insWhy:
+      "'That property' needs the straight-line property described just before it, and it sets up 'this convenience'.",
     sum: [
-      o("Greenland is roughly the same size as Africa.", "The paragraph says it only looks that size; Africa is about fourteen times larger.", "Distorts the passage"),
-      o("Mercator's map kept compass bearings straight for sailors, at the cost of enlarging lands far from the equator.", "Covers the purpose, the convenience and its price."),
-      o("Because it makes Greenland look as large as Africa, Mercator's map is too distorted to be of use to anyone and should no longer be printed or taught.", "The paragraph calls the property invaluable for navigation and makes no such recommendation.", "Extreme wording"),
-      o("Maps made in the sixteenth century were far less accurate than modern ones.", "The paragraph discusses one deliberate design choice, not the accuracy of old maps in general.", "Out of scope"),
+      o(
+        "Greenland is roughly the same size as Africa.",
+        "The paragraph says it only looks that size; Africa is about fourteen times larger.",
+        "Distorts the passage",
+      ),
+      o(
+        "Mercator's map kept compass bearings straight for sailors, at the cost of enlarging lands far from the equator.",
+        "Covers the purpose, the convenience and its price.",
+      ),
+      o(
+        "Because it makes Greenland look as large as Africa, Mercator's map is too distorted to be of use to anyone and should no longer be printed or taught.",
+        "The paragraph calls the property invaluable for navigation and makes no such recommendation.",
+        "Extreme wording",
+      ),
+      o(
+        "Maps made in the sixteenth century were far less accurate than modern ones.",
+        "The paragraph discusses one deliberate design choice, not the accuracy of old maps in general.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "boredom", topic: "Boredom as a signal", difficulty: "medium",
+    id: "boredom",
+    topic: "Boredom as a signal",
+    difficulty: "medium",
     s: [
       "Boredom has a bad reputation, but psychologists increasingly see it as a useful signal.",
       "Like pain, it tells us that something is wrong, in this case that our current activity no longer engages us.",
@@ -380,14 +617,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 4,
     insWhy: "It explains why silencing the feeling is dangerous, so it follows the last sentence.",
     sum: [
-      o("Bored people always go on to find something better to do.", "The paragraph says 'sometimes'.", "Extreme wording"),
-      o("Boredom signals that an activity no longer engages us; the harm lies in silencing it before it can prompt change.", "Covers the new view of boredom and the danger the paragraph names."),
-      o("Reaching for a phone is the main reason people feel bored, because it keeps them from activities that would otherwise engage them.", "Phones are mentioned as a way of silencing boredom, not causing it.", "Distorts the passage"),
-      o("Boredom is a mild form of physical pain.", "Boredom is compared to pain as a signal, not said to be pain.", "Distorts the passage"),
+      o(
+        "Bored people always go on to find something better to do.",
+        "The paragraph says 'sometimes'.",
+        "Extreme wording",
+      ),
+      o(
+        "Boredom signals that an activity no longer engages us; the harm lies in silencing it before it can prompt change.",
+        "Covers the new view of boredom and the danger the paragraph names.",
+      ),
+      o(
+        "Reaching for a phone is the main reason people feel bored, because it keeps them from activities that would otherwise engage them.",
+        "Phones are mentioned as a way of silencing boredom, not causing it.",
+        "Distorts the passage",
+      ),
+      o(
+        "Boredom is a mild form of physical pain.",
+        "Boredom is compared to pain as a signal, not said to be pain.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "trees", topic: "Planting trees for the climate", difficulty: "medium",
+    id: "trees",
+    topic: "Planting trees for the climate",
+    difficulty: "medium",
     s: [
       "Planting trees is often promoted as a simple way to fight climate change.",
       "Forests do absorb carbon dioxide as they grow, but the amount depends heavily on where and how they are planted.",
@@ -405,16 +659,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about paper production, not planting or protecting forests for carbon.",
     ins: "Plantations of a single fast-growing species bring a further problem: they store less carbon than natural forests.",
     insAt: 3,
-    insWhy: "'A further problem' needs an earlier problem, the grassland example, and comes before the conclusion about existing forests.",
+    insWhy:
+      "'A further problem' needs an earlier problem, the grassland example, and comes before the conclusion about existing forests.",
     sum: [
-      o("Plantations of a single species store less carbon than natural forests.", "One of the problems listed, not the main point.", "Too narrow or too broad"),
-      o("Planting trees always does more harm than good to the climate.", "The paragraph says the benefit depends on where and how trees are planted.", "Extreme wording"),
-      o("Trees store the most carbon when they are planted on grasslands and peat bogs, especially as plantations of a single fast-growing species.", "Those are the cases where planting can release more carbon, or store less.", "Distorts the passage"),
-      o("Tree planting helps the climate only when done in the right places and ways; protecting existing forests often helps more.", "Covers the qualification and the closing comparison."),
+      o(
+        "Plantations of a single species store less carbon than natural forests.",
+        "One of the problems listed, not the main point.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Planting trees always does more harm than good to the climate.",
+        "The paragraph says the benefit depends on where and how trees are planted.",
+        "Extreme wording",
+      ),
+      o(
+        "Trees store the most carbon when they are planted on grasslands and peat bogs, especially as plantations of a single fast-growing species.",
+        "Those are the cases where planting can release more carbon, or store less.",
+        "Distorts the passage",
+      ),
+      o(
+        "Tree planting helps the climate only when done in the right places and ways; protecting existing forests often helps more.",
+        "Covers the qualification and the closing comparison.",
+      ),
     ],
   },
   {
-    id: "libet", topic: "Libet's experiment", difficulty: "hard",
+    id: "libet",
+    topic: "Libet's experiment",
+    difficulty: "hard",
     s: [
       "In the 1980s the physiologist Benjamin Libet asked volunteers to flex a wrist whenever they felt the urge, and to note when the urge arose.",
       "Recordings showed brain activity building up several hundred milliseconds before the volunteers reported deciding to move.",
@@ -434,21 +706,43 @@ export const VA_PARAS: VaPara[] = [
     insAt: 4,
     insWhy: "'They also' refers to the 'Others' who question the conclusion, so it must follow that sentence.",
     sum: [
-      o("Libet proved that conscious will is an illusion.", "Some drew that conclusion; others dispute it. The paragraph presents a debate.", "Extreme wording"),
-      o("Libet found brain activity preceding the felt decision to move; some say this disproves free will, others doubt it.", "Covers the finding, the bold reading and the objections."),
-      o("In Libet's study, volunteers flexed their wrists several hundred milliseconds before any activity appeared in their brains, showing that movement comes before thought.", "The activity came before the reported decision, not after the movement.", "Distorts the passage"),
-      o("Libet asked volunteers to flex a wrist whenever they felt the urge.", "Only the method of the experiment.", "Too narrow or too broad"),
+      o(
+        "Libet proved that conscious will is an illusion.",
+        "Some drew that conclusion; others dispute it. The paragraph presents a debate.",
+        "Extreme wording",
+      ),
+      o(
+        "Libet found brain activity preceding the felt decision to move; some say this disproves free will, others doubt it.",
+        "Covers the finding, the bold reading and the objections.",
+      ),
+      o(
+        "In Libet's study, volunteers flexed their wrists several hundred milliseconds before any activity appeared in their brains, showing that movement comes before thought.",
+        "The activity came before the reported decision, not after the movement.",
+        "Distorts the passage",
+      ),
+      o(
+        "Libet asked volunteers to flex a wrist whenever they felt the urge.",
+        "Only the method of the experiment.",
+        "Too narrow or too broad",
+      ),
     ],
   },
   {
-    id: "kintsugi", topic: "Kintsugi", difficulty: "easy",
+    id: "kintsugi",
+    topic: "Kintsugi",
+    difficulty: "easy",
     s: [
       "In the Japanese practice of kintsugi, broken pottery is repaired with lacquer mixed with gold.",
       "Rather than hiding the cracks, the repair makes them shine.",
       "The mended bowl is often valued more highly than it was before it broke.",
       "Admirers say this is because its history of damage has become part of its beauty.",
     ],
-    marks: ["In the Japanese practice of kintsugi", "Rather than hiding the cracks", "The mended bowl", "this is because"],
+    marks: [
+      "In the Japanese practice of kintsugi",
+      "Rather than hiding the cracks",
+      "The mended bowl",
+      "this is because",
+    ],
     cues: [
       "Introduces the practice.",
       "Describes the repair just mentioned.",
@@ -459,23 +753,46 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about tea-ceremony etiquette, not repairing broken pottery.",
     ins: "The technique is said to have begun in the fifteenth century, when a shogun sent a cracked tea bowl away to be mended.",
     insAt: 1,
-    insWhy: "'The technique' needs kintsugi to have been introduced, and the history belongs before the description of how the repair looks.",
+    insWhy:
+      "'The technique' needs kintsugi to have been introduced, and the history belongs before the description of how the repair looks.",
     sum: [
-      o("Kintsugi was invented in the fifteenth century by a shogun who mended his own cracked tea bowl with lacquer and gold to hide the damage.", "The technique is only 'said to have begun' with a shogun, and it shows the cracks rather than hiding them.", "Distorts the passage"),
-      o("Broken pottery is always worth more than pottery that has never been broken.", "Only the mended bowl is 'often' valued more.", "Extreme wording"),
-      o("Kintsugi mends pottery with gold so the cracks show, and the piece is often valued more for its history.", "Covers the method, the effect and why admirers value it."),
-      o("Japanese craftsmen use lacquer in many traditional arts besides pottery.", "Other crafts are never mentioned.", "Out of scope"),
+      o(
+        "Kintsugi was invented in the fifteenth century by a shogun who mended his own cracked tea bowl with lacquer and gold to hide the damage.",
+        "The technique is only 'said to have begun' with a shogun, and it shows the cracks rather than hiding them.",
+        "Distorts the passage",
+      ),
+      o(
+        "Broken pottery is always worth more than pottery that has never been broken.",
+        "Only the mended bowl is 'often' valued more.",
+        "Extreme wording",
+      ),
+      o(
+        "Kintsugi mends pottery with gold so the cracks show, and the piece is often valued more for its history.",
+        "Covers the method, the effect and why admirers value it.",
+      ),
+      o(
+        "Japanese craftsmen use lacquer in many traditional arts besides pottery.",
+        "Other crafts are never mentioned.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "heat", topic: "Hot cities", difficulty: "medium",
+    id: "heat",
+    topic: "Hot cities",
+    difficulty: "medium",
     s: [
       "Cities are often several degrees warmer than the countryside around them.",
       "Asphalt and concrete absorb sunlight during the day and release it as heat at night, while air conditioners pump warm air into the streets.",
       "The effect is not shared equally: poorer neighbourhoods tend to have fewer trees and parks, and are measurably hotter.",
       "In heatwaves, that difference can be a matter of life and death for elderly residents.",
     ],
-    marks: ["Cities are often several degrees warmer", "Asphalt and concrete", "The effect is not shared equally", "that difference"],
+    marks: [
+      "Cities are often several degrees warmer",
+      "Asphalt and concrete",
+      "The effect is not shared equally",
+      "that difference",
+    ],
     cues: [
       "States the fact.",
       "Explains its causes.",
@@ -488,14 +805,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 3,
     insWhy: "'Their residents' needs the poorer neighbourhoods just mentioned, and 'also' adds to their disadvantages.",
     sum: [
-      o("Air conditioners are the main reason cities are hotter than the countryside.", "They are one of two causes given; asphalt and concrete come first.", "Distorts the passage"),
-      o("Cities trap heat, and poorer, less green neighbourhoods suffer most, which in heatwaves can be deadly.", "Covers the effect, its unequal spread and the stakes."),
-      o("Asphalt and concrete absorb sunlight during the day.", "A cause of the effect, not the paragraph's point.", "Too narrow or too broad"),
-      o("During a heatwave, every resident of a city faces the same risk.", "The paragraph stresses that the effect is not shared equally.", "Distorts the passage"),
+      o(
+        "Air conditioners are the main reason cities are hotter than the countryside.",
+        "They are one of two causes given; asphalt and concrete come first.",
+        "Distorts the passage",
+      ),
+      o(
+        "Cities trap heat, and poorer, less green neighbourhoods suffer most, which in heatwaves can be deadly.",
+        "Covers the effect, its unequal spread and the stakes.",
+      ),
+      o(
+        "Asphalt and concrete absorb sunlight during the day.",
+        "A cause of the effect, not the paragraph's point.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "During a heatwave, every resident of a city faces the same risk.",
+        "The paragraph stresses that the effect is not shared equally.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "chess", topic: "Computers and chess", difficulty: "medium",
+    id: "chess",
+    topic: "Computers and chess",
+    difficulty: "medium",
     s: [
       "When a computer defeated the world chess champion in 1997, many predicted the end of human interest in the game.",
       "The opposite happened.",
@@ -513,23 +847,46 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about the origins of chess, not how computers changed it.",
     ins: "Garry Kasparov's defeat was front-page news around the world.",
     insAt: 1,
-    insWhy: "It refers back to the 1997 defeat and belongs with it, before 'The opposite happened' turns to what came next.",
+    insWhy:
+      "It refers back to the 1997 defeat and belongs with it, before 'The opposite happened' turns to what came next.",
     sum: [
-      o("Since 1997, people have steadily lost interest in playing chess.", "The paragraph says the opposite happened.", "Distorts the passage"),
-      o("Garry Kasparov lost to a computer in 1997.", "The event the paragraph starts from, not its point.", "Too narrow or too broad"),
-      o("A computer beating the champion did not end interest in chess; engines became teachers that raised human play.", "Covers the false prediction and what actually happened."),
-      o("Engines will soon replace human players in professional tournaments.", "The paragraph makes no prediction about tournaments.", "Out of scope"),
+      o(
+        "Since 1997, people have steadily lost interest in playing chess.",
+        "The paragraph says the opposite happened.",
+        "Distorts the passage",
+      ),
+      o(
+        "Garry Kasparov lost to a computer in 1997.",
+        "The event the paragraph starts from, not its point.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "A computer beating the champion did not end interest in chess; engines became teachers that raised human play.",
+        "Covers the false prediction and what actually happened.",
+      ),
+      o(
+        "Engines will soon replace human players in professional tournaments.",
+        "The paragraph makes no prediction about tournaments.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "opium", topic: "Tea, silver and opium", difficulty: "easy",
+    id: "opium",
+    topic: "Tea, silver and opium",
+    difficulty: "easy",
     s: [
       "In the early nineteenth century, Britain bought enormous quantities of tea from China but had little that China wanted in return.",
       "The trade drained silver from Britain, a problem British merchants solved by selling opium grown in India.",
       "When Chinese officials tried to stop the drug traffic, Britain went to war to protect it.",
       "The treaties that ended the fighting forced China to open ports to foreign trade and to hand over Hong Kong.",
     ],
-    marks: ["In the early nineteenth century", "The trade", "When Chinese officials tried to stop", "The treaties that ended the fighting"],
+    marks: [
+      "In the early nineteenth century",
+      "The trade",
+      "When Chinese officials tried to stop",
+      "The treaties that ended the fighting",
+    ],
     cues: [
       "Sets the scene.",
       "'The trade' refers to the tea trade.",
@@ -540,16 +897,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about how tea is processed, not the trade and the war.",
     ins: "Addiction spread rapidly, and so did the flow of silver out of China.",
     insAt: 2,
-    insWhy: "'Addiction' needs the opium sales before it, and it explains why Chinese officials then tried to stop the trade.",
+    insWhy:
+      "'Addiction' needs the opium sales before it, and it explains why Chinese officials then tried to stop the trade.",
     sum: [
-      o("To stop silver draining away on tea, Britain sold Indian opium to China and fought to protect the trade, forcing China open.", "Covers the problem, the 'solution', the war and its result."),
-      o("China paid Britain in silver for the tea it bought.", "Britain bought tea from China, not the other way round.", "Distorts the passage"),
-      o("Britain went to war with China in the nineteenth century to secure its supply of tea, and the treaties that followed handed it Hong Kong.", "The war was fought to protect the opium traffic, not the tea supply.", "Half right, half wrong"),
-      o("Hong Kong was handed to Britain in the nineteenth century.", "One result of the treaties, not the summary.", "Too narrow or too broad"),
+      o(
+        "To stop silver draining away on tea, Britain sold Indian opium to China and fought to protect the trade, forcing China open.",
+        "Covers the problem, the 'solution', the war and its result.",
+      ),
+      o(
+        "China paid Britain in silver for the tea it bought.",
+        "Britain bought tea from China, not the other way round.",
+        "Distorts the passage",
+      ),
+      o(
+        "Britain went to war with China in the nineteenth century to secure its supply of tea, and the treaties that followed handed it Hong Kong.",
+        "The war was fought to protect the opium traffic, not the tea supply.",
+        "Half right, half wrong",
+      ),
+      o(
+        "Hong Kong was handed to Britain in the nineteenth century.",
+        "One result of the treaties, not the summary.",
+        "Too narrow or too broad",
+      ),
     ],
   },
   {
-    id: "jam", topic: "Too much choice", difficulty: "medium",
+    id: "jam",
+    topic: "Too much choice",
+    difficulty: "medium",
     s: [
       "It seems obvious that more choice is better.",
       "In a well-known study, however, shoppers offered twenty-four kinds of jam were less likely to buy any than those offered six.",
@@ -569,14 +944,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 4,
     insWhy: "It sums up the whole exchange, the assumption, the study and the later doubts, so it comes last.",
     sum: [
-      o("Offering people more options always reduces how much they buy.", "The paragraph says the effect is weaker and less consistent than first reported.", "Extreme wording"),
-      o("Shoppers prefer to choose from six kinds of jam rather than twenty-four.", "Only the study's finding, without the later doubts.", "Too narrow or too broad"),
-      o("Later research proved the famous jam study wrong: shoppers offered twenty-four kinds of jam buy just as often as those offered six.", "Later work found the effect weaker and dependent on presentation, not absent.", "Distorts the passage"),
-      o("A famous study suggested too many options can put people off, but later work finds the effect weaker and inconsistent.", "Covers the original claim and the qualification that follows."),
+      o(
+        "Offering people more options always reduces how much they buy.",
+        "The paragraph says the effect is weaker and less consistent than first reported.",
+        "Extreme wording",
+      ),
+      o(
+        "Shoppers prefer to choose from six kinds of jam rather than twenty-four.",
+        "Only the study's finding, without the later doubts.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Later research proved the famous jam study wrong: shoppers offered twenty-four kinds of jam buy just as often as those offered six.",
+        "Later work found the effect weaker and dependent on presentation, not absent.",
+        "Distorts the passage",
+      ),
+      o(
+        "A famous study suggested too many options can put people off, but later work finds the effect weaker and inconsistent.",
+        "Covers the original claim and the qualification that follows.",
+      ),
     ],
   },
   {
-    id: "glaciers", topic: "Melting glaciers and rivers", difficulty: "medium",
+    id: "glaciers",
+    topic: "Melting glaciers and rivers",
+    difficulty: "medium",
     s: [
       "Millions of people in South Asia depend on rivers fed partly by Himalayan glaciers.",
       "As the climate warms, these glaciers are melting faster, which at first increases the flow of water downstream.",
@@ -594,16 +986,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is mountaineering history, not glacier melt and water supply.",
     ins: "It is a kind of loan, drawn on ice that took thousands of years to build up.",
     insAt: 3,
-    insWhy: "'It' is the temporary abundance, and the loan image explains why it is misleading before the decline is described.",
+    insWhy:
+      "'It' is the temporary abundance, and the loan image explains why it is misleading before the decline is described.",
     sum: [
-      o("As the climate warms, faster-melting Himalayan glaciers will keep increasing the flow of the rivers that millions of people in South Asia depend on.", "The increase is temporary; flows will later decline.", "Distorts the passage"),
-      o("Faster melting is raising Himalayan river flows for now, but this borrowed water will run out when it is needed most.", "Covers the temporary rise and the coming decline."),
-      o("Himalayan glaciers took thousands of years to build up.", "A detail from the loan image, not the summary.", "Too narrow or too broad"),
-      o("South Asian countries should build dams to store the extra glacier water.", "No policy is proposed.", "Out of scope"),
+      o(
+        "As the climate warms, faster-melting Himalayan glaciers will keep increasing the flow of the rivers that millions of people in South Asia depend on.",
+        "The increase is temporary; flows will later decline.",
+        "Distorts the passage",
+      ),
+      o(
+        "Faster melting is raising Himalayan river flows for now, but this borrowed water will run out when it is needed most.",
+        "Covers the temporary rise and the coming decline.",
+      ),
+      o(
+        "Himalayan glaciers took thousands of years to build up.",
+        "A detail from the loan image, not the summary.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "South Asian countries should build dams to store the extra glacier water.",
+        "No policy is proposed.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "letters", topic: "Letters and messages", difficulty: "medium",
+    id: "letters",
+    topic: "Letters and messages",
+    difficulty: "medium",
     s: [
       "For centuries, letters were the main way that people far apart kept in touch.",
       "Because they took days or weeks to arrive, writers composed them with care, knowing they could not quickly correct a misunderstanding.",
@@ -623,14 +1033,31 @@ export const VA_PARAS: VaPara[] = [
     insAt: 4,
     insWhy: "It illustrates the cost of messages 'rarely written to be kept', so it follows the last sentence.",
     sum: [
-      o("Historians can no longer write biographies of modern writers.", "The paragraph says modern messages are rarely considered, not that biography is impossible.", "Extreme wording"),
-      o("Letters took days or weeks to arrive.", "A reason for the care letters received, not the point.", "Too narrow or too broad"),
-      o("Slow letters were written with care and remain rich sources; the quick messages that replaced them rarely are.", "Covers the cause, the value to historians and the contrast with today."),
-      o("People now write emails with more care than they once gave to letters.", "The paragraph contrasts careful letters with messages rarely written to be kept.", "Distorts the passage"),
+      o(
+        "Historians can no longer write biographies of modern writers.",
+        "The paragraph says modern messages are rarely considered, not that biography is impossible.",
+        "Extreme wording",
+      ),
+      o(
+        "Letters took days or weeks to arrive.",
+        "A reason for the care letters received, not the point.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Slow letters were written with care and remain rich sources; the quick messages that replaced them rarely are.",
+        "Covers the cause, the value to historians and the contrast with today.",
+      ),
+      o(
+        "People now write emails with more care than they once gave to letters.",
+        "The paragraph contrasts careful letters with messages rarely written to be kept.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "money", topic: "What gives money value", difficulty: "hard",
+    id: "money",
+    topic: "What gives money value",
+    difficulty: "hard",
     s: [
       "A banknote is a piece of paper that costs a few rupees to print.",
       "Its value lies entirely in the expectation that others will accept it in exchange for goods.",
@@ -648,16 +1075,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is the history of coins, not what gives paper money its value.",
     ins: "Money is one of the strangest things people have ever invented.",
     insAt: 0,
-    insWhy: "It is a broad opening claim that the banknote example then illustrates; a general statement like this cannot sit anywhere later.",
+    insWhy:
+      "It is a broad opening claim that the banknote example then illustrates; a general statement like this cannot sit anywhere later.",
     sum: [
-      o("A banknote is valuable because of the paper and printing that go into it, which is why people turn to gold when inflation rises.", "Printing costs a few rupees; the value lies in what people expect.", "Distorts the passage"),
-      o("Gold has always been a safer form of money than paper.", "Gold is mentioned only as a refuge when confidence collapses.", "Out of scope"),
-      o("Hyperinflation happens in every country sooner or later.", "Nothing suggests it is inevitable.", "Extreme wording"),
-      o("Money is worth something only because people expect others to accept it, and that expectation rests on fragile trust.", "Covers where value comes from, what supports it and how it can fail."),
+      o(
+        "A banknote is valuable because of the paper and printing that go into it, which is why people turn to gold when inflation rises.",
+        "Printing costs a few rupees; the value lies in what people expect.",
+        "Distorts the passage",
+      ),
+      o(
+        "Gold has always been a safer form of money than paper.",
+        "Gold is mentioned only as a refuge when confidence collapses.",
+        "Out of scope",
+      ),
+      o(
+        "Hyperinflation happens in every country sooner or later.",
+        "Nothing suggests it is inevitable.",
+        "Extreme wording",
+      ),
+      o(
+        "Money is worth something only because people expect others to accept it, and that expectation rests on fragile trust.",
+        "Covers where value comes from, what supports it and how it can fail.",
+      ),
     ],
   },
   {
-    id: "daycare", topic: "A fine that backfired", difficulty: "medium",
+    id: "daycare",
+    topic: "A fine that backfired",
+    difficulty: "medium",
     s: [
       "Economists usually assume that putting a price on unwanted behaviour will reduce it.",
       "When a group of day-care centres in Israel began fining parents who collected their children late, however, late pickups increased.",
@@ -675,16 +1120,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about why parents use day care, not about how a fine changed their behaviour.",
     ins: "Before the fine, a late parent faced only the disapproving look of a teacher who had been kept waiting.",
     insAt: 2,
-    insWhy: "It needs the fine to have been introduced, and it sets up the guilt that the next sentence says the fine replaced.",
+    insWhy:
+      "It needs the fine to have been introduced, and it sets up the guilt that the next sentence says the fine replaced.",
     sum: [
-      o("Day-care centres in Israel fined parents who collected their children late.", "Only the setting of the example.", "Too narrow or too broad"),
-      o("A fine for late pickups made lateness worse by turning guilt into a fee, and the effect lasted after the fine was dropped.", "Covers the surprise, its explanation and the lasting effect."),
-      o("Putting a price on unwanted behaviour always makes people behave worse, as day-care centres in Israel discovered when their fine for late parents backfired.", "One case cannot support 'always', and the paragraph makes no such general claim.", "Extreme wording"),
-      o("Day-care centres should never charge parents extra fees for any reason.", "The paragraph explains an effect; it gives no advice to day-care centres.", "Out of scope"),
+      o(
+        "Day-care centres in Israel fined parents who collected their children late.",
+        "Only the setting of the example.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "A fine for late pickups made lateness worse by turning guilt into a fee, and the effect lasted after the fine was dropped.",
+        "Covers the surprise, its explanation and the lasting effect.",
+      ),
+      o(
+        "Putting a price on unwanted behaviour always makes people behave worse, as day-care centres in Israel discovered when their fine for late parents backfired.",
+        "One case cannot support 'always', and the paragraph makes no such general claim.",
+        "Extreme wording",
+      ),
+      o(
+        "Day-care centres should never charge parents extra fees for any reason.",
+        "The paragraph explains an effect; it gives no advice to day-care centres.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "octopus", topic: "Octopus minds", difficulty: "medium",
+    id: "octopus",
+    topic: "Octopus minds",
+    difficulty: "medium",
     s: [
       "Octopuses are molluscs, more closely related to clams and snails than to any animal we usually call clever.",
       "Yet they open jars, escape from tanks and recognise individual human keepers.",
@@ -702,23 +1165,46 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about eating octopus, not about how its mind works.",
     ins: "Each arm can taste, touch and even carry out simple movements with little direction from the brain.",
     insAt: 3,
-    insWhy: "It develops the point that most neurons sit in the arms, so it must follow that sentence and come before the conclusion.",
+    insWhy:
+      "It develops the point that most neurons sit in the arms, so it must follow that sentence and come before the conclusion.",
     sum: [
-      o("Octopuses can open jars and recognise the people who look after them.", "Only the evidence of cleverness.", "Too narrow or too broad"),
-      o("Octopuses are more intelligent than humans because most of their neurons are in their arms rather than in a single central brain.", "The paragraph says their intelligence is organised differently, not that it is greater.", "Distorts the passage"),
-      o("Octopuses, though related to snails, are clever in a way organised unlike ours, suggesting intelligence has evolved more than once.", "Covers the surprise, the difference and the conclusion."),
-      o("Molluscs such as clams and snails are more intelligent than scientists once believed.", "Only the octopus is shown to be clever; its relatives are the contrast.", "Distorts the passage"),
+      o(
+        "Octopuses can open jars and recognise the people who look after them.",
+        "Only the evidence of cleverness.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Octopuses are more intelligent than humans because most of their neurons are in their arms rather than in a single central brain.",
+        "The paragraph says their intelligence is organised differently, not that it is greater.",
+        "Distorts the passage",
+      ),
+      o(
+        "Octopuses, though related to snails, are clever in a way organised unlike ours, suggesting intelligence has evolved more than once.",
+        "Covers the surprise, the difference and the conclusion.",
+      ),
+      o(
+        "Molluscs such as clams and snails are more intelligent than scientists once believed.",
+        "Only the octopus is shown to be clever; its relatives are the contrast.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "stepwells", topic: "Stepwells", difficulty: "easy",
+    id: "stepwells",
+    topic: "Stepwells",
+    difficulty: "easy",
     s: [
       "In the dry west of India, rainfall comes in a few intense months and then stops.",
       "To store it, communities from the seventh century onwards built stepwells, deep shafts lined with flights of stone steps leading down to the water.",
       "The steps were the clever part: as the water level fell through the dry season, people simply walked further down to reach it.",
       "Because people came down to them every day, many stepwells also became places to gather, rest and worship, and were richly carved.",
     ],
-    marks: ["rainfall comes in a few intense months", "To store it", "The steps were the clever part", "Because people came down to them every day"],
+    marks: [
+      "rainfall comes in a few intense months",
+      "To store it",
+      "The steps were the clever part",
+      "Because people came down to them every day",
+    ],
     cues: [
       "States the problem that the rest of the paragraph answers.",
       "'To store it' refers to the rainfall, and introduces stepwells.",
@@ -729,16 +1215,34 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about modern groundwater use, not about how stepwells worked or what they became.",
     ins: "Keeping water for the rest of the year has always been the central problem of life there.",
     insAt: 1,
-    insWhy: "'There' needs the dry west of India named first, and the next sentence's 'To store it' answers the problem it states.",
+    insWhy:
+      "'There' needs the dry west of India named first, and the next sentence's 'To store it' answers the problem it states.",
     sum: [
-      o("Stepwells were built mainly as temples, and storing water was a later use.", "Storage came first; gathering and worship followed from daily visits.", "Distorts the passage"),
-      o("Western India's stepwells stored the rains and, through their steps, kept water reachable as levels fell, while also serving as social and sacred spaces.", "Covers the problem, the design and the wider role."),
-      o("Rainfall in western India comes in a few intense months.", "Only the problem, not the solution the paragraph describes.", "Too narrow or too broad"),
-      o("India should go back to building stepwells to solve its water shortage today.", "No recommendation is made.", "Out of scope"),
+      o(
+        "Stepwells were built mainly as temples, and storing water was a later use.",
+        "Storage came first; gathering and worship followed from daily visits.",
+        "Distorts the passage",
+      ),
+      o(
+        "Western India's stepwells stored the rains and, through their steps, kept water reachable as levels fell, while also serving as social and sacred spaces.",
+        "Covers the problem, the design and the wider role.",
+      ),
+      o(
+        "Rainfall in western India comes in a few intense months.",
+        "Only the problem, not the solution the paragraph describes.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "India should go back to building stepwells to solve its water shortage today.",
+        "No recommendation is made.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "practice", topic: "Deliberate practice", difficulty: "medium",
+    id: "practice",
+    topic: "Deliberate practice",
+    difficulty: "medium",
     s: [
       "A popular idea holds that ten thousand hours of practice will make anyone an expert.",
       "The research behind it, however, never claimed that hours alone were enough.",
@@ -756,23 +1260,46 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "A detail about when musicians started, not about what kind of practice counts.",
     ins: "Even the number itself was an average, and some of the best performers had Practiced far less.",
     insAt: 2,
-    insWhy: "'Even the number itself' adds a second correction to the one just made, before the paragraph says what really mattered.",
+    insWhy:
+      "'Even the number itself' adds a second correction to the one just made, before the paragraph says what really mattered.",
     sum: [
-      o("Expertise comes not from hours as such but from deliberate practice on weaknesses with feedback; easy repetition barely counts.", "Covers the correction and what replaces the popular idea."),
-      o("Anyone who Practices for ten thousand hours will become an expert, as long as a teacher is watching.", "The paragraph rejects the idea that a fixed number of hours guarantees expertise.", "Distorts the passage"),
-      o("The ten-thousand-hour rule is a popular idea about how experts are made.", "Only the idea being corrected.", "Too narrow or too broad"),
-      o("Research shows that practice has little effect on expertise, which depends mostly on talent.", "Talent is never mentioned; the right kind of practice matters a great deal.", "Distorts the passage"),
+      o(
+        "Expertise comes not from hours as such but from deliberate practice on weaknesses with feedback; easy repetition barely counts.",
+        "Covers the correction and what replaces the popular idea.",
+      ),
+      o(
+        "Anyone who Practices for ten thousand hours will become an expert, as long as a teacher is watching.",
+        "The paragraph rejects the idea that a fixed number of hours guarantees expertise.",
+        "Distorts the passage",
+      ),
+      o(
+        "The ten-thousand-hour rule is a popular idea about how experts are made.",
+        "Only the idea being corrected.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Research shows that practice has little effect on expertise, which depends mostly on talent.",
+        "Talent is never mentioned; the right kind of practice matters a great deal.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "lighthouses", topic: "Who paid for lighthouses", difficulty: "hard",
+    id: "lighthouses",
+    topic: "Who paid for lighthouses",
+    difficulty: "hard",
     s: [
       "Economists long used the lighthouse as the textbook example of a good that markets cannot supply.",
       "Its light helps every passing ship, and no ship can be stopped from seeing it, so no private owner could make passing ships pay.",
       "Ronald Coase, looking at the history of English lighthouses, found that many had in fact been built and run privately.",
       "Their owners collected fees from ships at nearby ports, a solution that the textbook argument had simply not imagined.",
     ],
-    marks: ["textbook example", "no ship can be stopped", "Ronald Coase, looking at the history", "collected fees from ships at nearby ports"],
+    marks: [
+      "textbook example",
+      "no ship can be stopped",
+      "Ronald Coase, looking at the history",
+      "collected fees from ships at nearby ports",
+    ],
     cues: [
       "Introduces the lighthouse as the standard example.",
       "Gives the reasoning behind the example, so it follows it.",
@@ -785,21 +1312,43 @@ export const VA_PARAS: VaPara[] = [
     insAt: 2,
     insWhy: "'The argument' needs the reasoning set out first, and it leads into Coase, who did check the record.",
     sum: [
-      o("Coase showed that markets can supply every public good without any help from the state.", "One historical case cannot support 'every public good'.", "Extreme wording"),
-      o("Ships cannot be prevented from seeing a lighthouse's light.", "Only the premise of the textbook argument.", "Too narrow or too broad"),
-      o("English lighthouses were built by the government because private owners could not make ships pay.", "Coase found the opposite: many were private and paid for by port fees.", "Distorts the passage"),
-      o("The lighthouse, long cited as a good markets cannot provide, was often supplied privately, funded by port fees the theory overlooked.", "Covers the claim, the counter-evidence and how it worked."),
+      o(
+        "Coase showed that markets can supply every public good without any help from the state.",
+        "One historical case cannot support 'every public good'.",
+        "Extreme wording",
+      ),
+      o(
+        "Ships cannot be prevented from seeing a lighthouse's light.",
+        "Only the premise of the textbook argument.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "English lighthouses were built by the government because private owners could not make ships pay.",
+        "Coase found the opposite: many were private and paid for by port fees.",
+        "Distorts the passage",
+      ),
+      o(
+        "The lighthouse, long cited as a good markets cannot provide, was often supplied privately, funded by port fees the theory overlooked.",
+        "Covers the claim, the counter-evidence and how it worked.",
+      ),
     ],
   },
   {
-    id: "serials", topic: "Novels in instalments", difficulty: "medium",
+    id: "serials",
+    topic: "Novels in instalments",
+    difficulty: "medium",
     s: [
       "Many Victorian novels first reached readers not as books but in monthly instalments.",
       "Each part had to end in a way that would bring readers back the next month, which encouraged cliffhangers and large casts of characters.",
       "Authors could also watch the sales of each part and adjust the story as they went.",
       "Charles Dickens is said to have done exactly this, sending the hero of one novel to America to lift its flagging sales.",
     ],
-    marks: ["not as books but in monthly instalments", "Each part had to end", "could also watch the sales", "done exactly this"],
+    marks: [
+      "not as books but in monthly instalments",
+      "Each part had to end",
+      "could also watch the sales",
+      "done exactly this",
+    ],
     cues: [
       "Introduces serial publication.",
       "'Each part' refers to the instalments.",
@@ -810,23 +1359,46 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about printing costs, not about how publishing in parts shaped the stories.",
     ins: "This way of publishing shaped the stories in two ways.",
     insAt: 1,
-    insWhy: "'This way of publishing' needs instalments named first, and the two ways follow in the next two sentences.",
+    insWhy:
+      "'This way of publishing' needs instalments named first, and the two ways follow in the next two sentences.",
     sum: [
-      o("Victorian readers preferred cliffhangers, so authors such as Dickens published their novels in monthly parts to satisfy them.", "The paragraph runs the cause the other way: the format encouraged cliffhangers.", "Distorts the passage"),
-      o("Publishing Victorian novels in monthly parts shaped them, rewarding cliffhangers and letting authors adjust stories to sales.", "Covers the format and both of its effects."),
-      o("Dickens sent one of his heroes to America to improve sales.", "Only the closing example.", "Too narrow or too broad"),
-      o("Television series today use cliffhangers for the same reasons that Victorian novelists did.", "Television is never mentioned.", "Out of scope"),
+      o(
+        "Victorian readers preferred cliffhangers, so authors such as Dickens published their novels in monthly parts to satisfy them.",
+        "The paragraph runs the cause the other way: the format encouraged cliffhangers.",
+        "Distorts the passage",
+      ),
+      o(
+        "Publishing Victorian novels in monthly parts shaped them, rewarding cliffhangers and letting authors adjust stories to sales.",
+        "Covers the format and both of its effects.",
+      ),
+      o(
+        "Dickens sent one of his heroes to America to improve sales.",
+        "Only the closing example.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Television series today use cliffhangers for the same reasons that Victorian novelists did.",
+        "Television is never mentioned.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "mangroves", topic: "Mangroves and storms", difficulty: "easy",
+    id: "mangroves",
+    topic: "Mangroves and storms",
+    difficulty: "easy",
     s: [
       "Mangrove forests grow along tropical coasts, in the zone that the tide covers and uncovers each day.",
       "Their tangled roots slow incoming waves and trap mud, building up the shore over time.",
       "This makes them a natural sea wall: during cyclones, villages behind wide belts of mangroves have often suffered less damage than those on cleared coasts.",
       "Yet mangroves have been cut down across Asia to make way for shrimp farms and ports, removing this protection just as storms grow stronger.",
     ],
-    marks: ["grow along tropical coasts", "Their tangled roots", "This makes them a natural sea wall", "Yet mangroves have been cut down"],
+    marks: [
+      "grow along tropical coasts",
+      "Their tangled roots",
+      "This makes them a natural sea wall",
+      "Yet mangroves have been cut down",
+    ],
     cues: [
       "Introduces mangroves and where they grow.",
       "'Their' refers to the mangroves.",
@@ -837,23 +1409,46 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about the shrimp trade, not about mangroves protecting coasts.",
     ins: "Some studies reported the same pattern along parts of the Indian and Sri Lankan coasts after the 2004 tsunami.",
     insAt: 3,
-    insWhy: "'The same pattern' is less damage behind mangroves, so it follows the cyclone example and comes before the turn to their loss.",
+    insWhy:
+      "'The same pattern' is less damage behind mangroves, so it follows the cyclone example and comes before the turn to their loss.",
     sum: [
-      o("Mangrove roots trap mud and slowly build up the shore.", "Only part of how mangroves work.", "Too narrow or too broad"),
-      o("Villages behind mangroves are never damaged by cyclones, so every coast in Asia should be replanted with them at once.", "'Often suffered less damage' is not 'never damaged', and no such policy is proposed.", "Extreme wording"),
-      o("Mangroves shield coasts by slowing waves, but they are being cleared just as storms grow stronger.", "Covers the protection and the threat to it."),
-      o("Shrimp farms and ports have made Asian coasts safer from storms than mangroves did.", "Clearing for farms and ports removed the protection.", "Distorts the passage"),
+      o(
+        "Mangrove roots trap mud and slowly build up the shore.",
+        "Only part of how mangroves work.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Villages behind mangroves are never damaged by cyclones, so every coast in Asia should be replanted with them at once.",
+        "'Often suffered less damage' is not 'never damaged', and no such policy is proposed.",
+        "Extreme wording",
+      ),
+      o(
+        "Mangroves shield coasts by slowing waves, but they are being cleared just as storms grow stronger.",
+        "Covers the protection and the threat to it.",
+      ),
+      o(
+        "Shrimp farms and ports have made Asian coasts safer from storms than mangroves did.",
+        "Clearing for farms and ports removed the protection.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "qwerty", topic: "Stuck with QWERTY", difficulty: "medium",
+    id: "qwerty",
+    topic: "Stuck with QWERTY",
+    difficulty: "medium",
     s: [
       "The QWERTY keyboard layout was designed in the 1870s for mechanical typewriters.",
       "One common story holds that it deliberately slowed typists to stop the machine's metal arms from jamming.",
       "Whatever its origins, once typists had learned it and offices had bought it, switching to any other layout became costly for everyone at once.",
       "Economists call this path dependence: an early choice, made for reasons that may no longer apply, locks in what comes after.",
     ],
-    marks: ["designed in the 1870s", "One common story holds", "Whatever its origins", "Economists call this path dependence"],
+    marks: [
+      "designed in the 1870s",
+      "One common story holds",
+      "Whatever its origins",
+      "Economists call this path dependence",
+    ],
     cues: [
       "Introduces the layout and when it was made.",
       "Gives a story about why it was designed that way.",
@@ -866,14 +1461,27 @@ export const VA_PARAS: VaPara[] = [
     insAt: 2,
     insWhy: "'This' is the jamming story, and doubting it leads naturally into 'Whatever its origins'.",
     sum: [
-      o("QWERTY was designed to slow typists down, which is why economists see it as the worst possible keyboard layout.", "The slowing story is disputed, and no one calls it the worst layout.", "Distorts the passage"),
-      o("QWERTY persists not because it is best but because, once widely learned, the cost of switching locked it in.", "Covers the lock-in and the idea of path dependence."),
-      o("The QWERTY layout dates from the typewriters of the 1870s.", "Only the opening fact.", "Too narrow or too broad"),
+      o(
+        "QWERTY was designed to slow typists down, which is why economists see it as the worst possible keyboard layout.",
+        "The slowing story is disputed, and no one calls it the worst layout.",
+        "Distorts the passage",
+      ),
+      o(
+        "QWERTY persists not because it is best but because, once widely learned, the cost of switching locked it in.",
+        "Covers the lock-in and the idea of path dependence.",
+      ),
+      o(
+        "The QWERTY layout dates from the typewriters of the 1870s.",
+        "Only the opening fact.",
+        "Too narrow or too broad",
+      ),
       o("Offices should replace QWERTY keyboards with faster layouts.", "No recommendation is made.", "Out of scope"),
     ],
   },
   {
-    id: "stoics", topic: "What is up to us", difficulty: "medium",
+    id: "stoics",
+    topic: "What is up to us",
+    difficulty: "medium",
     s: [
       "The Stoic philosopher Epictetus began his handbook by dividing the world into two parts.",
       "Some things, he wrote, are up to us, such as our judgements and choices; others, such as our health, wealth and reputation, are not.",
@@ -893,21 +1501,43 @@ export const VA_PARAS: VaPara[] = [
     insAt: 3,
     insWhy: "The next sentence answers this objection with 'not indifference', so it must come just before it.",
     sum: [
-      o("Epictetus divided the world into what is up to us and what is not.", "Only the division, without the diagnosis or the remedy.", "Too narrow or too broad"),
-      o("Epictetus taught that health, wealth and reputation do not matter at all, and that a wise person should be indifferent to them.", "The remedy is explicitly 'not indifference'.", "Distorts the passage"),
-      o("Stoicism is the most practical of the ancient schools of philosophy.", "No comparison with other schools is made.", "Out of scope"),
-      o("Epictetus held that distress comes from treating what we cannot control as if we could, and that the cure is to attend to our own responses.", "Covers the diagnosis and the remedy."),
+      o(
+        "Epictetus divided the world into what is up to us and what is not.",
+        "Only the division, without the diagnosis or the remedy.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Epictetus taught that health, wealth and reputation do not matter at all, and that a wise person should be indifferent to them.",
+        "The remedy is explicitly 'not indifference'.",
+        "Distorts the passage",
+      ),
+      o(
+        "Stoicism is the most practical of the ancient schools of philosophy.",
+        "No comparison with other schools is made.",
+        "Out of scope",
+      ),
+      o(
+        "Epictetus held that distress comes from treating what we cannot control as if we could, and that the cure is to attend to our own responses.",
+        "Covers the diagnosis and the remedy.",
+      ),
     ],
   },
   {
-    id: "zero", topic: "Zero as a number", difficulty: "medium",
+    id: "zero",
+    topic: "Zero as a number",
+    difficulty: "medium",
     s: [
       "Many ancient peoples used a mark to show an empty place in a number, as in the difference between 25 and 205.",
       "Treating zero as a number in its own right, which can be added, subtracted and multiplied, was a further and harder step.",
       "In seventh-century India, the mathematician Brahmagupta set out rules for calculating with zero, including that a number minus itself is zero.",
       "These ideas travelled west through Arabic scholars, and the numerals Europe eventually adopted still carry that history in their name.",
     ],
-    marks: ["used a mark to show an empty place", "a further and harder step", "Brahmagupta set out rules", "These ideas travelled west"],
+    marks: [
+      "used a mark to show an empty place",
+      "a further and harder step",
+      "Brahmagupta set out rules",
+      "These ideas travelled west",
+    ],
     cues: [
       "Starts with the simpler idea: zero as a placeholder.",
       "'A further and harder step' needs the first step before it.",
@@ -920,21 +1550,43 @@ export const VA_PARAS: VaPara[] = [
     insAt: 1,
     insWhy: "'Such cases' are the empty places just described, and 'for example' illustrates the first sentence.",
     sum: [
-      o("Brahmagupta invented the mark for an empty place, which Arabic scholars later turned into a number.", "The placeholder came first in many cultures; Brahmagupta's step was treating zero as a number.", "Distorts the passage"),
-      o("Zero began as a placeholder in many cultures; using it as a number with rules was a later step, set out in India, that spread west.", "Covers both steps and the route west."),
-      o("Only Indian mathematicians ever understood zero, and every other ancient culture lacked any way to show an empty place.", "Many peoples used a placeholder, as the first sentence says.", "Extreme wording"),
-      o("Brahmagupta stated that a number minus itself is zero.", "One of the rules, not the summary.", "Too narrow or too broad"),
+      o(
+        "Brahmagupta invented the mark for an empty place, which Arabic scholars later turned into a number.",
+        "The placeholder came first in many cultures; Brahmagupta's step was treating zero as a number.",
+        "Distorts the passage",
+      ),
+      o(
+        "Zero began as a placeholder in many cultures; using it as a number with rules was a later step, set out in India, that spread west.",
+        "Covers both steps and the route west.",
+      ),
+      o(
+        "Only Indian mathematicians ever understood zero, and every other ancient culture lacked any way to show an empty place.",
+        "Many peoples used a placeholder, as the first sentence says.",
+        "Extreme wording",
+      ),
+      o(
+        "Brahmagupta stated that a number minus itself is zero.",
+        "One of the rules, not the summary.",
+        "Too narrow or too broad",
+      ),
     ],
   },
   {
-    id: "sorites", topic: "The paradox of the heap", difficulty: "hard",
+    id: "sorites",
+    topic: "The paradox of the heap",
+    difficulty: "hard",
     s: [
       "One grain of sand is not a heap, and adding a single grain to something that is not a heap never seems to turn it into one.",
       "Yet if that is true, no number of grains could ever make a heap, which is plainly absurd.",
       "The puzzle, known since ancient Greece as the sorites paradox, arises for any word with blurred edges, such as 'tall', 'bald' or 'adult'.",
       "Law cannot live with such blur, which is why it draws sharp lines, such as a voting age, that everyone admits are somewhat arbitrary.",
     ],
-    marks: ["One grain of sand is not a heap", "Yet if that is true", "The puzzle, known since ancient Greece", "Law cannot live with such blur"],
+    marks: [
+      "One grain of sand is not a heap",
+      "Yet if that is true",
+      "The puzzle, known since ancient Greece",
+      "Law cannot live with such blur",
+    ],
     cues: [
       "Sets out the two premises of the puzzle.",
       "'If that is true' draws the absurd conclusion from them.",
@@ -948,20 +1600,38 @@ export const VA_PARAS: VaPara[] = [
     insWhy: "'This cost' is the arbitrariness of sharp legal lines, which only the last sentence mentions.",
     sum: [
       o("A single grain of sand is not a heap.", "Only the first premise.", "Too narrow or too broad"),
-      o("The heap paradox proves that words like 'tall' and 'adult' are meaningless, which is why the law refuses to use them.", "The words have blurred edges, not no meaning, and the law draws lines rather than refusing them.", "Distorts the passage"),
-      o("The heap paradox shows that vague words lack sharp boundaries; law draws sharp lines anyway and accepts some arbitrariness.", "Covers the puzzle, its reach and the law's response."),
-      o("Ancient Greek philosophers were mainly interested in the physics of sand.", "Sand is only the example in a puzzle about words.", "Out of scope"),
+      o(
+        "The heap paradox proves that words like 'tall' and 'adult' are meaningless, which is why the law refuses to use them.",
+        "The words have blurred edges, not no meaning, and the law draws lines rather than refusing them.",
+        "Distorts the passage",
+      ),
+      o(
+        "The heap paradox shows that vague words lack sharp boundaries; law draws sharp lines anyway and accepts some arbitrariness.",
+        "Covers the puzzle, its reach and the law's response.",
+      ),
+      o(
+        "Ancient Greek philosophers were mainly interested in the physics of sand.",
+        "Sand is only the example in a puzzle about words.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "teaindia", topic: "How India took to tea", difficulty: "easy",
+    id: "teaindia",
+    topic: "How India took to tea",
+    difficulty: "easy",
     s: [
       "Although India grows vast amounts of tea, most Indians did not drink it until well into the twentieth century.",
       "The British planted tea in Assam in the nineteenth century mainly to sell abroad, breaking China's hold on the trade.",
       "Only when export markets weakened in the twentieth century did the industry campaign to sell tea at home, with roadside stalls and free samples.",
       "Indian customers then made the drink their own, boiling the leaves with milk, sugar and spices into the chai now sold at every railway station.",
     ],
-    marks: ["did not drink it until well into the twentieth century", "mainly to sell abroad", "Only when export markets weakened", "made the drink their own"],
+    marks: [
+      "did not drink it until well into the twentieth century",
+      "mainly to sell abroad",
+      "Only when export markets weakened",
+      "made the drink their own",
+    ],
     cues: [
       "States the surprise the paragraph explains.",
       "Explains why tea was planted: for export.",
@@ -972,23 +1642,42 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about Assam, not about how Indians came to drink tea.",
     ins: "The campaigns even showed people how to brew it, since many had never made a cup.",
     insAt: 3,
-    insWhy: "'The campaigns' are the sales push just described, and teaching people to brew comes before they made the drink their own.",
+    insWhy:
+      "'The campaigns' are the sales push just described, and teaching people to brew comes before they made the drink their own.",
     sum: [
-      o("Indians have drunk chai for centuries, which is why the British chose to plant tea in Assam.", "Most Indians did not drink tea until the twentieth century, and it was planted to sell abroad.", "Distorts the passage"),
-      o("Tea, planted in India for export, became a national drink only after a twentieth-century sales push, which Indians then turned into chai.", "Covers the export origin, the campaign and the Indian adaptation."),
+      o(
+        "Indians have drunk chai for centuries, which is why the British chose to plant tea in Assam.",
+        "Most Indians did not drink tea until the twentieth century, and it was planted to sell abroad.",
+        "Distorts the passage",
+      ),
+      o(
+        "Tea, planted in India for export, became a national drink only after a twentieth-century sales push, which Indians then turned into chai.",
+        "Covers the export origin, the campaign and the Indian adaptation.",
+      ),
       o("Chai is sold at every railway station in India.", "Only the end of the story.", "Too narrow or too broad"),
-      o("The British planted tea in Assam to break China's hold on the trade, and Indians quickly took to drinking it themselves.", "The first half is right, but Indians took to tea only much later, after a sales campaign.", "Half right, half wrong"),
+      o(
+        "The British planted tea in Assam to break China's hold on the trade, and Indians quickly took to drinking it themselves.",
+        "The first half is right, but Indians took to tea only much later, after a sales campaign.",
+        "Half right, half wrong",
+      ),
     ],
   },
   {
-    id: "darksky", topic: "Losing the night sky", difficulty: "easy",
+    id: "darksky",
+    topic: "Losing the night sky",
+    difficulty: "easy",
     s: [
       "Most people in cities today will never see the Milky Way from where they live.",
       "Artificial light scattered by the atmosphere creates a glow that drowns out all but the brightest stars.",
       "The loss is not only an aesthetic one, since many animals depend on darkness to navigate, hunt or breed.",
       "Newly hatched sea turtles, for instance, head towards the brightest horizon, which once meant the sea but now often means a road.",
     ],
-    marks: ["will never see the Milky Way", "Artificial light scattered by the atmosphere", "not only an aesthetic one", "Newly hatched sea turtles, for instance"],
+    marks: [
+      "will never see the Milky Way",
+      "Artificial light scattered by the atmosphere",
+      "not only an aesthetic one",
+      "Newly hatched sea turtles, for instance",
+    ],
     cues: [
       "States the loss.",
       "Explains its cause.",
@@ -1002,13 +1691,26 @@ export const VA_PARAS: VaPara[] = [
     insWhy: "'The turtles' needs the turtle example first, so it can only close the paragraph.",
     sum: [
       o("Sea turtle hatchlings crawl towards the brightest horizon.", "Only the example.", "Too narrow or too broad"),
-      o("Artificial light at night has made it impossible for anyone on Earth to see the Milky Way, and has wiped out the world's sea turtles.", "The paragraph is about people in cities, and it never says turtles have been wiped out.", "Extreme wording"),
-      o("Light pollution matters mainly because it spoils the beauty of the night sky.", "The paragraph says the loss is 'not only an aesthetic one'.", "Distorts the passage"),
-      o("Light pollution hides the stars from city dwellers and also harms animals that depend on darkness.", "Covers both losses the paragraph describes."),
+      o(
+        "Artificial light at night has made it impossible for anyone on Earth to see the Milky Way, and has wiped out the world's sea turtles.",
+        "The paragraph is about people in cities, and it never says turtles have been wiped out.",
+        "Extreme wording",
+      ),
+      o(
+        "Light pollution matters mainly because it spoils the beauty of the night sky.",
+        "The paragraph says the loss is 'not only an aesthetic one'.",
+        "Distorts the passage",
+      ),
+      o(
+        "Light pollution hides the stars from city dwellers and also harms animals that depend on darkness.",
+        "Covers both losses the paragraph describes.",
+      ),
     ],
   },
   {
-    id: "matthew", topic: "The Matthew effect", difficulty: "hard",
+    id: "matthew",
+    topic: "The Matthew effect",
+    difficulty: "hard",
     s: [
       "The sociologist Robert Merton noticed that when two scientists made the same discovery, the better-known one usually received most of the credit.",
       "He called this the Matthew effect, after a line in the Gospel of Matthew about those who have being given more.",
@@ -1028,21 +1730,43 @@ export const VA_PARAS: VaPara[] = [
     insAt: 3,
     insWhy: "'In other words' restates the compounding just described, before 'therefore' draws its consequence.",
     sum: [
-      o("Two scientists often make the same discovery at the same time.", "This is only the situation Merton studied.", "Too narrow or too broad"),
-      o("Well-known scientists steal credit for work they did not do, which is why science rewards no one fairly.", "Credit flows to the famous; nothing says they steal it, and 'no one' is far too strong.", "Extreme wording"),
-      o("Merton's Matthew effect: credit flows to already known scientists and compounds, so careers can diverge for reasons unrelated to merit.", "Covers the pattern, how it compounds and its consequence."),
-      o("Merton named the effect after a line in the Gospel of Matthew.", "Only where the name comes from.", "Too narrow or too broad"),
+      o(
+        "Two scientists often make the same discovery at the same time.",
+        "This is only the situation Merton studied.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Well-known scientists steal credit for work they did not do, which is why science rewards no one fairly.",
+        "Credit flows to the famous; nothing says they steal it, and 'no one' is far too strong.",
+        "Extreme wording",
+      ),
+      o(
+        "Merton's Matthew effect: credit flows to already known scientists and compounds, so careers can diverge for reasons unrelated to merit.",
+        "Covers the pattern, how it compounds and its consequence.",
+      ),
+      o(
+        "Merton named the effect after a line in the Gospel of Matthew.",
+        "Only where the name comes from.",
+        "Too narrow or too broad",
+      ),
     ],
   },
   {
-    id: "handwriting", topic: "Notes by hand", difficulty: "easy",
+    id: "handwriting",
+    topic: "Notes by hand",
+    difficulty: "easy",
     s: [
       "Students who take notes on laptops can type almost everything a lecturer says.",
       "That speed, surprisingly, may be a disadvantage.",
       "Writing by hand is slower, so students are forced to choose what matters and put it in their own words.",
       "In some studies, those who took notes by hand understood a lecture's ideas better, even though they had written down less.",
     ],
-    marks: ["can type almost everything", "That speed, surprisingly", "Writing by hand is slower", "even though they had written down less"],
+    marks: [
+      "can type almost everything",
+      "That speed, surprisingly",
+      "Writing by hand is slower",
+      "even though they had written down less",
+    ],
     cues: [
       "Describes what laptops allow.",
       "'That speed' refers to typing almost everything.",
@@ -1055,21 +1779,39 @@ export const VA_PARAS: VaPara[] = [
     insAt: 2,
     insWhy: "It explains why speed may be a disadvantage, and sets up the contrast with slower handwriting.",
     sum: [
-      o("Because handwriting is slower, it makes students select and rephrase, which can help them understand a lecture better than typing everything.", "Covers the claim, the reason and the evidence."),
-      o("Laptops should be banned from lecture halls because typed notes are useless.", "No ban is proposed, and typed notes are not called useless.", "Extreme wording"),
+      o(
+        "Because handwriting is slower, it makes students select and rephrase, which can help them understand a lecture better than typing everything.",
+        "Covers the claim, the reason and the evidence.",
+      ),
+      o(
+        "Laptops should be banned from lecture halls because typed notes are useless.",
+        "No ban is proposed, and typed notes are not called useless.",
+        "Extreme wording",
+      ),
       o("Students can type almost every word a lecturer says.", "Only the starting point.", "Too narrow or too broad"),
-      o("Students who write by hand take down more of a lecture than those who type, and so remember more of it.", "They write down less, not more.", "Distorts the passage"),
+      o(
+        "Students who write by hand take down more of a lecture than those who type, and so remember more of it.",
+        "They write down less, not more.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "rivers", topic: "Rivers as legal persons", difficulty: "medium",
+    id: "rivers",
+    topic: "Rivers as legal persons",
+    difficulty: "medium",
     s: [
       "In 2017, New Zealand passed a law recognising the Whanganui River as a legal person.",
       "The idea sounds strange, but the law has long treated companies, which are not human either, as persons that can own property and go to court.",
       "Giving a river the same standing means that harm to it can be challenged in its own name, through guardians appointed to speak for it.",
       "Critics reply that a right is only as strong as the people willing to enforce it, and guardians may lack the money or power to do so.",
     ],
-    marks: ["passed a law recognising the Whanganui River", "The idea sounds strange", "the same standing", "Critics reply"],
+    marks: [
+      "passed a law recognising the Whanganui River",
+      "The idea sounds strange",
+      "the same standing",
+      "Critics reply",
+    ],
     cues: [
       "States the event the paragraph discusses.",
       "'The idea' is a river as a legal person.",
@@ -1080,23 +1822,43 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is a fact about the river, not about what legal personhood means.",
     ins: "For the Māori people of the region, the law also recognised a long-held view of the river as an ancestor.",
     insAt: 1,
-    insWhy: "'The law' needs the 2017 law named first, and it must come before the comparison with companies, which 'the same standing' depends on.",
+    insWhy:
+      "'The law' needs the 2017 law named first, and it must come before the comparison with companies, which 'the same standing' depends on.",
     sum: [
-      o("New Zealand turned the Whanganui River into a company so that it could own property.", "The river was compared to a company, not made one.", "Distorts the passage"),
-      o("Treating a river as a legal person, as the law treats companies, lets guardians defend it in court, though critics doubt they can enforce its rights.", "Covers the idea, the comparison and the objection."),
+      o(
+        "New Zealand turned the Whanganui River into a company so that it could own property.",
+        "The river was compared to a company, not made one.",
+        "Distorts the passage",
+      ),
+      o(
+        "Treating a river as a legal person, as the law treats companies, lets guardians defend it in court, though critics doubt they can enforce its rights.",
+        "Covers the idea, the comparison and the objection.",
+      ),
       o("The Whanganui River became a legal person in 2017.", "Only the opening fact.", "Too narrow or too broad"),
-      o("Granting legal personhood to rivers has failed everywhere, since no guardian has ever had the money or power to enforce a river's rights.", "Critics say guardians 'may' lack power; nothing says it has failed everywhere.", "Extreme wording"),
+      o(
+        "Granting legal personhood to rivers has failed everywhere, since no guardian has ever had the money or power to enforce a river's rights.",
+        "Critics say guardians 'may' lack power; nothing says it has failed everywhere.",
+        "Extreme wording",
+      ),
     ],
   },
   {
-    id: "ikea", topic: "Loving what we build", difficulty: "medium", since: "2026-10-18",
+    id: "ikea",
+    topic: "Loving what we build",
+    difficulty: "medium",
+    since: "2026-10-18",
     s: [
       "People tend to value things more highly when they have helped to make them.",
       "In one set of experiments, volunteers who assembled simple furniture or folded paper animals were willing to pay considerably more for their own creations than for identical ones made by others.",
       "Researchers named this the IKEA effect, after the Swedish company whose customers assemble their own shelves.",
       "The IKEA effect has a limit, however: volunteers who failed to finish, or whose work was taken apart, valued it no more than anyone else.",
     ],
-    marks: ["value things more highly", "In one set of experiments", "Researchers named this", "The IKEA effect has a limit"],
+    marks: [
+      "value things more highly",
+      "In one set of experiments",
+      "Researchers named this",
+      "The IKEA effect has a limit",
+    ],
     cues: [
       "States the general claim the experiments support.",
       "Gives the evidence for the claim.",
@@ -1109,21 +1871,44 @@ export const VA_PARAS: VaPara[] = [
     insAt: 2,
     insWhy: "It adds to the folding experiment, so it follows it, and comes before the effect is named.",
     sum: [
-      o("Volunteers paid more for paper animals they had folded themselves.", "Only one finding, without the general point or its limit.", "Too narrow or too broad"),
-      o("People always value their own work above anything made by experts, which is why self-assembly furniture sells so well around the world.", "The effect has a limit, and sales are never discussed.", "Extreme wording"),
-      o("People overvalue things they have made themselves, an effect that depends on finishing the work.", "Covers the effect and its limit."),
-      o("Companies should make customers assemble products so they can charge more.", "No advice to companies is given.", "Out of scope"),
+      o(
+        "Volunteers paid more for paper animals they had folded themselves.",
+        "Only one finding, without the general point or its limit.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "People always value their own work above anything made by experts, which is why self-assembly furniture sells so well around the world.",
+        "The effect has a limit, and sales are never discussed.",
+        "Extreme wording",
+      ),
+      o(
+        "People overvalue things they have made themselves, an effect that depends on finishing the work.",
+        "Covers the effect and its limit.",
+      ),
+      o(
+        "Companies should make customers assemble products so they can charge more.",
+        "No advice to companies is given.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "wolves", topic: "Wolves and rivers", difficulty: "medium", since: "2026-10-18",
+    id: "wolves",
+    topic: "Wolves and rivers",
+    difficulty: "medium",
+    since: "2026-10-18",
     s: [
       "Wolves were reintroduced to Yellowstone National Park in 1995, after an absence of about seventy years.",
       "Their return was soon credited with a remarkable chain of effects: fewer elk browsing by the rivers, willows and aspens growing back, and beavers and songbirds returning to the banks.",
       "Ecologists call such a chain a trophic cascade, in which a change at the top of a food web spreads downward.",
       "The cascade, more recent studies suggest, is less tidy than it sounds: elk also declined because of hunting, drought and other predators, and many streamside areas have not recovered.",
     ],
-    marks: ["were reintroduced", "Their return was soon credited", "Ecologists call such a chain", "The cascade, more recent studies suggest"],
+    marks: [
+      "were reintroduced",
+      "Their return was soon credited",
+      "Ecologists call such a chain",
+      "The cascade, more recent studies suggest",
+    ],
     cues: [
       "States the event the paragraph discusses.",
       "'Their return' refers to the wolves coming back.",
@@ -1136,21 +1921,36 @@ export const VA_PARAS: VaPara[] = [
     insAt: 4,
     insWhy: "'In short' sums up the qualification in the last sentence, so it can only close the paragraph.",
     sum: [
-      o("Wolves restored Yellowstone's rivers by themselves within a few years of returning to the park after seventy years away.", "Later studies find other causes and incomplete recovery.", "Extreme wording"),
+      o(
+        "Wolves restored Yellowstone's rivers by themselves within a few years of returning to the park after seventy years away.",
+        "Later studies find other causes and incomplete recovery.",
+        "Extreme wording",
+      ),
       o("Wolves returned to Yellowstone in 1995.", "Only the opening fact.", "Too narrow or too broad"),
-      o("Wolves' return to Yellowstone was credited with a cascade of recovery, but later work finds the effect partial and mixed with other causes.", "Covers the claim and the later qualification."),
+      o(
+        "Wolves' return to Yellowstone was credited with a cascade of recovery, but later work finds the effect partial and mixed with other causes.",
+        "Covers the claim and the later qualification.",
+      ),
       o("Wolves should be brought back to every national park.", "No recommendation is made.", "Out of scope"),
     ],
   },
   {
-    id: "railtime", topic: "Railway time", difficulty: "easy", since: "2026-10-18",
+    id: "railtime",
+    topic: "Railway time",
+    difficulty: "easy",
+    since: "2026-10-18",
     s: [
       "Before the railways, every town kept its own time, set by the sun at local noon.",
       "Bristol, for example, ran about ten minutes behind London, a difference no one noticed when the journey took a day by coach.",
       "Fast trains made the difference a nuisance, since a timetable could not list a dozen local times for one journey.",
       "So in the 1840s British railway companies adopted London time across their networks, and towns gradually set their clocks to match.",
     ],
-    marks: ["every town kept its own time", "Bristol, for example", "Fast trains made the difference a nuisance", "So in the 1840s"],
+    marks: [
+      "every town kept its own time",
+      "Bristol, for example",
+      "Fast trains made the difference a nuisance",
+      "So in the 1840s",
+    ],
     cues: [
       "Describes the situation before the change.",
       "'For example' illustrates local time with one town.",
@@ -1164,20 +1964,39 @@ export const VA_PARAS: VaPara[] = [
     insWhy: "Railway time must already exist, and towns be switching 'gradually', so it follows the last sentence.",
     sum: [
       o("Bristol's clocks ran about ten minutes behind London's.", "Only the example.", "Too narrow or too broad"),
-      o("The railways abolished local time by law in a single day, and every town changed its clocks at once.", "Towns switched 'gradually', and no law is mentioned.", "Distorts the passage"),
-      o("Steam trains were faster than coaches because they ran to a single timetable.", "Speed is not explained by the timetable.", "Out of scope"),
-      o("Railways made local sun time impractical, so Britain moved to a single railway time based on London.", "Covers the old system, the problem and the change."),
+      o(
+        "The railways abolished local time by law in a single day, and every town changed its clocks at once.",
+        "Towns switched 'gradually', and no law is mentioned.",
+        "Distorts the passage",
+      ),
+      o(
+        "Steam trains were faster than coaches because they ran to a single timetable.",
+        "Speed is not explained by the timetable.",
+        "Out of scope",
+      ),
+      o(
+        "Railways made local sun time impractical, so Britain moved to a single railway time based on London.",
+        "Covers the old system, the problem and the change.",
+      ),
     ],
   },
   {
-    id: "blindreview", topic: "Hiding the author's name", difficulty: "medium", since: "2026-10-18",
+    id: "blindreview",
+    topic: "Hiding the author's name",
+    difficulty: "medium",
+    since: "2026-10-18",
     s: [
       "Scientific journals decide what to publish partly through peer review, in which other experts assess a submitted paper.",
       "In many fields the reviewers know who wrote the paper, while the authors do not know who reviewed it.",
       "Critics argue that this lets a famous name or a prestigious university sway the verdict.",
       "Some journals have therefore begun hiding authors' names from reviewers as well, a system known as double-blind review.",
     ],
-    marks: ["decide what to publish partly through peer review", "In many fields the reviewers know", "Critics argue that this", "therefore begun hiding authors' names"],
+    marks: [
+      "decide what to publish partly through peer review",
+      "In many fields the reviewers know",
+      "Critics argue that this",
+      "therefore begun hiding authors' names",
+    ],
     cues: [
       "Introduces peer review.",
       "Describes how it usually works.",
@@ -1190,21 +2009,40 @@ export const VA_PARAS: VaPara[] = [
     insAt: 3,
     insWhy: "'Their worry' is the critics' argument, and the evidence leads into 'therefore'.",
     sum: [
-      o("Peer review is so biased that it should be abandoned and authors left to publish freely.", "The paragraph describes a fix, not abandoning review.", "Extreme wording"),
-      o("Because reviewers usually know who wrote a paper, fame may sway their verdicts, so some journals now hide authors' names.", "Covers the system, the concern and the response."),
+      o(
+        "Peer review is so biased that it should be abandoned and authors left to publish freely.",
+        "The paragraph describes a fix, not abandoning review.",
+        "Extreme wording",
+      ),
+      o(
+        "Because reviewers usually know who wrote a paper, fame may sway their verdicts, so some journals now hide authors' names.",
+        "Covers the system, the concern and the response.",
+      ),
       o("Peer review means other experts assess a submitted paper.", "Only the definition.", "Too narrow or too broad"),
-      o("In double-blind review, authors learn who reviewed their work.", "Authors' names are hidden from reviewers; nothing is revealed to authors.", "Distorts the passage"),
+      o(
+        "In double-blind review, authors learn who reviewed their work.",
+        "Authors' names are hidden from reviewers; nothing is revealed to authors.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "silence", topic: "Four minutes of silence", difficulty: "medium", since: "2026-10-18",
+    id: "silence",
+    topic: "Four minutes of silence",
+    difficulty: "medium",
+    since: "2026-10-18",
     s: [
       "In 1952 the pianist David Tudor walked onto a stage, sat at a piano, and played nothing for four minutes and thirty-three seconds.",
       "The piece, by the composer John Cage, is often described as silent, but Cage insisted that it was not.",
       "Its sound was whatever happened in the hall: wind in the trees outside, rain on the roof, the shuffling and muttering of an increasingly restless audience.",
       "By framing these noises as music, Cage was asking listeners to attend to sounds they normally ignore.",
     ],
-    marks: ["played nothing for four minutes", "often described as silent", "Its sound was whatever happened", "By framing these noises as music"],
+    marks: [
+      "played nothing for four minutes",
+      "often described as silent",
+      "Its sound was whatever happened",
+      "By framing these noises as music",
+    ],
     cues: [
       "Describes the performance.",
       "'The piece' is what Tudor performed.",
@@ -1217,21 +2055,44 @@ export const VA_PARAS: VaPara[] = [
     insAt: 2,
     insWhy: "'He had a point' answers Cage's insistence, and the open hall sets up the sounds listed next.",
     sum: [
-      o("Cage wrote the piece to show that audiences are too restless to sit through modern music.", "The audience's noise is part of the music, not the point of a complaint.", "Distorts the passage"),
-      o("David Tudor sat at a piano without playing for about four and a half minutes.", "Only the performance, not its meaning.", "Too narrow or too broad"),
-      o("Cage proved that every noise is as beautiful as a symphony, and that composers no longer need to write notes at all.", "Nothing so sweeping is claimed.", "Extreme wording"),
-      o("Cage's piece, though called silent, makes the room's chance sounds its music, asking us to hear what we usually ignore.", "Covers the claim of silence, Cage's answer and his purpose."),
+      o(
+        "Cage wrote the piece to show that audiences are too restless to sit through modern music.",
+        "The audience's noise is part of the music, not the point of a complaint.",
+        "Distorts the passage",
+      ),
+      o(
+        "David Tudor sat at a piano without playing for about four and a half minutes.",
+        "Only the performance, not its meaning.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Cage proved that every noise is as beautiful as a symphony, and that composers no longer need to write notes at all.",
+        "Nothing so sweeping is claimed.",
+        "Extreme wording",
+      ),
+      o(
+        "Cage's piece, though called silent, makes the room's chance sounds its music, asking us to hear what we usually ignore.",
+        "Covers the claim of silence, Cage's answer and his purpose.",
+      ),
     ],
   },
   {
-    id: "moralhazard", topic: "Insured and careless", difficulty: "hard", since: "2026-10-18",
+    id: "moralhazard",
+    topic: "Insured and careless",
+    difficulty: "hard",
+    since: "2026-10-18",
     s: [
       "Insurance protects people from the full cost of bad luck.",
       "That protection, economists warn, can also change behaviour, since someone who will be compensated for a loss has less reason to guard against it.",
       "They call this moral hazard, though the term carries less blame than it sounds, describing incentives rather than character.",
       "To limit moral hazard, insurers make the insured share part of the cost, through deductibles and co-payments, so that carelessness still costs something.",
     ],
-    marks: ["protects people from the full cost", "That protection, economists warn", "They call this moral hazard", "To limit moral hazard"],
+    marks: [
+      "protects people from the full cost",
+      "That protection, economists warn",
+      "They call this moral hazard",
+      "To limit moral hazard",
+    ],
     cues: [
       "States what insurance does.",
       "'That protection' refers to insurance's cover.",
@@ -1244,21 +2105,44 @@ export const VA_PARAS: VaPara[] = [
     insAt: 4,
     insWhy: "'The aim' is the aim of making the insured share costs, which only the last sentence describes.",
     sum: [
-      o("Insured people are dishonest and cause accidents on purpose to claim money.", "The term describes incentives 'rather than character'.", "Distorts the passage"),
-      o("Insurance can weaken people's care against losses, a matter of incentives rather than character, so insurers make them share the cost.", "Covers the effect, its meaning and the insurers' response."),
-      o("Insurers use deductibles and co-payments.", "Only the response, without the problem.", "Too narrow or too broad"),
-      o("Governments should provide insurance instead of private companies.", "Nothing is said about who should insure.", "Out of scope"),
+      o(
+        "Insured people are dishonest and cause accidents on purpose to claim money.",
+        "The term describes incentives 'rather than character'.",
+        "Distorts the passage",
+      ),
+      o(
+        "Insurance can weaken people's care against losses, a matter of incentives rather than character, so insurers make them share the cost.",
+        "Covers the effect, its meaning and the insurers' response.",
+      ),
+      o(
+        "Insurers use deductibles and co-payments.",
+        "Only the response, without the problem.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "Governments should provide insurance instead of private companies.",
+        "Nothing is said about who should insure.",
+        "Out of scope",
+      ),
     ],
   },
   {
-    id: "bilingual", topic: "The bilingual advantage", difficulty: "hard", since: "2026-10-18",
+    id: "bilingual",
+    topic: "The bilingual advantage",
+    difficulty: "hard",
+    since: "2026-10-18",
     s: [
       "For years, studies reported that bilingual people performed better than monolinguals on tests of attention and mental control.",
       "Switching constantly between two languages, the argument went, trains the brain's ability to suppress distraction.",
       "Larger and more careful studies, however, have often failed to find any such advantage once factors like education and income are taken into account.",
       "This does not make bilingualism less valuable, since its benefits for work, travel and friendship never depended on a hidden mental bonus.",
     ],
-    marks: ["For years, studies reported", "the argument went", "however", "This does not make bilingualism less valuable"],
+    marks: [
+      "For years, studies reported",
+      "the argument went",
+      "however",
+      "This does not make bilingualism less valuable",
+    ],
     cues: [
       "States the earlier finding.",
       "Gives the explanation offered for it.",
@@ -1269,16 +2153,35 @@ export const VA_PARAS: VaPara[] = [
     oddWhy: "It is about learning languages, not about whether bilingualism sharpens attention.",
     ins: "Some researchers also found that studies showing an advantage were more likely to be published than studies that did not.",
     insAt: 3,
-    insWhy: "'Also' adds a second reason for doubt to the failed replications, before the paragraph draws its conclusion.",
+    insWhy:
+      "'Also' adds a second reason for doubt to the failed replications, before the paragraph draws its conclusion.",
     sum: [
-      o("Speaking two languages harms people's attention and mental control.", "The studies found no advantage, not harm.", "Distorts the passage"),
-      o("Bilinguals switch constantly between two languages.", "Only the proposed mechanism.", "Too narrow or too broad"),
-      o("The reported mental advantage of bilinguals has largely failed to hold up, but bilingualism's practical value never rested on it.", "Covers the claim, the doubt and the conclusion."),
-      o("Bilingual people are better at controlling distraction, as larger and more careful studies have now firmly confirmed.", "The larger studies often found no advantage.", "Distorts the passage"),
+      o(
+        "Speaking two languages harms people's attention and mental control.",
+        "The studies found no advantage, not harm.",
+        "Distorts the passage",
+      ),
+      o(
+        "Bilinguals switch constantly between two languages.",
+        "Only the proposed mechanism.",
+        "Too narrow or too broad",
+      ),
+      o(
+        "The reported mental advantage of bilinguals has largely failed to hold up, but bilingualism's practical value never rested on it.",
+        "Covers the claim, the doubt and the conclusion.",
+      ),
+      o(
+        "Bilingual people are better at controlling distraction, as larger and more careful studies have now firmly confirmed.",
+        "The larger studies often found no advantage.",
+        "Distorts the passage",
+      ),
     ],
   },
   {
-    id: "saltmarch", topic: "The salt march", difficulty: "easy", since: "2026-10-18",
+    id: "saltmarch",
+    topic: "The salt march",
+    difficulty: "easy",
+    since: "2026-10-18",
     s: [
       "In 1930 the British government in India held a monopoly on salt, and every Indian who bought it paid a tax.",
       "Mohandas Gandhi chose this tax as the target of a campaign of civil disobedience.",
@@ -1299,13 +2202,23 @@ export const VA_PARAS: VaPara[] = [
     insWhy: "'It was a shrewd choice' comments on Gandhi choosing the tax, before the march is described.",
     sum: [
       o("Gandhi walked to Dandi in 1930.", "Only one event, without its meaning or effect.", "Too narrow or too broad"),
-      o("Gandhi made the salt tax a symbol of protest, and his march to break it set off civil disobedience across India.", "Covers the target, the act and its effect."),
-      o("The salt march ended British rule in India within a few months.", "It led to arrests, not the end of British rule.", "Distorts the passage"),
+      o(
+        "Gandhi made the salt tax a symbol of protest, and his march to break it set off civil disobedience across India.",
+        "Covers the target, the act and its effect.",
+      ),
+      o(
+        "The salt march ended British rule in India within a few months.",
+        "It led to arrests, not the end of British rule.",
+        "Distorts the passage",
+      ),
       o("Salt was the most valuable export of colonial India.", "Exports are never discussed.", "Out of scope"),
     ],
   },
   {
-    id: "citybirds", topic: "Singing over the traffic", difficulty: "easy", since: "2026-10-18",
+    id: "citybirds",
+    topic: "Singing over the traffic",
+    difficulty: "easy",
+    since: "2026-10-18",
     s: [
       "Birds that live in cities face a problem their country cousins do not: constant low-pitched noise from traffic.",
       "Many urban songbirds have responded by singing at a higher pitch, where the rumble masks their songs less.",
@@ -1326,20 +2239,39 @@ export const VA_PARAS: VaPara[] = [
     insWhy: "'In other words' restates the cost in the last sentence, so it closes the paragraph.",
     sum: [
       o("Great tits in cities sing higher than those in woods.", "Only the example.", "Too narrow or too broad"),
-      o("City songbirds sing higher to be heard over traffic, which may cost them appeal to females.", "Covers the problem, the response and its cost."),
-      o("Traffic noise has silenced songbirds in most European cities.", "The birds adapted their songs; they were not silenced.", "Distorts the passage"),
-      o("Every bird species that lives in cities has changed its song to escape traffic noise, and all of them have benefited as a result.", "'Many' songbirds, and the change may carry a cost.", "Extreme wording"),
+      o(
+        "City songbirds sing higher to be heard over traffic, which may cost them appeal to females.",
+        "Covers the problem, the response and its cost.",
+      ),
+      o(
+        "Traffic noise has silenced songbirds in most European cities.",
+        "The birds adapted their songs; they were not silenced.",
+        "Distorts the passage",
+      ),
+      o(
+        "Every bird species that lives in cities has changed its song to escape traffic noise, and all of them have benefited as a result.",
+        "'Many' songbirds, and the change may carry a cost.",
+        "Extreme wording",
+      ),
     ],
   },
   {
-    id: "wikipedia", topic: "The encyclopedia anyone can edit", difficulty: "medium", since: "2026-10-18",
+    id: "wikipedia",
+    topic: "The encyclopedia anyone can edit",
+    difficulty: "medium",
+    since: "2026-10-18",
     s: [
       "When Wikipedia began in 2001, many experts predicted that an encyclopedia anyone could edit would fill with errors.",
       "In 2005 the journal Nature compared a sample of its science articles with those of the Encyclopaedia Britannica and found that the two had a similar number of serious errors.",
       "Britannica disputed the study's methods, but the comparison changed how many people thought about the site.",
       "Whatever the precise numbers, its accuracy came less from the expertise of any one contributor than from the number of people watching for mistakes and fixing them.",
     ],
-    marks: ["many experts predicted", "In 2005 the journal Nature compared", "Britannica disputed", "Whatever the precise numbers"],
+    marks: [
+      "many experts predicted",
+      "In 2005 the journal Nature compared",
+      "Britannica disputed",
+      "Whatever the precise numbers",
+    ],
     cues: [
       "States the early prediction.",
       "Gives the test of that prediction.",
@@ -1352,10 +2284,21 @@ export const VA_PARAS: VaPara[] = [
     insAt: 4,
     insWhy: "It illustrates the many people watching for mistakes, so it follows the last sentence.",
     sum: [
-      o("Wikipedia contains no errors, because experts check every edit before it appears.", "Accuracy comes from many watchers, not expert checks, and errors existed.", "Extreme wording"),
+      o(
+        "Wikipedia contains no errors, because experts check every edit before it appears.",
+        "Accuracy comes from many watchers, not expert checks, and errors existed.",
+        "Extreme wording",
+      ),
       o("Nature compared Wikipedia with Britannica in 2005.", "Only the study.", "Too narrow or too broad"),
-      o("Britannica accepted that Wikipedia was more reliable than its own articles, and the comparison led many readers to give up printed encyclopedias for good.", "Britannica disputed the study.", "Distorts the passage"),
-      o("Wikipedia proved far more accurate than predicted, roughly matching Britannica in one study, because many people catch its errors.", "Covers the prediction, the test and the explanation."),
+      o(
+        "Britannica accepted that Wikipedia was more reliable than its own articles, and the comparison led many readers to give up printed encyclopedias for good.",
+        "Britannica disputed the study.",
+        "Distorts the passage",
+      ),
+      o(
+        "Wikipedia proved far more accurate than predicted, roughly matching Britannica in one study, because many people catch its errors.",
+        "Covers the prediction, the test and the explanation.",
+      ),
     ],
   },
   // From 20 Oct 2026, new paragraphs are kept as JSON in content/va/, so the server can read them later (docs/plan.md, "Where data lives").

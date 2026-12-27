@@ -11,8 +11,14 @@ export const SIGNIN_WORDS: Record<string, string> = {
   unavailable: "Sign in with Google is not available yet. You can still sync with a code.",
 };
 
-/** A return page that stays on this site: a path with one leading slash. */
-export const safeBack = (p: string | null) => (p && p.startsWith("/") && !p.startsWith("//") && !p.includes("\\") ? p : "/");
+/**
+ * A return page that stays on this site: a path with one leading slash. Browsers drop tabs and line ends inside an
+ * address and read a backslash as a slash ("/<tab>/evil.example" opens evil.example), so none of those pass. The server
+ * keeps the same rule (safeNext in server/internal/account/signin.go).
+ */
+export const safeBack = (p: string | null) =>
+  // eslint-disable-next-line no-control-regex -- control characters are what this looks for
+  p && p.startsWith("/") && !p.startsWith("//") && !/[\u0000-\u0020\u007f\\]/.test(p) ? p : "/";
 
 /**
  * Where Google should send the student back. Only /signin and the sync card on You (Settings forwards there) read the

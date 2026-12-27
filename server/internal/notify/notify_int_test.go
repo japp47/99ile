@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/japp47/CAT-Prep/server/internal/dbtest"
 	"github.com/japp47/CAT-Prep/server/internal/ids"
 	"github.com/japp47/CAT-Prep/server/internal/store"
 	"github.com/japp47/CAT-Prep/server/migrations"
@@ -21,13 +22,15 @@ import (
 
 var silent = slog.New(slog.NewTextHandler(io.Discard, nil))
 
-// testDB is the cat_test database, migrated, with the reminder queue emptied. Never point it at real data.
+// testDB is the cat_test database, migrated, with the reminder queue emptied and to this test alone until it ends.
+// Never point it at real data.
 func testDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	url := os.Getenv("TEST_DATABASE_URL")
 	if url == "" {
 		t.Skip("TEST_DATABASE_URL not set")
 	}
+	dbtest.Alone(t, url, dbtest.ReminderQueue)
 	ctx := context.Background()
 	db, err := store.Open(ctx, url)
 	if err != nil {
@@ -38,8 +41,8 @@ func testDB(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	// Each test sees only the students it makes: earlier ones (turned on "three days ago", from this run or a past one)
-	// are switched off. Students turned on just now belong to the API tests running beside these, and are left alone;
-	// the rules send them nothing on their first day anyway.
+	// are switched off. Students turned on just now belong to API tests that do not touch the queue and may be running
+	// beside this one, so they are left alone; the rules send them nothing on their first day anyway.
 	if _, err := db.Exec(ctx, `delete from notify.messages where identity_id in (select identity_id from notify.prefs where enabled_at < now() - interval '1 hour');
 		update notify.prefs set enabled = false, enabled_at = null where enabled_at < now() - interval '1 hour'`); err != nil {
 		t.Fatal(err)

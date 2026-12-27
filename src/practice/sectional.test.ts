@@ -2,21 +2,33 @@ import { describe, expect, it } from "vitest";
 import { blankState, normalize } from "../lib/state";
 import { CONTENT } from "./full";
 import { resolveExam, resolveRedo } from "./redo";
-import { buildPaper, byType, newDraft, qStatus, recordSectional, scorePaper, secsLeft, SECTIONAL_SECS, SECTIONAL_SRC } from "./sectional";
+import {
+  buildPaper,
+  byType,
+  newDraft,
+  qStatus,
+  recordSectional,
+  scorePaper,
+  secsLeft,
+  SECTIONAL_SECS,
+  SECTIONAL_SRC,
+} from "./sectional";
 import { DAILY_MIX } from "./va/build";
 
 /** The right answer for every question, as the player stores it. */
-const rightAnswers = (qs: string[]) => qs.map((k) => {
-  const ref = resolveExam(k, CONTENT)!;
-  return ref.kind === "rc" ? String(ref.set.questions[ref.qi].answer) : ref.item.answer;
-});
+const rightAnswers = (qs: string[]) =>
+  qs.map((k) => {
+    const ref = resolveExam(k, CONTENT)!;
+    return ref.kind === "rc" ? String(ref.set.questions[ref.qi].answer) : ref.item.answer;
+  });
 
 describe("sectional paper", () => {
   const qs = buildPaper(blankState(), "seed-1");
 
   it("has 4 passages of 4 questions, then 8 VA questions in the daily mix", () => {
     expect(qs).toHaveLength(24);
-    const rc = qs.slice(0, 16), va = qs.slice(16);
+    const rc = qs.slice(0, 16),
+      va = qs.slice(16);
     expect(rc.every((k) => k.startsWith("rc:"))).toBe(true);
     expect(new Set(rc.map((k) => k.split(":")[1])).size).toBe(4);
     expect(va.map((k) => k.split(":")[0])).toEqual(DAILY_MIX);
@@ -29,7 +41,17 @@ describe("sectional paper", () => {
   });
   it("leaves out passages and paragraphs from the last sectional while there are unseen ones", () => {
     const st = blankState();
-    recordSectional(st, "s1", qs, qs.map(() => ""), qs.map(() => 0), 60, "2026-10-18", CONTENT, 1);
+    recordSectional(
+      st,
+      "s1",
+      qs,
+      qs.map(() => ""),
+      qs.map(() => 0),
+      60,
+      "2026-10-18",
+      CONTENT,
+      1,
+    );
     const next = buildPaper(st, "seed-3");
     const ids = (xs: string[]) => new Set(xs.map((k) => k.split(":")[1]));
     const before = ids(qs);
@@ -59,9 +81,25 @@ describe("scoring and saving", () => {
     const a = right.slice();
     a[0] = String((Number(a[0]) + 1) % 4);
     a[20] = "";
-    recordSectional(st, "s1", qs, a, qs.map(() => 30), 1500, "2026-10-18", CONTENT, 123);
+    recordSectional(
+      st,
+      "s1",
+      qs,
+      a,
+      qs.map(() => 30),
+      1500,
+      "2026-10-18",
+      CONTENT,
+      123,
+    );
     expect(st.sectionals[0]).toMatchObject({ id: "s1", c: 22, w: 1, secs: 1500, updatedAt: 123 });
-    expect(st.practice.filter((p) => p.src === SECTIONAL_SRC).map((p) => p.t)).toEqual(["RC", "Para summary", "Para jumble", "Odd sentence out", "Sentence insertion"]);
+    expect(st.practice.filter((p) => p.src === SECTIONAL_SRC).map((p) => p.t)).toEqual([
+      "RC",
+      "Para summary",
+      "Para jumble",
+      "Odd sentence out",
+      "Sentence insertion",
+    ]);
     expect(st.practice.find((p) => p.t === "RC")).toMatchObject({ a: 16, c: 15 });
     expect(st.redo.map((r) => r.k).sort()).toEqual([qs[0], qs[20]].sort());
     expect(st.mocks[0]).toMatchObject({ k: "Sectional", c: 22, w: 1 });
@@ -74,9 +112,66 @@ describe("scoring and saving", () => {
   });
   it("survives a save and reload", () => {
     const st = blankState();
-    recordSectional(st, "s1", qs, right, qs.map(() => 10), 900, "2026-10-18", CONTENT, 5);
+    recordSectional(
+      st,
+      "s1",
+      qs,
+      right,
+      qs.map(() => 10),
+      900,
+      "2026-10-18",
+      CONTENT,
+      5,
+    );
     const back = normalize(JSON.parse(JSON.stringify(st)));
     expect(back.sectionals).toEqual(st.sectionals);
+  });
+  it("counts a paper once however often it is handed in, and cleans up saves that have it twice", () => {
+    const blank = qs.map(() => "");
+    const st = blankState();
+    const handIn = (s: typeof st) =>
+      recordSectional(
+        s,
+        "s1",
+        qs,
+        blank,
+        blank.map(() => 10),
+        2400,
+        "2026-10-18",
+        CONTENT,
+        5,
+      );
+    handIn(st);
+    const once = JSON.parse(JSON.stringify(st)) as typeof st;
+    handIn(st);
+    expect(st).toEqual(once);
+
+    // The save such a student has: every copy with the same ids, beside a mock and a practice row of their own.
+    const other = blankState();
+    recordSectional(
+      other,
+      "s1",
+      qs,
+      right,
+      qs.map(() => 10),
+      900,
+      "2026-10-18",
+      CONTENT,
+      5,
+    );
+    const own = { id: "mine", d: "2026-10-19", sec: "VARC", n: "My mock", k: "Full", c: 10, w: 2 };
+    const kept = { ...other, mocks: [...other.mocks, own] };
+    const repeated = {
+      ...kept,
+      sectionals: [...other.sectionals, ...other.sectionals],
+      mocks: [...kept.mocks, ...other.mocks],
+      practice: [...other.practice, ...other.practice, ...other.practice],
+    };
+    const back = normalize(JSON.parse(JSON.stringify(repeated)));
+    const clean = normalize(JSON.parse(JSON.stringify(kept)));
+    expect(back.sectionals).toEqual(clean.sectionals);
+    expect(back.practice).toEqual(clean.practice);
+    expect(back.mocks).toEqual(clean.mocks);
   });
 });
 

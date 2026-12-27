@@ -13,7 +13,8 @@ describe("target percentile", () => {
     expect(normalize(JSON.parse(JSON.stringify(s))).targets.varc).toBe(95);
   });
   it("drops a target that is not one of the choices", () => {
-    for (const bad of [42, 99.9, "high", null, -1]) expect(normalize({ targets: { varc: bad } }).targets.varc).toBe(DEFAULT_TARGET);
+    for (const bad of [42, 99.9, "high", null, -1])
+      expect(normalize({ targets: { varc: bad } }).targets.varc).toBe(DEFAULT_TARGET);
     expect(normalize({ targets: "99" }).targets.varc).toBe(DEFAULT_TARGET);
   });
 });
@@ -25,19 +26,44 @@ describe("critical reasoning attempts", () => {
   });
   it("keep their answers through a save and a restore, with blanks as null", () => {
     const s = blankState();
-    s.crAttempts.push({ id: "a", d: "2026-10-17", secs: 90, items: [{ k: "cr:CR-01", a: 2, ok: true }, { k: "cr:CR-02", a: null, ok: false }] });
+    s.crAttempts.push({
+      id: "a",
+      d: "2026-10-17",
+      secs: 90,
+      items: [
+        { k: "cr:CR-01", a: 2, ok: true },
+        { k: "cr:CR-02", a: null, ok: false },
+      ],
+    });
     expect(normalize(JSON.parse(JSON.stringify(s))).crAttempts).toEqual(s.crAttempts);
   });
   it("turn bad values into safe ones", () => {
-    const s = normalize({ crAttempts: [{ id: "a", d: "2026-10-17", secs: "x", items: [{ k: "cr:CR-01", a: "2", ok: 1 }, "junk"] }, "junk"] });
-    expect(s.crAttempts).toEqual([{ id: "a", d: "2026-10-17", secs: 0, items: [{ k: "cr:CR-01", a: null, ok: true }] }]);
+    const s = normalize({
+      crAttempts: [{ id: "a", d: "2026-10-17", secs: "x", items: [{ k: "cr:CR-01", a: "2", ok: 1 }, "junk"] }, "junk"],
+    });
+    expect(s.crAttempts).toEqual([
+      { id: "a", d: "2026-10-17", secs: 0, items: [{ k: "cr:CR-01", a: null, ok: true }] },
+    ]);
   });
 });
 
 describe("interrupted attempts (D83)", () => {
   it("keeps a break's seconds on each kind of attempt through a round trip, and drops a bad one", () => {
     const raw = {
-      rcAttempts: [{ id: "r", d: "2026-11-05", set: "s", mode: "library", ans: [0], c: 1, w: 0, secs: 900, first: 60, away: 7200.4 }],
+      rcAttempts: [
+        {
+          id: "r",
+          d: "2026-11-05",
+          set: "s",
+          mode: "library",
+          ans: [0],
+          c: 1,
+          w: 0,
+          secs: 900,
+          first: 60,
+          away: 7200.4,
+        },
+      ],
       vaAttempts: [{ id: "v", d: "2026-11-05", mode: "custom", secs: 90, items: [], away: 3600 }],
       crAttempts: [{ id: "c", d: "2026-11-05", secs: 90, items: [], away: -5 }],
       lrAttempts: [{ id: "l", d: "2026-11-05", set: "s", ans: [], c: 0, w: 0, secs: 900, updatedAt: 1, away: "long" }],
@@ -56,5 +82,40 @@ describe("the CAT year in about (D87)", () => {
     expect(normalize({ about: { exam: "2028" } }).about.exam).toBeUndefined();
     expect(normalize({ about: { exam: 1999 } }).about.exam).toBeUndefined();
     expect(normalize({ about: { exam: 2027.5 } }).about.exam).toBeUndefined();
+  });
+});
+
+describe("addresses in a save", () => {
+  const rec = {
+    id: "r",
+    d: "2026-10-18",
+    updatedAt: 1,
+    from: "next",
+    sec: "VARC",
+    skill: { kind: "type", key: "x" },
+    text: "t",
+    why: "w",
+    status: "open",
+  };
+  const summary = {
+    id: "s",
+    d: "2026-10-18",
+    src: "article",
+    text: "words",
+    tone: "",
+    checks: [],
+    words: 1,
+    updatedAt: 1,
+  };
+  it("a recommendation opens a page of this site only", () => {
+    const to = (v: unknown) => normalize({ recs: [{ ...rec, to: v }] }).recs[0].to;
+    expect(to("/practice/rc")).toBe("/practice/rc");
+    for (const bad of ["//evil.example", "/\\evil.example", "https://evil.example", "javascript:alert(1)", 5])
+      expect(to(bad)).toBeUndefined();
+  });
+  it("an article's link is a web address", () => {
+    const url = (v: unknown) => normalize({ summaries: [{ ...summary, url: v }] }).summaries[0].url;
+    expect(url("https://example.org/a")).toBe("https://example.org/a");
+    for (const bad of ["javascript:alert(1)", "data:text/html,x", 5]) expect(url(bad)).toBeUndefined();
   });
 });

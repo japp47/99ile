@@ -1,7 +1,8 @@
-import { createContext, use, useCallback, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { SectionId } from "../sections/types";
 import { markBlockDone } from "../planner/done";
 import { useStore } from "./store";
+import { readJson, writeJson } from "./storage";
 
 /** One running focus session, tied to a timetable block. Times are epoch milliseconds. */
 export interface FocusRun {
@@ -29,16 +30,8 @@ const KEY = "cat-prep-focus";
 export const focusMs = (r: FocusRun, now = Date.now()) => r.acc + (r.since ? now - r.since : 0);
 
 function load(): FocusRun | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const r = raw ? (JSON.parse(raw) as FocusRun) : null;
-    return r && typeof r.key === "string" && typeof r.acc === "number" ? r : null;
-  } catch {
-    return null;
-  }
-}
-function save(r: FocusRun | null) {
-  try { if (r) localStorage.setItem(KEY, JSON.stringify(r)); else localStorage.removeItem(KEY); } catch { /* ignore */ }
+  const r = readJson(KEY) as FocusRun | null;
+  return r && typeof r.key === "string" && typeof r.acc === "number" ? r : null;
 }
 
 interface Focus {
@@ -61,11 +54,27 @@ const FocusCtx = createContext<Focus | null>(null);
 export function FocusProvider({ children }: { children: ReactNode }) {
   const { update } = useStore();
   const [run, setRunState] = useState<FocusRun | null>(load);
-  const setRun = useCallback((r: FocusRun | null) => { save(r); setRunState(r); }, []);
+  const setRun = useCallback((r: FocusRun | null) => {
+    writeJson(KEY, r);
+    setRunState(r);
+  }, []);
+
+  // Started, paused or finished in another tab: follow it, so the same minutes are not saved twice.
+  useEffect(() => {
+    const other = (e: StorageEvent) => {
+      if (e.key === KEY || e.key === null) setRunState(load());
+    };
+    window.addEventListener("storage", other);
+    return () => window.removeEventListener("storage", other);
+  }, []);
 
   const start: Focus["start"] = (r) => setRun({ ...r, acc: 0, since: Date.now(), breaks: 0 });
-  const pause = () => { if (run?.since) setRun({ ...run, acc: focusMs(run), since: null }); };
-  const resume = () => { if (run && !run.since) setRun({ ...run, since: Date.now() }); };
+  const pause = () => {
+    if (run?.since) setRun({ ...run, acc: focusMs(run), since: null });
+  };
+  const resume = () => {
+    if (run && !run.since) setRun({ ...run, since: Date.now() });
+  };
   const ackBreak = (takeIt: boolean) => {
     if (!run) return;
     const breaks = Math.floor(focusMs(run) / 60000 / BREAK_EVERY);
@@ -85,7 +94,9 @@ export function FocusProvider({ children }: { children: ReactNode }) {
   };
   const cancel = () => setRun(null);
 
-  return <FocusCtx.Provider value={{ run, start, pause, resume, ackBreak, finish, cancel }}>{children}</FocusCtx.Provider>;
+  return (
+    <FocusCtx.Provider value={{ run, start, pause, resume, ackBreak, finish, cancel }}>{children}</FocusCtx.Provider>
+  );
 }
 
 export function useFocus(): Focus {

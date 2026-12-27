@@ -42,16 +42,20 @@ export function DiReview({ set, attempt }: { set: LrSet; attempt: LrAttempt }) {
       {blanks.map((d) => (
         <div key={d.id} className="flex flex-col gap-3 rounded-lg bg-card p-5 sm:p-6 lg:col-span-2">
           <h2 className="text-heading font-semibold">{d.caption}, filled</h2>
-          <p className="measure text-base text-muted-foreground">{set.solution.fills?.some((f) => f.data === d.id && f.cells.some((c) => typeof c[2] === "string"))
-            ? "The hidden entries are tinted. The rules pin some of them down only to a range, so the range is shown."
-            : "The missing entries, worked out from the totals and the rules, are tinted."}</p>
+          <p className="measure text-base text-muted-foreground">
+            {set.solution.fills?.some((f) => f.data === d.id && f.cells.some((c) => typeof c[2] === "string"))
+              ? "The hidden entries are tinted. The rules pin some of them down only to a range, so the range is shown."
+              : "The missing entries, worked out from the totals and the rules, are tinted."}
+          </p>
           <DiTable data={d} fill={fillOf(d, set)} />
         </div>
       ))}
       {qs && (
         <div className="flex flex-col gap-3 rounded-lg bg-card p-5 sm:p-6">
           <h2 className="text-heading font-semibold">Where your minutes went</h2>
-          <p className="text-base text-muted-foreground">Question {longest + 1} took longest, {fmtSecs(qs[longest])} of {fmtSecs(attempt.secs)}.</p>
+          <p className="text-base text-muted-foreground">
+            Question {longest + 1} took longest, {fmtSecs(qs[longest])} of {fmtSecs(attempt.secs)}.
+          </p>
           <ol className="flex flex-col gap-2">
             {qs.map((s, i) => {
               const spread = set.questions[i].kind === "mcq" ? optionSpread(set.questions[i].options) : null;
@@ -59,10 +63,19 @@ export function DiReview({ set, attempt }: { set: LrSet; attempt: LrAttempt }) {
                 <li key={i} className="flex flex-col gap-1">
                   <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 text-base">
                     <span className="text-muted-foreground">Q{i + 1}</span>
-                    <span className="h-2.5 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-primary/70" style={{ width: `${Math.max(3, (s / top) * 100)}%` }} /></span>
+                    <span className="h-2.5 overflow-hidden rounded-full bg-secondary">
+                      <span
+                        className="block h-full rounded-full bg-primary/70"
+                        style={{ width: `${Math.max(3, (s / top) * 100)}%` }}
+                      />
+                    </span>
                     <span className="text-right tabular-nums">{fmtSecs(s)}</span>
                   </div>
-                  {spread !== null && spread >= 8 && <p className="pl-12 text-sm text-muted-foreground">Options at least {Math.floor(spread)}% apart: an estimate was enough here.</p>}
+                  {spread !== null && spread >= 8 && (
+                    <p className="pl-12 text-sm text-muted-foreground">
+                      Options at least {Math.floor(spread)}% apart: an estimate was enough here.
+                    </p>
+                  )}
                 </li>
               );
             })}
@@ -72,12 +85,26 @@ export function DiReview({ set, attempt }: { set: LrSet; attempt: LrAttempt }) {
       {(qs || calc.length > 0) && (
         <div className="flex flex-col gap-3 rounded-lg bg-card p-5 sm:p-6">
           <h2 className="text-heading font-semibold">Your calculations</h2>
-          {calc.length ? <>
-            <p className="text-base text-muted-foreground">{calc.length === 1 ? "One calculation" : `${calc.length} calculations`} on the calculator, in order. Look for the ones a rough estimate would have settled.</p>
-            <ol className="flex max-h-72 flex-col gap-1 overflow-y-auto text-base tabular-nums">
-              {calc.map((l, i) => <li key={i} className="rounded-md px-2 py-1 even:bg-muted/60">{l}</li>)}
-            </ol>
-          </> : <p className="text-base text-muted-foreground">You did not use the calculator. In CAT it is a click away; it pays for long divisions when the options are close.</p>}
+          {calc.length ? (
+            <>
+              <p className="text-base text-muted-foreground">
+                {calc.length === 1 ? "One calculation" : `${calc.length} calculations`} on the calculator, in order.
+                Look for the ones a rough estimate would have settled.
+              </p>
+              <ol className="flex max-h-72 flex-col gap-1 overflow-y-auto text-base tabular-nums">
+                {calc.map((l, i) => (
+                  <li key={i} className="rounded-md px-2 py-1 even:bg-muted/60">
+                    {l}
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <p className="text-base text-muted-foreground">
+              You did not use the calculator. In CAT it is a click away; it pays for long divisions when the options are
+              close.
+            </p>
+          )}
         </div>
       )}
     </section>

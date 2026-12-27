@@ -91,7 +91,10 @@ export function roadFor(exam: CatExam, since: string): Road {
   const y = exam.year;
   const taper = addDays(exam.date, -TAPER_DAYS);
   const mock = `${y}-09-01` < taper ? `${y}-09-01` : addDays(taper, -MIN_PHASE);
-  const anchors: [number, string][] = [[2, `${y}-02-01`], [3, `${y}-06-01`]];
+  const anchors: [number, string][] = [
+    [2, `${y}-02-01`],
+    [3, `${y}-06-01`],
+  ];
   const phases: Phase[] = [];
   const add = (id: number, from: string, to: string) => {
     if (from <= to) phases.push({ id, name: FOCUS[id][0], start: from, end: to, focus: FOCUS[id][1] });
@@ -110,10 +113,14 @@ export function roadFor(exam: CatExam, since: string): Road {
     // Late: the days before the mock phase, shared 1 : 3 : 2; a share under two weeks goes to the next phase.
     short = true;
     const shares = [1, 3, 2].map((w) => Math.floor((beforeMock * w) / 6));
-    let from = start, carry = 0;
+    let from = start,
+      carry = 0;
     shares.forEach((n, i) => {
       const len = n + carry;
-      if (len < MIN_PHASE && i < 2) { carry = len; return; }
+      if (len < MIN_PHASE && i < 2) {
+        carry = len;
+        return;
+      }
       carry = 0;
       const to = i === 2 ? addDays(mock, -1) : addDays(from, len - 1);
       add(i + 1, from, to);
@@ -128,11 +135,7 @@ export function roadFor(exam: CatExam, since: string): Road {
   return { exam, name: catName(exam), start, phases, short };
 }
 
-export type PhaseInfo =
-  | { kind: "phase"; phase: Phase }
-  | { kind: "pre" }
-  | { kind: "exam" }
-  | { kind: "after" };
+export type PhaseInfo = { kind: "phase"; phase: Phase } | { kind: "pre" } | { kind: "exam" } | { kind: "after" };
 
 /** Where a day falls on a road. */
 export function phaseIn(road: Road, d: string): PhaseInfo {
@@ -148,7 +151,8 @@ export const phaseCount = (road: Road) => road.phases.filter((p) => p.id > 0).le
 /** A phase's number as the student sees it: its place among the numbered phases (a late road may begin with Build). */
 export const phaseNo = (road: Road, p: Phase) => road.phases.filter((x) => x.id > 0).indexOf(p) + 1;
 /** "Phase 2 of 5, Build", or "Head start". */
-export const phaseLabel = (road: Road, p: Phase) => (p.id === 0 ? p.name : `Phase ${phaseNo(road, p)} of ${phaseCount(road)}, ${p.name}`);
+export const phaseLabel = (road: Road, p: Phase) =>
+  p.id === 0 ? p.name : `Phase ${phaseNo(road, p)} of ${phaseCount(road)}, ${p.name}`;
 
 const roads = new Map<string, Road>();
 
@@ -171,7 +175,27 @@ export interface ExamSection {
 
 /** Pattern used in CAT 2024 and CAT 2025. Confirm against the CAT 2027 notification. */
 export const CAT_PATTERN: ExamSection[] = [
-  { id: "varc", name: "Verbal Ability and Reading Comprehension", questions: 24, minutes: 40, notes: "16 RC questions over 4 passages, 8 VA. The VA mix changes each year: in CAT 2026, by coaching sites' solved papers, para jumbles, a cloze with four blanks and para summaries, with no odd sentence out." },
-  { id: "dilr", name: "Data Interpretation and Logical Reasoning", questions: 22, minutes: 40, notes: "Five sets since CAT 2024: three of 4 questions and two of 5. Picking the two or three to solve matters more than speed." },
-  { id: "quant", name: "Quantitative Ability", questions: 22, minutes: 40, notes: "Arithmetic and algebra carry the most weight, then geometry, numbers and modern maths." },
+  {
+    id: "varc",
+    name: "Verbal Ability and Reading Comprehension",
+    questions: 24,
+    minutes: 40,
+    notes:
+      "16 RC questions over 4 passages, 8 VA. The VA mix changes each year: in CAT 2026, by coaching sites' solved papers, para jumbles, a cloze with four blanks and para summaries, with no odd sentence out.",
+  },
+  {
+    id: "dilr",
+    name: "Data Interpretation and Logical Reasoning",
+    questions: 22,
+    minutes: 40,
+    notes:
+      "Five sets since CAT 2024: three of 4 questions and two of 5. Picking the two or three to solve matters more than speed.",
+  },
+  {
+    id: "quant",
+    name: "Quantitative Ability",
+    questions: 22,
+    minutes: 40,
+    notes: "Arithmetic and algebra carry the most weight, then geometry, numbers and modern maths.",
+  },
 ];

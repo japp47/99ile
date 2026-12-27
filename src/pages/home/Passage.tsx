@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import { LinkButton } from "../../components/kit";
 import { todayIso } from "../../lib/date";
@@ -16,8 +16,18 @@ function useLeads() {
   useEffect(() => {
     if (leads) return;
     let live = true;
-    import("../../practice/leads.gen").then((m) => { leadsLoaded = m.RC_LEADS; if (live) setLeads(m.RC_LEADS); }, () => { /* the sheet still has its title and button */ });
-    return () => { live = false; };
+    import("../../practice/leads.gen").then(
+      (m) => {
+        leadsLoaded = m.RC_LEADS;
+        if (live) setLeads(m.RC_LEADS);
+      },
+      () => {
+        /* the sheet still has its title and button */
+      },
+    );
+    return () => {
+      live = false;
+    };
   }, [leads]);
   return leads;
 }
@@ -32,8 +42,12 @@ function LeadPlaceholder({ chars }: { chars: number }) {
   const turn = "xxxxxxx ".repeat(Math.max(1, Math.round(turnChars / 8))).trim();
   return (
     <p className="measure text-reading" aria-hidden>
-      <span className="line-clamp-4 animate-pulse rounded-sm bg-muted text-transparent [box-decoration-break:clone] [-webkit-box-decoration-break:clone] motion-reduce:animate-none">{body}</span>
-      <span className="block animate-pulse rounded-sm bg-muted text-transparent [box-decoration-break:clone] [-webkit-box-decoration-break:clone] motion-reduce:animate-none">{turn}</span>
+      <span className="line-clamp-4 animate-pulse rounded-sm bg-muted text-transparent [box-decoration-break:clone] [-webkit-box-decoration-break:clone] motion-reduce:animate-none">
+        {body}
+      </span>
+      <span className="block animate-pulse rounded-sm bg-muted text-transparent [box-decoration-break:clone] [-webkit-box-decoration-break:clone] motion-reduce:animate-none">
+        {turn}
+      </span>
     </p>
   );
 }
@@ -51,18 +65,46 @@ export function TodaysPassage({ className, level: H = "h2" }: { className?: stri
   const tried = state.rcAttempts.filter((a) => a.set === rc.id && a.d === t).pop();
   const to = tried ? `/practice/rc/${rc.id}?review=${tried.id}` : `/practice/rc/${rc.id}`;
   return (
-    <article aria-labelledby="todays-passage" className={cn("flex min-w-0 flex-col gap-5 rounded-xl bg-card px-6 py-7 sm:px-9 sm:py-9", className)}>
-      <H id="todays-passage" className="font-serif text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] leading-tight font-semibold tracking-[-0.01em]">
-        <Link to={to} className="hover:text-primary">{rc.title}</Link>
+    <article
+      aria-labelledby="todays-passage"
+      className={cn("flex min-w-0 flex-col gap-5 rounded-xl bg-card px-6 py-7 sm:px-9 sm:py-9", className)}
+    >
+      <H
+        id="todays-passage"
+        className="font-serif text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] leading-tight font-semibold tracking-[-0.01em]"
+      >
+        <Link to={to} className="hover:text-primary">
+          {rc.title}
+        </Link>
       </H>
-      {leads
-        ? body && <p className="measure text-reading"><span className="line-clamp-4">{body}</span>{turn && <span className="block"><mark className="hl text-inherit">{turn}</mark></span>}</p>
-        : <LeadPlaceholder chars={rc.lead} />}
+      {leads ? (
+        body && (
+          <p className="measure text-reading">
+            <span className="line-clamp-4">{body}</span>
+            {turn && (
+              <span className="block">
+                <mark className="hl text-inherit">{turn}</mark>
+              </span>
+            )}
+          </p>
+        )
+      ) : (
+        <LeadPlaceholder chars={rc.lead} />
+      )}
       <p className="text-base text-muted-foreground">
-        Today's RC: {genreIn(rc.genre)}, {rc.difficulty}, {rc.words} words and {rc.questions} questions, about 7 minutes. The same passage for everyone today, and a new one tomorrow.
+        Today's RC: {genreIn(rc.genre)}, {rc.difficulty}, {rc.words} words and {rc.questions} questions, about 7
+        minutes. The same passage for everyone today, and a new one tomorrow.
       </p>
-      {tried && <p className="text-base text-success">Done today: {tried.c} of {rc.questions} correct.</p>}
-      <div><LinkButton to={to} size="lg" variant="secondary">{tried ? "Review your answers" : "Start the passage"}</LinkButton></div>
+      {tried && (
+        <p className="text-base text-success">
+          Done today: {tried.c} of {rc.questions} correct.
+        </p>
+      )}
+      <div>
+        <LinkButton to={to} size="lg" variant="secondary">
+          {tried ? "Review your answers" : "Start the passage"}
+        </LinkButton>
+      </div>
     </article>
   );
 }

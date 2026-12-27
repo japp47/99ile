@@ -12,10 +12,25 @@ export function Rows({ children }: { children: ReactNode }) {
 }
 
 /** The rest of a list, behind one button in a student's first days (practice/streak.ts, isNewcomer); after that, simply there. */
-export function Rest({ fold, label, row, children }: { fold: boolean; label: string; /** Inside Rows: the button is a row of the sheet. */ row?: boolean; children: ReactNode }) {
+export function Rest({
+  fold,
+  label,
+  row,
+  children,
+}: {
+  fold: boolean;
+  label: string;
+  /** Inside Rows: the button is a row of the sheet. */ row?: boolean;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   if (!fold || open) return <>{children}</>;
-  const button = <Button variant="ghost" className="-ml-4 self-start" aria-expanded={false} onClick={() => setOpen(true)}>{label}<ChevronDown aria-hidden /></Button>;
+  const button = (
+    <Button variant="ghost" className="-ml-4 self-start" aria-expanded={false} onClick={() => setOpen(true)}>
+      {label}
+      <ChevronDown aria-hidden />
+    </Button>
+  );
   return row ? <li className="bg-card px-5 py-2.5 sm:px-6">{button}</li> : button;
 }
 
@@ -24,9 +39,27 @@ export function Rest({ fold, label, row, children }: { fold: boolean; label: str
  * highlighter. On a phone the action drops below the text, except in `side` rows, whose text is short and whose action
  * is one small button.
  */
-export function Row({ title, children, action, next, side }: { title: ReactNode; children?: ReactNode; action: ReactNode; next?: boolean; side?: boolean }) {
+export function Row({
+  title,
+  children,
+  action,
+  next,
+  side,
+}: {
+  title: ReactNode;
+  children?: ReactNode;
+  action: ReactNode;
+  next?: boolean;
+  side?: boolean;
+}) {
   return (
-    <li className={cn("relative grid gap-y-3 bg-card px-5 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-8 sm:px-6", side && "grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4", next && "before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-highlight")}>
+    <li
+      className={cn(
+        "relative grid gap-y-3 bg-card px-5 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-8 sm:px-6",
+        side && "grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4",
+        next && "before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-highlight",
+      )}
+    >
       <div className="flex min-w-0 flex-col gap-1">
         <h3 className="text-heading font-semibold">{title}</h3>
         {children && <div className="measure flex flex-col gap-1 text-base text-muted-foreground">{children}</div>}
@@ -40,13 +73,28 @@ export function Row({ title, children, action, next, side }: { title: ReactNode;
 export function PaperRow({ children }: { children: ReactNode }) {
   const [paper, setPaper] = useState(PAPER_PDFS[0][1]);
   return (
-    <Row title="Real CAT papers"
-      action={<>
-        <NativeSelect aria-label="Past paper" value={paper} onChange={(e) => setPaper(e.target.value)} className="w-auto">
-          {PAPER_PDFS.map(([n, u]) => <option key={u} value={u}>{n}</option>)}
-        </NativeSelect>
-        <LinkButton to={paper} variant="secondary" arrow>Download PDF</LinkButton>
-      </>}>
+    <Row
+      title="Real CAT papers"
+      action={
+        <>
+          <NativeSelect
+            aria-label="Past paper"
+            value={paper}
+            onChange={(e) => setPaper(e.target.value)}
+            className="w-auto"
+          >
+            {PAPER_PDFS.map(([n, u]) => (
+              <option key={u} value={u}>
+                {n}
+              </option>
+            ))}
+          </NativeSelect>
+          <LinkButton to={paper} variant="secondary" arrow>
+            Download PDF
+          </LinkButton>
+        </>
+      }
+    >
       {children}
     </Row>
   );

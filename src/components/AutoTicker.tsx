@@ -11,6 +11,8 @@ export function AutoTicker() {
   const { state, update } = useStore();
   const today = todayIso();
   const due = useMemo(() => autoTicks(state, today).length, [state, today]);
-  useEffect(() => { if (due) update((st) => applyAutoTicks(st, today)); }, [due, today, update]);
+  useEffect(() => {
+    if (due) update((st) => applyAutoTicks(st, today));
+  }, [due, today, update]);
   return null;
 }

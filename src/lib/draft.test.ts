@@ -1,5 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { addAway, AWAY_MS, comeBack, DRAFT_TTL, dropCleared, peekCleared, pruneDrafts, readDraftAt, writeDraft } from "./draft";
+import {
+  addAway,
+  AWAY_MS,
+  comeBack,
+  DRAFT_TTL,
+  dropCleared,
+  peekCleared,
+  pruneDrafts,
+  readDraftAt,
+  within,
+  writeDraft,
+} from "./draft";
+
+describe("a saved place in a set", () => {
+  it("comes back inside the set, whatever was kept", () => {
+    expect(within(2, 4)).toBe(2);
+    expect(within(9, 4)).toBe(3);
+    expect(within(-1, 4)).toBe(0);
+    for (const bad of [undefined, null, "x", NaN, {}]) expect(within(bad, 4)).toBe(0);
+  });
+});
 
 describe("pruneDrafts", () => {
   it("keeps drafts younger than a day and drops older ones", () => {
@@ -22,11 +42,22 @@ describe("Coming back to a set (D83)", () => {
   let store: Map<string, string>;
   beforeEach(() => {
     store = new Map();
-    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } });
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    });
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-05T10:00:00"));
   });
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it("carries on up to 30 minutes away and asks after that", () => {
     const at = Date.now();

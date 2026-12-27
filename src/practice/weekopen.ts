@@ -16,7 +16,8 @@ export function reviewWeek(today: string, hour: number): string | null {
 }
 
 /** The review of a week, if one was saved or dismissed. */
-export const reviewOf = (st: AppState, monday: string): WeekReview | undefined => st.weekReviews.find((r) => r.id === monday);
+export const reviewOf = (st: AppState, monday: string): WeekReview | undefined =>
+  st.weekReviews.find((r) => r.id === monday);
 
 /**
  * The week whose review is waiting for this student, or null: the review is open, not yet saved or put aside, and

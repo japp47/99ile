@@ -27,6 +27,11 @@ const (
 	MaxBody     = 32 << 10 // bytes
 	KeepDays    = 7        // a batch older than this (kept offline) is dropped
 	maxQuestion = 10       // questions in one set
+
+	// The counter is open to anyone, so a day takes only so many different rows: far more than the site can send
+	// (about 400 names), far fewer than would fill the database. Rows already there keep counting.
+	MaxDayNames = 2000
+	MaxDaySets  = 10000
 )
 
 // IST is the day the counts belong to: students are in India.
@@ -199,7 +204,9 @@ func Postgres(db *pgxpool.Pool) Store {
 			}
 			if _, err := tx.Exec(ctx, `insert into usage.counts (day, kind, name, n)
 				select $1::date, k, nm, c from unnest($2::text[], $3::text[], $4::int[]) as t(k, nm, c)
-				on conflict (day, kind, name) do update set n = usage.counts.n + excluded.n`, b.Day, kinds, names, ns); err != nil {
+				where (select count(*) from usage.counts u where u.day = $1::date) < $5
+					or exists (select 1 from usage.counts u where u.day = $1::date and u.kind = t.k and u.name = t.nm)
+				on conflict (day, kind, name) do update set n = usage.counts.n + excluded.n`, b.Day, kinds, names, ns, MaxDayNames); err != nil {
 				return err
 			}
 		}
@@ -212,9 +219,11 @@ func Postgres(db *pgxpool.Pool) Store {
 			}
 			if _, err := tx.Exec(ctx, `insert into usage.set_times (day, set_id, version, minute, attempts, correct, questions)
 				select $1::date, s, v, m, a, c, q from unnest($2::text[], $3::text[], $4::int[], $5::int[], $6::int[], $7::int[]) as t(s, v, m, a, c, q)
+				where (select count(*) from usage.set_times u where u.day = $1::date) < $8
+					or exists (select 1 from usage.set_times u where u.day = $1::date and u.set_id = t.s and u.version = t.v and u.minute = t.m)
 				on conflict (day, set_id, version, minute) do update set attempts = usage.set_times.attempts + excluded.attempts,
 					correct = usage.set_times.correct + excluded.correct, questions = usage.set_times.questions + excluded.questions`,
-				b.Day, ids, vs, mins, atts, cs, qs); err != nil {
+				b.Day, ids, vs, mins, atts, cs, qs, MaxDaySets); err != nil {
 				return err
 			}
 		}

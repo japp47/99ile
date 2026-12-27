@@ -28,8 +28,18 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 await build({
-  entryPoints: { background: join(here, "src/background.ts"), panel: join(here, "src/panel.ts"), reader: join(here, "src/reader.ts"), select: join(here, "src/select.ts") },
-  outdir: out, bundle: true, format: "iife", target: "chrome116", minify: false, legalComments: "inline",
+  entryPoints: {
+    background: join(here, "src/background.ts"),
+    panel: join(here, "src/panel.ts"),
+    reader: join(here, "src/reader.ts"),
+    select: join(here, "src/select.ts"),
+  },
+  outdir: out,
+  bundle: true,
+  format: "iife",
+  target: "chrome116",
+  minify: false,
+  legalComments: "inline",
   define: {
     __SITE__: JSON.stringify(site),
     __LOGO__: JSON.stringify(readFileSync(join(here, "..", "public/favicon.svg"), "utf8").trim()),
@@ -42,7 +52,8 @@ const manifest = {
   name: "99ile: CAT RC practice from any article",
   short_name: "99ile",
   version: pkg.version.replace(/[^0-9.]/g, "") || "0.1.0",
-  description: "Turn the essay or editorial you are reading into a free CAT-style RC set, answered in a panel beside it.",
+  description:
+    "Turn the essay or editorial you are reading into a free CAT-style RC set, answered in a panel beside it.",
   ...(store ? {} : { key: readFileSync(join(here, "key.txt"), "utf8").trim() }),
   minimum_chrome_version: "116",
   permissions: ["activeTab", "scripting", "contextMenus", "sidePanel", "storage"],
@@ -50,7 +61,10 @@ const manifest = {
   // Only if the student switches on "Add to RC set" as they select (D112): Chrome asks then, never at install.
   optional_host_permissions: ["<all_urls>"],
   background: { service_worker: "background.js" },
-  action: { default_title: "Make an RC set from this page", default_icon: { 16: "icon-48.png", 32: "icon-48.png", 48: "icon-48.png" } },
+  action: {
+    default_title: "Make an RC set from this page",
+    default_icon: { 16: "icon-48.png", 32: "icon-48.png", 48: "icon-48.png" },
+  },
   icons: { 48: "icon-48.png", 128: "icon-128.png" },
   side_panel: { default_path: "panel.html" },
   commands: { "make-set": { suggested_key: { default: "Alt+Shift+R" }, description: "Make an RC set from this page" } },

@@ -26,7 +26,10 @@ export const PAPER_PDFS: Link[] = [
   ["CAT 2018 Slot 2", U + "2019/04/CAT-2018-question-paper-with-Solution-SLOT-2-Bodhee-Prep.pdf"],
   ["CAT 2017 Slot 1", U + "2021/01/CAT-2017-Question-Paper-with-Solution-SLOT-1.pdf"],
   ["CAT 2017 Slot 2", U + "2021/01/CAT-2017-Question-Paper-with-Solution-SLOT-2.pdf"],
-  ...["2008", "2007", "2006", "2005", "2004"].map((y): Link => ["CAT " + y, U + "2021/01/CAT-" + y + "-Question-Paper-with-Solution.pdf"]),
+  ...["2008", "2007", "2006", "2005", "2004"].map((y): Link => [
+    "CAT " + y,
+    U + "2021/01/CAT-" + y + "-Question-Paper-with-Solution.pdf",
+  ]),
   ["CAT 2003 Paper R", U + "2021/01/CAT-2003-R-Question-Paper-with-Solution.pdf"],
   ["CAT 2003 Paper L", U + "2021/01/CAT-2003-L-Question-Paper-with-Solution.pdf"],
   ...Array.from({ length: 12 }, (_, i): Link => {

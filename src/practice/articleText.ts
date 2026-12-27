@@ -9,11 +9,21 @@ import { words } from "./types";
 
 /** Lines that are page furniture, not the article: ads, related links, share buttons, captions, credits. */
 const JUNK = [
-  /^advertisement$/i, /^(sponsored|promoted)( content)?$/i, /^also read\b/i, /^read (more|also)\b/i, /^(related|recommended)( stories| articles)?:?$/i,
-  /^(share|tweet|whatsapp|copy link|facebook|twitter|linkedin|telegram|email)( this| article)?$/i, /^(subscribe|sign up|log ?in|sign in)\b/i,
-  /^(photo|image|file photo|representational image|picture)\b.*(credit|courtesy|getty|reuters|pti|ani|afp)?/i, /^(credit|courtesy|source):/i,
-  /^(updated|published|posted)( on)?:?\s/i, /^\d{1,2}:\d{2}\s?(am|pm)?\s?(ist)?$/i, /^(by|written by)\s[\w .'-]{2,40}$/i,
-  /^(listen to this article|\d+ min(ute)?s? read)$/i, /^(comments?|\d+ comments?)$/i, /^(follow us|download the app)\b/i,
+  /^advertisement$/i,
+  /^(sponsored|promoted)( content)?$/i,
+  /^also read\b/i,
+  /^read (more|also)\b/i,
+  /^(related|recommended)( stories| articles)?:?$/i,
+  /^(share|tweet|whatsapp|copy link|facebook|twitter|linkedin|telegram|email)( this| article)?$/i,
+  /^(subscribe|sign up|log ?in|sign in)\b/i,
+  /^(photo|image|file photo|representational image|picture)\b.*(credit|courtesy|getty|reuters|pti|ani|afp)?/i,
+  /^(credit|courtesy|source):/i,
+  /^(updated|published|posted)( on)?:?\s/i,
+  /^\d{1,2}:\d{2}\s?(am|pm)?\s?(ist)?$/i,
+  /^(by|written by)\s[\w .'-]{2,40}$/i,
+  /^(listen to this article|\d+ min(ute)?s? read)$/i,
+  /^(comments?|\d+ comments?)$/i,
+  /^(follow us|download the app)\b/i,
 ];
 
 const isJunk = (line: string) => JUNK.some((re) => re.test(line)) || (words(line) <= 3 && !/[.?!]$/.test(line));
@@ -23,10 +33,16 @@ const isJunk = (line: string) => JUNK.some((re) => re.test(line)) || (words(line
  * (PDFs and some sites break every line). Page furniture and very short fragments without a full stop are dropped.
  */
 export function cleanArticle(raw: string): string[] {
-  const blocks = raw.replace(/\r\n?/g, "\n").replace(/ /g, " ").split(/\n\s*\n/);
+  const blocks = raw
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .split(/\n\s*\n/);
   const out: string[] = [];
   for (const block of blocks) {
-    const lines = block.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l && !isJunk(l));
+    const lines = block
+      .split("\n")
+      .map((l) => l.replace(/\s+/g, " ").trim())
+      .filter((l) => l && !isJunk(l));
     if (!lines.length) continue;
     // A line ending mid-sentence continues on the next; a hyphen at a line's end joins the word.
     const joined = lines.reduce((acc, l) => (acc ? (acc.endsWith("-") ? acc.slice(0, -1) + l : acc + " " + l) : l), "");
@@ -36,7 +52,8 @@ export function cleanArticle(raw: string): string[] {
 }
 
 /** Words that mark an argument: claims, contrasts, hedges and conclusions. CAT passages are thick with them. */
-const MARKERS = /\b(however|yet|but|although|though|whereas|nevertheless|nonetheless|argue[sd]?|claims?|suggests?|implies|therefore|thus|hence|because|unless|may|might|perhaps|arguably|rather|instead|indeed|so that|it follows|on the other hand|critics?|contrary)\b/i;
+const MARKERS =
+  /\b(however|yet|but|although|though|whereas|nevertheless|nonetheless|argue[sd]?|claims?|suggests?|implies|therefore|thus|hence|because|unless|may|might|perhaps|arguably|rather|instead|indeed|so that|it follows|on the other hand|critics?|contrary)\b/i;
 
 export interface Fit {
   words: number;
@@ -51,7 +68,10 @@ export interface Fit {
   line: string;
 }
 
-export const MIN_WORDS = 350, MAX_WORDS = 1200;
+/** The server's limits (server/internal/ai/article.go), held together by server/cmd/api/contract_test.go. */
+export const MIN_WORDS = 350,
+  MAX_WORDS = 1200,
+  MAX_PARAS = 12;
 
 /** Whether the chosen paragraphs read like a CAT passage: length, argument markers, sentence length. */
 export function fitCheck(paras: string[]): Fit {
@@ -80,7 +100,8 @@ export function fitCheck(paras: string[]): Fit {
 /** The run of whole paragraphs nearest 600 to 900 words, from the start: the part a CAT passage would be. */
 export function chooseWindow(paras: string[]): [number, number] {
   const w = paras.map(words);
-  let best: [number, number] = [0, paras.length - 1], bestScore = Infinity;
+  let best: [number, number] = [0, paras.length - 1],
+    bestScore = Infinity;
   for (let i = 0; i < paras.length; i++) {
     let sum = 0;
     for (let j = i; j < paras.length; j++) {
@@ -89,10 +110,28 @@ export function chooseWindow(paras: string[]): [number, number] {
       // Closest to 750 words, ties to the earliest start: openings carry the claim.
       const score = sum < 600 ? 600 - sum : sum > 900 ? sum - 900 : 0;
       const tie = score * 1000 + i;
-      if (tie < bestScore) { bestScore = tie; best = [i, j]; }
+      if (tie < bestScore) {
+        bestScore = tie;
+        best = [i, j];
+      }
     }
   }
   return best;
+}
+
+/**
+ * The chosen paragraphs as one passage of at most twelve, the most the server takes. A news page has twice as many
+ * short ones, so the two neighbours that are shortest together become one, until it fits.
+ */
+export function asPassage(paras: string[]): string[] {
+  const out = [...paras];
+  while (out.length > MAX_PARAS) {
+    const w = out.map(words);
+    let at = 0;
+    for (let i = 1; i < out.length - 1; i++) if (w[i] + w[i + 1] < w[at] + w[at + 1]) at = i;
+    out.splice(at, 2, out[at] + " " + out[at + 1]);
+  }
+  return out;
 }
 
 /** The chosen paragraphs, each cut into sentences by the rule the passage taps use, as the server wants them. */
@@ -100,7 +139,12 @@ export const toSentences = (paras: string[]) => paras.map(sentences);
 
 /** A link is kept only as an http(s) address, so a "javascript:" link can never run when it is shown. */
 export function safeLink(s: string): string {
-  try { const u = new URL(s.trim()); return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""; } catch { return ""; }
+  try {
+    const u = new URL(s.trim());
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
+  } catch {
+    return "";
+  }
 }
 
 /**
@@ -108,16 +152,31 @@ export function safeLink(s: string): string {
  * stop at the end) and not page furniture. Code, not AI: a headline is right there in the text.
  */
 export function headline(raw: string): string {
-  const first = raw.replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+/g, " ").trim()).find((l) => l) ?? "";
+  const first =
+    raw
+      .replace(/\r\n?/g, "\n")
+      .split("\n")
+      .map((l) => l.replace(/\s+/g, " ").trim())
+      .find((l) => l) ?? "";
   const n = words(first);
   return n >= 2 && n <= 16 && !/[.!:;,]$/.test(first) && !isJunk(first) && first.length <= 200 ? first : "";
 }
 
 /** A site's name from its link, for the source line when the student did not give one: "aeon.co". */
 export function siteOf(link: string): string {
-  try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return ""; }
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
 }
 
 /** How an article came in, for the student's list: pasted, a file, the extension or a share. */
 export type ArticleOrigin = "paste" | "pdf" | "txt" | "extension" | "share";
-export const ORIGIN_LABEL: Record<ArticleOrigin, string> = { paste: "Pasted", pdf: "From a PDF", txt: "From a text file", extension: "From the extension", share: "Shared" };
+export const ORIGIN_LABEL: Record<ArticleOrigin, string> = {
+  paste: "Pasted",
+  pdf: "From a PDF",
+  txt: "From a text file",
+  extension: "From the extension",
+  share: "Shared",
+};

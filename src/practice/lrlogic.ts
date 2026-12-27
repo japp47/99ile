@@ -37,7 +37,11 @@ export type Expr =
  * "toward" the reader; a table's people face "in" (left is the next seat clockwise seen from above, as the set
  * pictures number them) or "out".
  */
-export interface Board { layout: "row" | "circle"; n: number; facing?: "same" | "toward" | "in" | "out" }
+export interface Board {
+  layout: "row" | "circle";
+  n: number;
+  facing?: "same" | "toward" | "in" | "out";
+}
 
 /** Seat of each ref, 0-based. */
 export type Pos = (r: Ref) => number;
@@ -66,14 +70,16 @@ export function holds(e: Expr, pos: Pos, b: Board): boolean {
   if ("next" in e) return apart(b, pos(e.next[0]), pos(e.next[1])) === 1;
   if ("opp" in e) return b.layout === "circle" && b.n % 2 === 0 && apart(b, pos(e.opp[0]), pos(e.opp[1])) === b.n / 2;
   if ("gap" in e) {
-    const x = pos(e.gap[0]), y = pos(e.gap[1]);
+    const x = pos(e.gap[0]),
+      y = pos(e.gap[1]);
     if (x === y) return false;
     const g = apart(b, x, y) - 1;
     return e.cmp === "ge" ? g >= e.n : e.cmp === "le" ? g <= e.n : g === e.n;
   }
   if ("same" in e) return pos(e.same[0]) === pos(e.same[1]);
   if ("between" in e) {
-    const x = pos(e.between), [p, q] = [pos(e.of[0]), pos(e.of[1])];
+    const x = pos(e.between),
+      [p, q] = [pos(e.of[0]), pos(e.of[1])];
     return x > Math.min(p, q) && x < Math.max(p, q);
   }
   if ("within" in e) {
@@ -90,23 +96,34 @@ export function holds(e: Expr, pos: Pos, b: Board): boolean {
 /** The refs a clue names, in the order it names them. */
 export function refsOf(e: Expr): Ref[] {
   const out: Ref[] = [];
-  const add = (r: Ref) => { if (!out.includes(r)) out.push(r); };
+  const add = (r: Ref) => {
+    if (!out.includes(r)) out.push(r);
+  };
   const walk = (x: Expr) => {
     if ("at" in x) add(x.at);
     else if ("end" in x) add(x.end);
-    else if ("left" in x) { add(x.left); add(x.of); }
-    else if ("right" in x) { add(x.right); add(x.of); }
-    else if ("next" in x) x.next.forEach(add);
+    else if ("left" in x) {
+      add(x.left);
+      add(x.of);
+    } else if ("right" in x) {
+      add(x.right);
+      add(x.of);
+    } else if ("next" in x) x.next.forEach(add);
     else if ("opp" in x) x.opp.forEach(add);
     else if ("gap" in x) x.gap.forEach(add);
     else if ("same" in x) x.same.forEach(add);
-    else if ("between" in x) { add(x.between); x.of.forEach(add); }
-    else if ("within" in x) add(x.within);
+    else if ("between" in x) {
+      add(x.between);
+      x.of.forEach(add);
+    } else if ("within" in x) add(x.within);
     else if ("not" in x) walk(x.not);
     else if ("and" in x) x.and.forEach(walk);
     else if ("or" in x) x.or.forEach(walk);
     else if ("xor" in x) x.xor.forEach(walk);
-    else { walk(x.if); walk(x.then); }
+    else {
+      walk(x.if);
+      walk(x.then);
+    }
   };
   walk(e);
   return out;
@@ -114,17 +131,30 @@ export function refsOf(e: Expr): Ref[] {
 
 /** Whether a clue pins a seat number, so turning a round table would change it. */
 export const absolute = (e: Expr): boolean =>
-  "at" in e || "within" in e || ("not" in e && absolute(e.not)) || ("and" in e && e.and.some(absolute)) || ("or" in e && e.or.some(absolute))
-  || ("xor" in e && e.xor.some(absolute)) || ("if" in e && (absolute(e.if) || absolute(e.then)));
+  "at" in e ||
+  "within" in e ||
+  ("not" in e && absolute(e.not)) ||
+  ("and" in e && e.and.some(absolute)) ||
+  ("or" in e && e.or.some(absolute)) ||
+  ("xor" in e && e.xor.some(absolute)) ||
+  ("if" in e && (absolute(e.if) || absolute(e.then)));
 
 // ---------------------------------------------------------------------------------------------------------------
 // Seating models and the solver
 
 /** One group of things that each take a different seat: the people first, then each attribute's values. */
-export interface Group { name: string; values: Ref[] }
+export interface Group {
+  name: string;
+  values: Ref[];
+}
 
 /** A seating set as code: its board, its groups and each clue in order (clue 1 is clues[0]). */
-export interface LrModel { set: string; board: Board; groups: Group[]; clues: Expr[] }
+export interface LrModel {
+  set: string;
+  board: Board;
+  groups: Group[];
+  clues: Expr[];
+}
 
 /** A seating: the seat (0-based) of every ref placed. */
 export type Seating = Map<Ref, number>;
@@ -150,7 +180,14 @@ export function seatCsp(board: Board, groupOf: Map<Ref, number>, refs: Ref[], cl
 }
 
 /** Counts (and, with `leaf`, lists) the seatings of `refs` that fit the clues, up to `cap`. */
-function walk(board: Board, groupOf: Map<Ref, number>, refs: Ref[], clues: Expr[], cap: number, leaf?: (at: Seating) => void): number {
+function walk(
+  board: Board,
+  groupOf: Map<Ref, number>,
+  refs: Ref[],
+  clues: Expr[],
+  cap: number,
+  leaf?: (at: Seating) => void,
+): number {
   return search(seatCsp(board, groupOf, refs, clues), cap, leaf ? (c) => leaf(c as Seating) : undefined);
 }
 
@@ -192,7 +229,12 @@ export function openCases(m: LrModel, picked: number[]): number {
 /** A seating as rows: for each seat, its value in each group (or "" when that group has nobody there). */
 export function seatRows(m: LrModel, s: Seating): string[][] {
   const rows = Array.from({ length: m.board.n }, () => m.groups.map(() => ""));
-  m.groups.forEach((g, gi) => g.values.forEach((v) => { const k = s.get(v); if (k !== undefined) rows[k][gi] = v; }));
+  m.groups.forEach((g, gi) =>
+    g.values.forEach((v) => {
+      const k = s.get(v);
+      if (k !== undefined) rows[k][gi] = v;
+    }),
+  );
   return rows;
 }
 
@@ -206,10 +248,6 @@ export function settle(m: LrModel, s: Seating): Seating {
 
 /** must, could or cannot: in every case, in some, in none (F84). */
 export type Bin = "must" | "could" | "cannot";
-export function binOf(e: Expr, cases: Seating[], b: Board): Bin {
-  const n = cases.filter((s) => holds(e, (r) => s.get(r)!, b)).length;
-  return n === cases.length ? "must" : n ? "could" : "cannot";
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The clue translator (F83)
@@ -239,40 +277,112 @@ export const ruledOut = (r: Rule): World[] => WORLDS.filter((_, i) => !TABLE[r][
  * the changed clue allows and, when the student's answer matches it, says which misreading it was.
  */
 export type Misread =
-  | "reversed" | "one-way" | "unless-not-both" | "exclusive" | "inclusive" | "neither" | "not-both"
-  | "swapped" | "somewhere" | "immediately" | "seats-for-people" | "people-for-seats" | "at-least" | "at-most" | "exactly"
-  | "either-side" | "inclusive-ends" | "next-to-one";
+  | "reversed"
+  | "one-way"
+  | "unless-not-both"
+  | "exclusive"
+  | "inclusive"
+  | "neither"
+  | "not-both"
+  | "swapped"
+  | "somewhere"
+  | "immediately"
+  | "seats-for-people"
+  | "people-for-seats"
+  | "at-least"
+  | "at-most"
+  | "exactly"
+  | "either-side"
+  | "inclusive-ends"
+  | "next-to-one";
 
 export const MISREAD: Record<Misread, { h: string; fix: string }> = {
-  reversed: { h: "Read backwards", fix: "\"P only if Q\" means if P, then Q. It says nothing about Q without P. Reversing the arrow, or negating both sides, is the classic slip." },
-  "one-way": { h: "Read one way only", fix: "\"If and only if\" runs both ways: each needs the other, so either one alone is ruled out." },
-  "unless-not-both": { h: "Read \"unless\" as \"not both\"", fix: "\"P unless Q\" means if not Q, then P. It rules out only neither; both together is still allowed." },
-  exclusive: { h: "Added \"but not both\"", fix: "\"Either P or Q\" alone allows both. Only \"but not both\" rules that out." },
-  inclusive: { h: "Dropped \"but not both\"", fix: "\"But not both\" rules out the case where both happen, as well as neither." },
-  neither: { h: "Read \"not both\" as \"neither\"", fix: "\"Not both\" rules out only the two together; one without the other, or neither, is fine." },
-  "not-both": { h: "Read \"neither\" as \"not both\"", fix: "\"Neither P nor Q\" rules out each of them: only the case where neither happens is left." },
-  swapped: { h: "Left and right swapped", fix: "Left and right are the person's own. Facing the centre of a table, or facing you, their left is not your left." },
-  somewhere: { h: "Read \"immediately\" as \"somewhere\"", fix: "\"Immediately\" means the very next seat, nothing between." },
-  immediately: { h: "Read \"somewhere\" as \"immediately\"", fix: "\"To the left of\" on its own means anywhere on that side, not only the next seat." },
-  "seats-for-people": { h: "Counted the seats, not the people between", fix: "\"Two people between\" means two seats in the middle, so the two are three seats apart." },
-  "people-for-seats": { h: "Counted the people, not the seats", fix: "\"Second to the left\" is two seats along, with one person between, not two." },
-  "at-least": { h: "Read \"exactly\" as \"at least\"", fix: "\"Exactly\" fixes the number. More is not allowed." },
-  "at-most": { h: "Read \"exactly\" as \"at most\"", fix: "\"Exactly\" fixes the number. Fewer is not allowed." },
-  exactly: { h: "Read \"at least\" or \"at most\" as \"exactly\"", fix: "\"At least two\" also allows three or more; \"at most two\" also allows one or none." },
-  "either-side": { h: "Forgot which side", fix: "The clue names a side. The same distance on the other side does not fit." },
-  "inclusive-ends": { h: "Counted the end seats", fix: "\"Between seats 2 and 6\" means seats 3, 4 and 5: the two named seats are the edges, not part of it." },
-  "next-to-one": { h: "Read \"between\" as \"next to\"", fix: "Between two people means somewhere on the stretch from one to the other, not beside one of them." },
+  reversed: {
+    h: "Read backwards",
+    fix: '"P only if Q" means if P, then Q. It says nothing about Q without P. Reversing the arrow, or negating both sides, is the classic slip.',
+  },
+  "one-way": {
+    h: "Read one way only",
+    fix: '"If and only if" runs both ways: each needs the other, so either one alone is ruled out.',
+  },
+  "unless-not-both": {
+    h: 'Read "unless" as "not both"',
+    fix: '"P unless Q" means if not Q, then P. It rules out only neither; both together is still allowed.',
+  },
+  exclusive: {
+    h: 'Added "but not both"',
+    fix: '"Either P or Q" alone allows both. Only "but not both" rules that out.',
+  },
+  inclusive: {
+    h: 'Dropped "but not both"',
+    fix: '"But not both" rules out the case where both happen, as well as neither.',
+  },
+  neither: {
+    h: 'Read "not both" as "neither"',
+    fix: '"Not both" rules out only the two together; one without the other, or neither, is fine.',
+  },
+  "not-both": {
+    h: 'Read "neither" as "not both"',
+    fix: '"Neither P nor Q" rules out each of them: only the case where neither happens is left.',
+  },
+  swapped: {
+    h: "Left and right swapped",
+    fix: "Left and right are the person's own. Facing the centre of a table, or facing you, their left is not your left.",
+  },
+  somewhere: {
+    h: 'Read "immediately" as "somewhere"',
+    fix: '"Immediately" means the very next seat, nothing between.',
+  },
+  immediately: {
+    h: 'Read "somewhere" as "immediately"',
+    fix: '"To the left of" on its own means anywhere on that side, not only the next seat.',
+  },
+  "seats-for-people": {
+    h: "Counted the seats, not the people between",
+    fix: '"Two people between" means two seats in the middle, so the two are three seats apart.',
+  },
+  "people-for-seats": {
+    h: "Counted the people, not the seats",
+    fix: '"Second to the left" is two seats along, with one person between, not two.',
+  },
+  "at-least": { h: 'Read "exactly" as "at least"', fix: '"Exactly" fixes the number. More is not allowed.' },
+  "at-most": { h: 'Read "exactly" as "at most"', fix: '"Exactly" fixes the number. Fewer is not allowed.' },
+  exactly: {
+    h: 'Read "at least" or "at most" as "exactly"',
+    fix: '"At least two" also allows three or more; "at most two" also allows one or none.',
+  },
+  "either-side": {
+    h: "Forgot which side",
+    fix: "The clue names a side. The same distance on the other side does not fit.",
+  },
+  "inclusive-ends": {
+    h: "Counted the end seats",
+    fix: '"Between seats 2 and 6" means seats 3, 4 and 5: the two named seats are the edges, not part of it.',
+  },
+  "next-to-one": {
+    h: 'Read "between" as "next to"',
+    fix: "Between two people means somewhere on the stretch from one to the other, not beside one of them.",
+  },
 };
 
 /** What a misreading turns a rule into. */
 export const RULE_TRAPS: Record<Rule, [Misread, Rule][]> = {
   onlyif: [["reversed", "if"]],
   if: [["reversed", "onlyif"]],
-  unless: [["unless-not-both", "nand"], ["exclusive", "xor"]],
-  iff: [["one-way", "onlyif"], ["one-way", "if"]],
+  unless: [
+    ["unless-not-both", "nand"],
+    ["exclusive", "xor"],
+  ],
+  iff: [
+    ["one-way", "onlyif"],
+    ["one-way", "if"],
+  ],
   or: [["exclusive", "xor"]],
   xor: [["inclusive", "or"]],
-  nand: [["neither", "nor"], ["exclusive", "xor"]],
+  nand: [
+    ["neither", "nor"],
+    ["exclusive", "xor"],
+  ],
   nor: [["not-both", "nand"]],
 };
 
@@ -282,7 +392,8 @@ export function misread(e: Expr, how: Misread): Expr | null {
     if ("left" in x || "right" in x) {
       const [who, of, d] = "left" in x ? [x.left, x.of, x.d ?? 1] : [x.right, x.of, x.d ?? 1];
       const dir = "left" in x ? "left" : "right";
-      const mk = (dd: Dist, flip = false): Expr => ((dir === "left") !== flip ? { left: who, of, d: dd } : { right: who, of, d: dd });
+      const mk = (dd: Dist, flip = false): Expr =>
+        (dir === "left") !== flip ? { left: who, of, d: dd } : { right: who, of, d: dd };
       if (how === "swapped") return mk(d, true);
       if (how === "somewhere" && d === 1) return mk("any");
       if (how === "immediately" && d === "any") return mk(1);
@@ -299,7 +410,8 @@ export function misread(e: Expr, how: Misread): Expr | null {
       return x;
     }
     if ("within" in x) return how === "inclusive-ends" && !x.incl ? { ...x, incl: true } : x;
-    if ("between" in x) return how === "next-to-one" ? { or: [{ next: [x.between, x.of[0]] }, { next: [x.between, x.of[1]] }] } : x;
+    if ("between" in x)
+      return how === "next-to-one" ? { or: [{ next: [x.between, x.of[0]] }, { next: [x.between, x.of[1]] }] } : x;
     if ("not" in x) return { not: map(x.not) };
     if ("and" in x) return { and: x.and.map(map) };
     if ("or" in x) return { or: x.or.map(map) };
@@ -313,21 +425,54 @@ export function misread(e: Expr, how: Misread): Expr | null {
 
 /** A clue to read, as the content file holds it (content/lrdrill/clues.json, docs/content/lr-drills.md). */
 export type ClueKind = "onlyif" | "unless" | "iff" | "either" | "count" | "immediate" | "between" | "facing";
-interface ClueBase { id: string; kind: ClueKind; text: string; why?: string; from?: string }
+interface ClueBase {
+  id: string;
+  kind: ClueKind;
+  text: string;
+  why?: string;
+  from?: string;
+}
 /** A two-part rule: the student taps the cases it rules out. np and nq are P and Q said negatively. */
-export interface RuleClue extends ClueBase { p: string; q: string; np: string; nq: string; rule: Rule }
+export interface RuleClue extends ClueBase {
+  p: string;
+  q: string;
+  np: string;
+  nq: string;
+  rule: Rule;
+}
 /** A seating clue: some people sit already; the student taps every seat `who` can take. */
-export interface SeatClue extends ClueBase { board: Board; fixed: Record<Ref, number>; who: Ref; expr: Expr; traps: Misread[] }
+export interface SeatClue extends ClueBase {
+  board: Board;
+  fixed: Record<Ref, number>;
+  who: Ref;
+  expr: Expr;
+  traps: Misread[];
+}
 export type ClueItem = RuleClue | SeatClue;
 export const isRuleClue = (c: ClueItem): c is RuleClue => "rule" in c;
 
 export const CLUE_KIND: Record<ClueKind, string> = {
-  onlyif: "Only if", unless: "Unless", iff: "If and only if", either: "Either, or, not both",
-  count: "Exactly, at least, at most", immediate: "Immediately or somewhere", between: "Between", facing: "Left and right",
+  onlyif: "Only if",
+  unless: "Unless",
+  iff: "If and only if",
+  either: "Either, or, not both",
+  count: "Exactly, at least, at most",
+  immediate: "Immediately or somewhere",
+  between: "Between",
+  facing: "Left and right",
 };
 
 /** A clue's id starts with its kind's prefix, so a run can be read by kind without loading the clues (a test checks). */
-export const CLUE_PREFIX: Record<string, ClueKind> = { oi: "onlyif", un: "unless", if: "iff", ei: "either", co: "count", im: "immediate", bw: "between", fa: "facing" };
+export const CLUE_PREFIX: Record<string, ClueKind> = {
+  oi: "onlyif",
+  un: "unless",
+  if: "iff",
+  ei: "either",
+  co: "count",
+  im: "immediate",
+  bw: "between",
+  fa: "facing",
+};
 export const kindOfClue = (id: string): ClueKind | undefined => CLUE_PREFIX[id.slice(0, id.indexOf("-"))];
 
 /**
@@ -366,10 +511,13 @@ export const answerOf = (c: ClueItem): (number | World)[] => (isRuleClue(c) ? ru
 /** Each misreading this clue tests, with what it would have the student answer. */
 export function trapsOf(c: ClueItem): { how: Misread; answer: (number | World)[] }[] {
   if (isRuleClue(c)) return RULE_TRAPS[c.rule].map(([how, r]) => ({ how, answer: ruledOut(r) }));
-  return c.traps.flatMap((how) => { const e = misread(c.expr, how); return e ? [{ how, answer: seatsFor(c, e) }] : []; });
+  return c.traps.flatMap((how) => {
+    const e = misread(c.expr, how);
+    return e ? [{ how, answer: seatsFor(c, e) }] : [];
+  });
 }
 
-const sameSet = <T,>(a: T[], b: T[]) => a.length === b.length && a.every((x) => b.includes(x));
+const sameSet = <T>(a: T[], b: T[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** Marks an answer: right, or which misreading it matches, if any. */
 export function markClue(c: ClueItem, picked: (number | World)[]): { ok: boolean; miss?: Misread } {

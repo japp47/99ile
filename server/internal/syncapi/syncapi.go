@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -346,8 +347,32 @@ func (s *Service) rejectReason(c Change) string {
 		return "bad_id"
 	case len(c.Data) > MaxData:
 		return "record_too_big"
+	case hasNUL(c):
+		return "bad_data"
 	}
 	return ""
+}
+
+// hasNUL finds the one character Postgres cannot keep in text or jsonb (it can come along in text copied from a PDF).
+// Left in, it would fail the whole push, every time. An escaped backslash before "u0000" is only those letters.
+func hasNUL(c Change) bool {
+	if strings.ContainsRune(c.ID, 0) {
+		return true
+	}
+	for rest := []byte(c.Data); ; {
+		i := bytes.Index(rest, []byte(`\u0000`))
+		if i < 0 {
+			return false
+		}
+		slashes := 0
+		for j := i; j >= 0 && rest[j] == '\\'; j-- {
+			slashes++
+		}
+		if slashes%2 == 1 {
+			return true
+		}
+		rest = rest[i+1:]
+	}
 }
 
 // allow applies the per-device rate limit.

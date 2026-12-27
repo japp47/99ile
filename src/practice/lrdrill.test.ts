@@ -4,9 +4,46 @@ import mccJson from "../../content/lrdrill/mcc.json";
 import modelsJson from "../../content/lrdrill/models.json";
 import type { LrDrillRun } from "../lib/state";
 import { LR_SETS } from "./lr";
-import { backTo, binWhy, casesOf, firstMoveSets, clueReport, isGrid, namedBy, nextDrill, firstMoveStep, fixedBy, keptBy, mccSolved, movers, moveReason, nextOf, openOf, pickClues, type AnyModel, type MccDrill } from "./lrdrill";
+import {
+  backTo,
+  binWhy,
+  casesOf,
+  firstMoveSets,
+  clueReport,
+  isGrid,
+  namedBy,
+  nextDrill,
+  firstMoveStep,
+  fixedBy,
+  keptBy,
+  mccSolved,
+  movers,
+  moveReason,
+  nextOf,
+  openOf,
+  pickClues,
+  type AnyModel,
+  type MccDrill,
+} from "./lrdrill";
 import { evalTerm, gridVars, labelOf, namesOf } from "./solver";
-import { answerOf, CLUE_KIND, groupMap, isRuleClue, kindOfClue, kindOfExpr, misread, refsOf, seatRows, settle, solve, trapsOf, type ClueItem, type ClueKind, type Expr, type LrModel } from "./lrlogic";
+import {
+  answerOf,
+  CLUE_KIND,
+  groupMap,
+  isRuleClue,
+  kindOfClue,
+  kindOfExpr,
+  misread,
+  refsOf,
+  seatRows,
+  settle,
+  solve,
+  trapsOf,
+  type ClueItem,
+  type ClueKind,
+  type Expr,
+  type LrModel,
+} from "./lrlogic";
 
 const CLUES = cluesJson as ClueItem[];
 const MODELS = modelsJson as unknown as AnyModel[];
@@ -18,7 +55,11 @@ const setOf = (id: string) => LR_SETS.find((s) => s.id === id);
 /** Every "d": "any" sits in a row, and every "opp" at a table with an even number of seats. */
 function wellFormed(e: Expr, layout: "row" | "circle"): boolean {
   let ok = true;
-  JSON.stringify(e, (k, v) => { if (k === "d" && v === "any" && layout !== "row") ok = false; if (k === "opp" && layout !== "circle") ok = false; return v; });
+  JSON.stringify(e, (k, v) => {
+    if (k === "d" && v === "any" && layout !== "row") ok = false;
+    if (k === "opp" && layout !== "circle") ok = false;
+    return v;
+  });
   return ok;
 }
 
@@ -50,7 +91,9 @@ describe("set models (D47): the solver agrees with every modelled set", () => {
           return;
         }
         // One row per seat: seat label, then one column per group, "x or y" where the set leaves it open.
-        grid.rows.forEach((g, k) => g.slice(1).forEach((cell, gi) => expect(cell.split(" or "), `${m.set} seat ${k + 1}`).toContain(rows[k][gi])));
+        grid.rows.forEach((g, k) =>
+          g.slice(1).forEach((cell, gi) => expect(cell.split(" or "), `${m.set} seat ${k + 1}`).toContain(rows[k][gi])),
+        );
       });
     });
   }
@@ -60,7 +103,9 @@ describe("the clue translator's content (F83)", () => {
   it("has ids that are unique, start with their kind's prefix, and at least ten clues of every kind the research note names", () => {
     expect(new Set(CLUES.map((c) => c.id)).size).toBe(CLUES.length);
     CLUES.forEach((c) => expect(kindOfClue(c.id), c.id).toBe(c.kind));
-    (Object.keys(CLUE_KIND) as ClueKind[]).forEach((k) => expect(CLUES.filter((c) => c.kind === k).length, k).toBeGreaterThanOrEqual(10));
+    (Object.keys(CLUE_KIND) as ClueKind[]).forEach((k) =>
+      expect(CLUES.filter((c) => c.kind === k).length, k).toBeGreaterThanOrEqual(10),
+    );
   });
   for (const c of CLUES) {
     it(`${c.id}: a right answer, and misreadings that each give a different one`, () => {
@@ -100,24 +145,33 @@ describe("grid models (D51): selection, truth-tellers and a league on the same s
       expect(set, m.set).toBeDefined();
       expect(m.clues).toHaveLength(set.clues.length);
       const known = new Set(gridVars(m).map((v) => v.name));
-      [...m.clues, ...(m.facts ?? [])].forEach((c, i) => namesOf(c, m.league).forEach((n) => expect(known.has(n), `rule ${i + 1}: ${n}`).toBe(true)));
+      [...m.clues, ...(m.facts ?? [])].forEach((c, i) =>
+        namesOf(c, m.league).forEach((n) => expect(known.has(n), `rule ${i + 1}: ${n}`).toBe(true)),
+      );
     });
     it(`${m.set}: as many cases as the set says`, () => {
       expect(casesOf(m)).toHaveLength(set.solution.cases!);
     });
   }
   it("bin-five-friends: the one case is the set's table, and without A's statement three fit (its question 3)", () => {
-    const m = GRIDS.find((x) => x.set === "bin-five-friends")!, grid = setOf(m.set)!.solution.grid!;
+    const m = GRIDS.find((x) => x.set === "bin-five-friends")!,
+      grid = setOf(m.set)!.solution.grid!;
     const [c] = casesOf(m);
     expect(grid.head.slice(1).map((p) => labelOf(m, p, c.get(p)!))).toEqual(grid.rows[0].slice(1));
     expect(casesOf(m, [1])).toHaveLength(3);
   });
   it("tour-damaged-table: wins, draws, losses and points match the set's finished table", () => {
-    const m = GRIDS.find((x) => x.set === "tour-damaged-table")!, grid = setOf(m.set)!.solution.grid!;
+    const m = GRIDS.find((x) => x.set === "tour-damaged-table")!,
+      grid = setOf(m.set)!.solution.grid!;
     const [c] = casesOf(m);
     const get = (n: string) => c.get(n)!;
     grid.rows.forEach(([team, ...cells]) => {
-      expect([{ wins: team }, { draws: team }, { losses: team }, { points: team }].map((t) => String(evalTerm(t, get, m.league))), team).toEqual(cells);
+      expect(
+        [{ wins: team }, { draws: team }, { losses: team }, { points: team }].map((t) =>
+          String(evalTerm(t, get, m.league)),
+        ),
+        team,
+      ).toEqual(cells);
     });
   });
   it("sel-project-team: the least team cost is the set's answer, and every cheapest team has B and D (its questions 2 and 3)", () => {
@@ -140,7 +194,12 @@ describe("grid models (D51): selection, truth-tellers and a league on the same s
 describe("must, could, cannot (F84)", () => {
   it("has drills with unique ids, each on a modelled set", () => {
     expect(new Set(MCC.map((d) => d.id)).size).toBe(MCC.length);
-    MCC.forEach((d) => expect(MODELS.some((m) => m.set === d.set), d.id).toBe(true));
+    MCC.forEach((d) =>
+      expect(
+        MODELS.some((m) => m.set === d.set),
+        d.id,
+      ).toBe(true),
+    );
   });
   for (const d of MCC) {
     it(`${d.id}: two or three cases, and six statements that fill all three bins`, () => {
@@ -149,7 +208,9 @@ describe("must, could, cannot (F84)", () => {
       expect(cases.length).toBeGreaterThanOrEqual(2);
       expect(cases.length).toBeLessThanOrEqual(3);
       expect(d.statements).toHaveLength(6);
-      (["must", "could", "cannot"] as const).forEach((b) => expect(bins.filter((x) => x === b).length, b).toBeGreaterThanOrEqual(1));
+      (["must", "could", "cannot"] as const).forEach((b) =>
+        expect(bins.filter((x) => x === b).length, b).toBeGreaterThanOrEqual(1),
+      );
       const known = isGrid(m) ? new Set(gridVars(m).map((v) => v.name)) : groupMap(m);
       d.statements.forEach((s) => namedBy(m, s.expr).forEach((r) => expect(known.has(r), r).toBe(true)));
       d.drop.forEach((k) => expect(k >= 1 && k <= m.clues.length).toBe(true));
@@ -192,7 +253,18 @@ describe("first move (F85)", () => {
 });
 
 describe("drill runs", () => {
-  const run = (items: { k: string; ok: boolean; miss?: string }[], kind: LrDrillRun["kind"] = "clue", ref?: string): LrDrillRun => ({ id: Math.random().toString(36), d: "2026-10-29", kind, items, secs: 60, ...(ref ? { ref } : {}) });
+  const run = (
+    items: { k: string; ok: boolean; miss?: string }[],
+    kind: LrDrillRun["kind"] = "clue",
+    ref?: string,
+  ): LrDrillRun => ({
+    id: Math.random().toString(36),
+    d: "2026-10-29",
+    kind,
+    items,
+    secs: 60,
+    ...(ref ? { ref } : {}),
+  });
   it("picks eight clues, unseen first, with no more than two of one kind", () => {
     const pick = pickClues(CLUES, [], 8, () => 0.5);
     expect(pick).toHaveLength(8);
@@ -205,16 +277,49 @@ describe("drill runs", () => {
     expect(pickClues(CLUES, [run(seen)], 8, () => 0.5)[0].id).toBe("oi-toss");
   });
   it("adds up right answers per kind and names the commonest misreading", () => {
-    const r = clueReport([run([{ k: "oi-toss", ok: false, miss: "reversed" }, { k: "oi-fair", ok: false, miss: "reversed" }, { k: "ei-or", ok: true }])]);
+    const r = clueReport([
+      run([
+        { k: "oi-toss", ok: false, miss: "reversed" },
+        { k: "oi-fair", ok: false, miss: "reversed" },
+        { k: "ei-or", ok: true },
+      ]),
+    ]);
     expect(r.answered).toBe(3);
     expect(r.slips[0]).toEqual({ how: "reversed", n: 2 });
     expect(r.kinds[0]).toMatchObject({ kind: "onlyif", c: 0, a: 2 });
   });
   it("opens a drill on a set already solved before one it would give away (D49)", () => {
     const solved = new Set(["arr-friends-drinks"]);
-    expect(nextDrill(MCC, (d) => d.id, (d) => d.set, [], "mcc", solved)?.set).toBe("arr-friends-drinks");
-    expect(nextDrill(MCC, (d) => d.id, (d) => d.set, [], "mcc", new Set())?.id).toBe(MCC[0].id);
-    expect(nextDrill(MODELS, (m) => m.set, (m) => m.set, [], "first", new Set(["arr-six-colleagues"]))?.set).toBe("arr-six-colleagues");
+    expect(
+      nextDrill(
+        MCC,
+        (d) => d.id,
+        (d) => d.set,
+        [],
+        "mcc",
+        solved,
+      )?.set,
+    ).toBe("arr-friends-drinks");
+    expect(
+      nextDrill(
+        MCC,
+        (d) => d.id,
+        (d) => d.set,
+        [],
+        "mcc",
+        new Set(),
+      )?.id,
+    ).toBe(MCC[0].id);
+    expect(
+      nextDrill(
+        MODELS,
+        (m) => m.set,
+        (m) => m.set,
+        [],
+        "first",
+        new Set(["arr-six-colleagues"]),
+      )?.set,
+    ).toBe("arr-six-colleagues");
   });
   it("offers the drill never done first, then the one done longest ago", () => {
     const ids = MCC.map((d) => d.id);
@@ -234,16 +339,27 @@ describe("explaining and linking the drills (D48)", () => {
     const k = keptBy(d, table, cases);
     expect(k).toBeGreaterThanOrEqual(0);
     expect(cases[k].get("Farhan")).toBe(1);
-    expect(keptBy(MCC.find((x) => x.drop.length === 0)!, SEATS.find((m) => m.set === "arr-friends-drinks")!, [])).toBe(-1);
+    expect(
+      keptBy(
+        MCC.find((x) => x.drop.length === 0)!,
+        SEATS.find((m) => m.set === "arr-friends-drinks")!,
+        [],
+      ),
+    ).toBe(-1);
   });
   it("marks only who moves between seatings", () => {
-    const { cases } = mccSolved(MCC.find((x) => x.id === "mcc-round-table")!, table);
+    const { cases } = mccSolved(
+      MCC.find((x) => x.id === "mcc-round-table")!,
+      table,
+    );
     expect([...movers(cases)].sort()).toEqual(["Dev", "Farhan"]);
   });
   it("explains a bin in a sentence", () => {
     expect(binWhy([true, true])).toMatch(/must be true/);
     expect(binWhy([false, false])).toMatch(/cannot be true/);
-    expect(binWhy([true, false, true])).toBe("True in seatings 1 and 3 but false in seating 2: true in some, so it could be true, but not must.");
+    expect(binWhy([true, false, true])).toBe(
+      "True in seatings 1 and 3 but false in seating 2: true in some, so it could be true, but not must.",
+    );
   });
   it("says why a move is good or not", () => {
     expect(moveReason(six, [], 12, 1)).toBe("it fixes a seat number");

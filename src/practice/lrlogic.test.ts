@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { holds, markClue, misread, openCases, ruledOut, seatings, seatsFor, solve, type Board, type Expr, type LrModel, type RuleClue, type SeatClue } from "./lrlogic";
+import {
+  holds,
+  markClue,
+  misread,
+  openCases,
+  ruledOut,
+  seatings,
+  seatsFor,
+  solve,
+  type Board,
+  type Expr,
+  type LrModel,
+  type RuleClue,
+  type SeatClue,
+} from "./lrlogic";
 
 const row6: Board = { layout: "row", n: 6 };
 const table6: Board = { layout: "circle", n: 6 };
@@ -32,7 +46,8 @@ describe("clues as code (D47)", () => {
 
   it("joins clues with not, and, or, either-or-not-both and if-then", () => {
     const pos = at({ A: 1, B: 2 });
-    const yes: Expr = { next: ["A", "B"] }, no: Expr = { end: "B" };
+    const yes: Expr = { next: ["A", "B"] },
+      no: Expr = { end: "B" };
     expect(holds({ xor: [yes, no] }, pos, row6)).toBe(true);
     expect(holds({ if: yes, then: no }, pos, row6)).toBe(false);
     expect(holds({ if: no, then: yes }, pos, row6)).toBe(true);
@@ -40,13 +55,22 @@ describe("clues as code (D47)", () => {
   });
 
   it("counts seatings of a round table once per turn, and a row's every way", () => {
-    const g = new Map([["A", 0], ["B", 0], ["C", 0]]);
+    const g = new Map([
+      ["A", 0],
+      ["B", 0],
+      ["C", 0],
+    ]);
     expect(seatings({ layout: "circle", n: 3 }, g, ["A", "B", "C"], [])).toHaveLength(2);
     expect(seatings({ layout: "row", n: 3 }, g, ["A", "B", "C"], [])).toHaveLength(6);
   });
 
   it("finds how many ways the people a clue names can sit, given that clue alone", () => {
-    const m: LrModel = { set: "x", board: table6, groups: [{ name: "P", values: ["A", "B", "C", "D", "E", "F"] }], clues: [{ right: "A", of: "B", d: 2 }, { not: { next: ["D", "B"] } }] };
+    const m: LrModel = {
+      set: "x",
+      board: table6,
+      groups: [{ name: "P", values: ["A", "B", "C", "D", "E", "F"] }],
+      clues: [{ right: "A", of: "B", d: 2 }, { not: { next: ["D", "B"] } }],
+    };
     expect(openCases(m, [1])).toBe(1);
     expect(openCases(m, [2])).toBe(3);
     // Both clues: A and B fixed, D in one of two seats not beside B, the other three any way round.
@@ -55,7 +79,16 @@ describe("clues as code (D47)", () => {
 });
 
 describe("the clue translator's marking (F83)", () => {
-  const onlyIf: RuleClue = { id: "x", kind: "onlyif", text: "P only if Q.", p: "P", q: "Q", np: "not P", nq: "not Q", rule: "onlyif" };
+  const onlyIf: RuleClue = {
+    id: "x",
+    kind: "onlyif",
+    text: "P only if Q.",
+    p: "P",
+    q: "Q",
+    np: "not P",
+    nq: "not Q",
+    rule: "onlyif",
+  };
   it("rules out exactly the cases a rule forbids", () => {
     expect(ruledOut("onlyif")).toEqual(["p"]);
     expect(ruledOut("if")).toEqual(["q"]);
@@ -71,7 +104,16 @@ describe("the clue translator's marking (F83)", () => {
     expect(markClue(onlyIf, ["neither"])).toEqual({ ok: false, miss: undefined });
   });
   it("works out a seating clue's seats, and the seats each misreading would give", () => {
-    const c: SeatClue = { id: "y", kind: "count", text: "", board: { layout: "row", n: 7 }, fixed: { Asha: 2 }, who: "Dev", expr: { gap: ["Dev", "Asha"], n: 2 }, traps: ["seats-for-people", "at-least"] };
+    const c: SeatClue = {
+      id: "y",
+      kind: "count",
+      text: "",
+      board: { layout: "row", n: 7 },
+      fixed: { Asha: 2 },
+      who: "Dev",
+      expr: { gap: ["Dev", "Asha"], n: 2 },
+      traps: ["seats-for-people", "at-least"],
+    };
     expect(seatsFor(c, c.expr)).toEqual([5]);
     expect(markClue(c, [4])).toEqual({ ok: false, miss: "seats-for-people" });
     expect(markClue(c, [7, 6, 5])).toEqual({ ok: false, miss: "at-least" });
@@ -81,7 +123,14 @@ describe("the clue translator's marking (F83)", () => {
     expect(misread({ left: "A", of: "B", d: 1 }, "swapped")).toEqual({ right: "A", of: "B", d: 1 });
     expect(misread({ left: "A", of: "B", d: 1 }, "somewhere")).toEqual({ left: "A", of: "B", d: "any" });
     expect(misread({ left: "A", of: "B", d: "any" }, "somewhere")).toBeNull();
-    expect(misread({ and: [{ gap: ["A", "B"], n: 2 }, { end: "A" }] }, "at-least")).toEqual({ and: [{ gap: ["A", "B"], n: 2, cmp: "ge" }, { end: "A" }] });
-    expect(misread({ within: "A", from: 2, to: 6 }, "inclusive-ends")).toEqual({ within: "A", from: 2, to: 6, incl: true });
+    expect(misread({ and: [{ gap: ["A", "B"], n: 2 }, { end: "A" }] }, "at-least")).toEqual({
+      and: [{ gap: ["A", "B"], n: 2, cmp: "ge" }, { end: "A" }],
+    });
+    expect(misread({ within: "A", from: 2, to: 6 }, "inclusive-ends")).toEqual({
+      within: "A",
+      from: 2,
+      to: 6,
+      incl: true,
+    });
   });
 });

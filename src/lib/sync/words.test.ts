@@ -17,6 +17,9 @@ describe("where Google sends the student back", () => {
   it("never sends anyone off the site", () => {
     expect(signInNext("//evil.example")).toBe("/signin?then=%2F");
     expect(signInNext("https://evil.example")).toBe("/signin?then=%2F");
+    // Browsers drop tabs and line ends inside an address, so these would open evil.example.
+    for (const odd of ["/\t/evil.example", "/\n/evil.example", "/\\evil.example", "/ /evil.example"])
+      expect(signInNext(odd), JSON.stringify(odd)).toBe("/signin?then=%2F");
     expect(signInNext("/youtube-fake")).toBe("/signin?then=%2Fyoutube-fake");
   });
 });

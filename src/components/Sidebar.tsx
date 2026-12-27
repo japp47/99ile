@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useId, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { NavLink, useLocation } from "react-router";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { todayIso } from "../lib/date";
@@ -11,7 +11,27 @@ import { doneMinutes } from "../planner/done";
 import type { AppState } from "../lib/state";
 import { hasSomething } from "../practice/streak";
 import { SECTIONS } from "../sections";
-import { IconBook, IconChart, IconClock, IconExam, IconFlag, IconHistory, IconHome, IconJournal, IconMegaphone, IconPanel, IconMistake, IconPen, IconRedo, IconSliders, IconSwitch, IconToday, IconTrophy, IconWeek, IconWords } from "./Icons";
+import {
+  IconBook,
+  IconChart,
+  IconClock,
+  IconExam,
+  IconFlag,
+  IconHistory,
+  IconHome,
+  IconJournal,
+  IconMegaphone,
+  IconPanel,
+  IconMistake,
+  IconPen,
+  IconRedo,
+  IconSliders,
+  IconSwitch,
+  IconToday,
+  IconTrophy,
+  IconWeek,
+  IconWords,
+} from "./Icons";
 import { PRACTICE_PATH, SiteNavLink, type SiteNavItem } from "./SiteHeader";
 
 /**
@@ -22,7 +42,10 @@ import { PRACTICE_PATH, SiteNavLink, type SiteNavItem } from "./SiteHeader";
  */
 
 type Badge = "today" | "redo" | "hold";
-export interface Item extends SiteNavItem { Icon: () => ReactNode; badge?: Badge }
+export interface Item extends SiteNavItem {
+  Icon: () => ReactNode;
+  badge?: Badge;
+}
 
 /** The daily game and its practice are one place. */
 const HOLD_PATH = /^\/(practice\/)?hold(\/|$)/;
@@ -45,14 +68,26 @@ export const TRACK: Item[] = [
 ];
 /** The occasional pages. They carry icons like every other row, so their names line up with Track's. */
 export const MORE: Item[] = [
-  { to: "/updates", label: "Updates", Icon: IconMegaphone }, { to: "/extension", label: "Chrome extension", Icon: IconPanel }, { to: "/exams", label: "CAT and other exams", Icon: IconExam },
-  { to: "/guides", label: "Guides", Icon: IconBook }, { to: "/stories", label: "Topper stories", Icon: IconTrophy },
-  { to: "/roadmap", label: "What's coming", Icon: IconFlag }, { to: "/settings", label: "Settings and backup", Icon: IconSliders },
+  { to: "/updates", label: "Updates", Icon: IconMegaphone },
+  { to: "/extension", label: "Chrome extension", Icon: IconPanel },
+  { to: "/exams", label: "CAT and other exams", Icon: IconExam },
+  { to: "/guides", label: "Guides", Icon: IconBook },
+  { to: "/stories", label: "Topper stories", Icon: IconTrophy },
+  { to: "/roadmap", label: "What's coming", Icon: IconFlag },
+  { to: "/settings", label: "Settings and backup", Icon: IconSliders },
 ];
-export const SECTION_ITEMS: SiteNavItem[] = SECTIONS.map((s) => ({ to: "/" + s.id, label: s.short, soon: s.status === "soon", end: true }));
+export const SECTION_ITEMS: SiteNavItem[] = SECTIONS.map((s) => ({
+  to: "/" + s.id,
+  label: s.short,
+  soon: s.status === "soon",
+  end: true,
+}));
 
 /** The tracking pages with something in them, and those still empty, which wait at the top of More. */
-export const trackFor = (st: AppState): { track: Item[]; waiting: Item[] } => ({ track: TRACK.filter((t) => hasSomething(st, t.to)), waiting: TRACK.filter((t) => !hasSomething(st, t.to)) });
+export const trackFor = (st: AppState): { track: Item[]; waiting: Item[] } => ({
+  track: TRACK.filter((t) => hasSomething(st, t.to)),
+  waiting: TRACK.filter((t) => !hasSomething(st, t.to)),
+});
 
 /** Practice's own redo page and the game's practice are Practice addresses too, but in the sidebar they have items of their own. */
 const ownsItself = (p: string) => p.startsWith("/practice/redo") || HOLD_PATH.test(p);
@@ -63,7 +98,10 @@ const ownsItself = (p: string) => p.startsWith("/practice/redo") || HOLD_PATH.te
  */
 type Planned = (st: AppState, d: string) => number;
 let plannedOf: Planned | null = null;
-const loadPlanned = () => import("../planner/planned").then((m) => { plannedOf = m.plannedMinutes; });
+const loadPlanned = () =>
+  import("../planner/planned").then((m) => {
+    plannedOf = m.plannedMinutes;
+  });
 
 /** Today's minutes done and planned (the same plan Today shows), how many redo questions are due, and whether today's Hold or Switch is still to play. */
 export function useWaiting() {
@@ -75,18 +113,44 @@ export function useWaiting() {
     const planned = plannedOf ? plannedOf(state, d) : 0;
     // Open and due, counted here rather than with dueRedo, whose content checks would join the first download; the
     // redo page itself drops the rare item whose question no longer exists.
-    return { done: Math.min(doneMinutes(state, d), planned), planned, redo: state.redo.filter((r) => !r.cleared && r.due <= d).length,
-      play: !state.holdRuns.some((r) => r.mode === "daily" && r.d === d) };
+    return {
+      done: Math.min(doneMinutes(state, d), planned),
+      planned,
+      redo: state.redo.filter((r) => !r.cleared && r.due <= d).length,
+      play: !state.holdRuns.some((r) => r.mode === "daily" && r.d === d),
+    };
   }, [state, plannedOf]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** A small ring of the day's minutes: primary while under way, success once the plan is done. */
 export function DayRing({ done, planned, size = 20 }: { done: number; planned: number; size?: number }) {
-  const r = 8, c = 2 * Math.PI * r, part = planned ? Math.min(1, done / planned) : 0;
+  const r = 8,
+    c = 2 * Math.PI * r,
+    part = planned ? Math.min(1, done / planned) : 0;
   return (
     <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden className="-rotate-90 shrink-0">
-      <circle cx="10" cy="10" r={r} fill="none" stroke="currentColor" strokeWidth="2.5" className="text-foreground/15" />
-      {part > 0 && <circle cx="10" cy="10" r={r} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} className={part >= 1 ? "text-success" : "text-primary"} />}
+      <circle
+        cx="10"
+        cy="10"
+        r={r}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        className="text-foreground/15"
+      />
+      {part > 0 && (
+        <circle
+          cx="10"
+          cy="10"
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray={`${c * part} ${c}`}
+          className={part >= 1 ? "text-success" : "text-primary"}
+        />
+      )}
     </svg>
   );
 }
@@ -97,23 +161,45 @@ export const minutes = (w: { done: number; planned: number }) => `${w.done} of $
  * The pill behind the current place. It is measured from the link marked current and moved with a transform, so it
  * slides when the page changes (GSAP) and simply jumps under reduced motion. Hidden when no place in the list is current.
  */
-function usePill(box: React.RefObject<HTMLElement | null>, pill: React.RefObject<HTMLSpanElement | null>, deps: unknown[]) {
+function usePill(
+  box: React.RefObject<HTMLElement | null>,
+  pill: React.RefObject<HTMLSpanElement | null>,
+  deps: unknown[],
+) {
   const placed = useRef(false);
   useLayoutEffect(() => {
     // The current link outside the section tiles (they carry their own tone).
-    const el = [...(box.current?.querySelectorAll<HTMLElement>("a[aria-current=page]") ?? [])].find((a) => !a.closest("[data-tiles]")), p = pill.current;
+    const el = [...(box.current?.querySelectorAll<HTMLElement>("a[aria-current=page]") ?? [])].find(
+        (a) => !a.closest("[data-tiles]"),
+      ),
+      p = pill.current;
     if (!p) return;
-    if (!el) { p.style.opacity = "0"; placed.current = false; return; }
+    if (!el) {
+      p.style.opacity = "0";
+      placed.current = false;
+      return;
+    }
     p.style.width = el.offsetWidth + "px";
     p.style.height = el.offsetHeight + "px";
     const to = { x: el.offsetLeft, y: el.offsetTop };
-    if (!placed.current || calm()) { p.style.transform = `translate(${to.x}px, ${to.y}px)`; p.style.opacity = "1"; placed.current = true; return; }
+    if (!placed.current || calm()) {
+      p.style.transform = `translate(${to.x}px, ${to.y}px)`;
+      p.style.opacity = "1";
+      placed.current = true;
+      return;
+    }
     p.style.opacity = "1";
-    loadGsap().then((gsap) => gsap.to(p, { x: to.x, y: to.y, duration: 0.35, ease: "power3.out" }), () => { p.style.transform = `translate(${to.x}px, ${to.y}px)`; });
+    loadGsap().then(
+      (gsap) => gsap.to(p, { x: to.x, y: to.y, duration: 0.35, ease: "power3.out" }),
+      () => {
+        p.style.transform = `translate(${to.x}px, ${to.y}px)`;
+      },
+    );
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-const ROW = "relative z-[1] flex h-11 items-center gap-3.5 rounded-lg px-3.5 text-base font-medium text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none [&_svg]:size-5 [&_svg]:shrink-0";
+const ROW =
+  "relative z-[1] flex h-11 items-center gap-3.5 rounded-lg px-3.5 text-base font-medium text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none [&_svg]:size-5 [&_svg]:shrink-0";
 const ROW_ON = "font-semibold text-foreground [&_svg]:text-primary";
 
 /** The expanded list, also the phone menu's list. */
@@ -125,8 +211,12 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
   const more = [...waiting, ...MORE];
   const inMore = more.some((m) => pathname.startsWith(m.to));
   const [moreOpen, setMoreOpen] = usePref("navMore", false);
-  const showMore = moreOpen || inMore;
-  const box = useRef<HTMLElement>(null), pill = useRef<HTMLSpanElement>(null);
+  // On a page listed under More it is open to show where the student is, until they close it there.
+  const [shutOn, setShutOn] = useState("");
+  const showMore = inMore ? shutOn !== pathname : moreOpen;
+  const moreId = useId(); // the phone menu shows a second copy of this list
+  const box = useRef<HTMLElement>(null),
+    pill = useRef<HTMLSpanElement>(null);
   usePill(box, pill, [pathname, showMore, track.length]);
 
   const row = (it: Item) => {
@@ -135,9 +225,32 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
       <SiteNavLink key={it.to} item={item} onClick={onPick} className={(on) => cn(ROW, on && ROW_ON)}>
         <it.Icon />
         <span className="min-w-0 flex-1 truncate">{it.label}</span>
-        {it.badge === "today" && w.planned > 0 && <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums" title={minutes(w)}><DayRing {...w} /><span className="sr-only">{minutes(w)}</span><span aria-hidden>{w.done}/{w.planned} min</span></span>}
-        {it.badge === "redo" && w.redo > 0 && <span className="rounded-md bg-primary/10 px-1.5 text-sm font-semibold text-primary tabular-nums">{w.redo}<span className="sr-only"> due</span></span>}
-        {it.badge === "hold" && (w.play ? <span className="rounded-md bg-primary/10 px-1.5 text-sm font-semibold text-primary">Play</span> : <span className="text-success [&_svg]:size-4"><Check aria-label="Played today" /></span>)}
+        {it.badge === "today" && w.planned > 0 && (
+          <span
+            className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums"
+            title={minutes(w)}
+          >
+            <DayRing {...w} />
+            <span className="sr-only">{minutes(w)}</span>
+            <span aria-hidden>
+              {w.done}/{w.planned} min
+            </span>
+          </span>
+        )}
+        {it.badge === "redo" && w.redo > 0 && (
+          <span className="rounded-md bg-primary/10 px-1.5 text-sm font-semibold text-primary tabular-nums">
+            {w.redo}
+            <span className="sr-only"> due</span>
+          </span>
+        )}
+        {it.badge === "hold" &&
+          (w.play ? (
+            <span className="rounded-md bg-primary/10 px-1.5 text-sm font-semibold text-primary">Play</span>
+          ) : (
+            <span className="text-success [&_svg]:size-4">
+              <Check aria-label="Played today" />
+            </span>
+          ))}
       </SiteNavLink>
     );
   };
@@ -149,9 +262,21 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
 
       <div data-tiles className="grid grid-cols-3 gap-2" aria-label="Sections" role="group">
         {SECTION_ITEMS.map((s) => (
-          <NavLink key={s.to} to={s.to} end onClick={onPick}
-            className={({ isActive }) => cn("flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-base font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none",
-              isActive ? "bg-card text-primary" : "bg-foreground/[0.04] text-foreground/80 hover:bg-card hover:text-foreground", s.soon && !isActive && "text-muted-foreground")}>
+          <NavLink
+            key={s.to}
+            to={s.to}
+            end
+            onClick={onPick}
+            className={({ isActive }) =>
+              cn(
+                "flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-base font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none",
+                isActive
+                  ? "bg-card text-primary"
+                  : "bg-foreground/[0.04] text-foreground/80 hover:bg-card hover:text-foreground",
+                s.soon && !isActive && "text-muted-foreground",
+              )
+            }
+          >
             <span className="leading-none">{s.label}</span>
             {s.soon && <span className="text-sm leading-none font-normal">Soon</span>}
           </NavLink>
@@ -166,12 +291,26 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
       )}
 
       <div className="flex flex-col gap-0.5">
-        <button type="button" onClick={() => setMoreOpen(!showMore)} aria-expanded={showMore} aria-controls="nav-more"
-          className="flex h-10 items-center justify-between rounded-lg px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-          More<ChevronDown className={cn("size-4 transition-transform duration-200 motion-reduce:transition-none", showMore && "rotate-180")} aria-hidden />
+        <button
+          type="button"
+          onClick={() => (inMore ? setShutOn(showMore ? pathname : "") : setMoreOpen(!moreOpen))}
+          aria-expanded={showMore}
+          aria-controls={moreId}
+          className="flex h-10 items-center justify-between rounded-lg px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          More
+          <ChevronDown
+            className={cn(
+              "size-4 transition-transform duration-200 motion-reduce:transition-none",
+              showMore && "rotate-180",
+            )}
+            aria-hidden
+          />
         </button>
         {showMore && (
-          <div id="nav-more" className="flex flex-col gap-0.5">{more.map(row)}</div>
+          <div id={moreId} className="flex flex-col gap-0.5">
+            {more.map(row)}
+          </div>
         )}
       </div>
     </nav>

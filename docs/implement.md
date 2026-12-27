@@ -2,10 +2,10 @@
 
 Branch-by-branch work for the features in `docs/feature.md`, in the order of `docs/plan.md`.
 Each entry is small enough for one pull request. The owner commits and pushes; each entry gives the branch and the commit message.
-Last updated 27 Dec 2026 (4n-5, Hold or Switch redesigned; 4n-4, Hold or Switch; 4n-3, the live-site fixes). Before that, 2 Dec 2026 (4n-1, after CAT 2026) and 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
+Last updated 27 Dec 2026 (4n-6, the code review; 4n-5, Hold or Switch redesigned; 4n-4, Hold or Switch; 4n-3, the live-site fixes). Before that, 2 Dec 2026 (4n-1, after CAT 2026) and 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
 
 **Every branch, before it is called done:**
-- `npm run typecheck`, `npm test`, `npm run build`, `npm run size` (and `npm run catalog` after content changes).
+- `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run size` (and `npm run catalog` after content changes).
 - Server branches also: `cd server && go vet ./... && go test ./...` (integration tests with `TEST_DATABASE_URL` once B1 lands).
 - Playwright check at 412 and 1440 wide, light and dark, no console errors, no sideways scroll.
 - Design rules: no text under 14px, no monospace, no all-caps labels, sentence case, tone not borders, one filled button per screen, highlighter only for what matters most, 44px tap targets, animations stop under reduced motion.
@@ -375,6 +375,15 @@ Full entries are written here when a step comes within two steps of being built:
 
 ### 4a. Logical reasoning first (D37)
 **4a.1 LR set format and content, built 24 Oct 2026** on `feat/lr-sets`: `LrSet` and `LR_TYPE` in `practice/types.ts`; `content/lr/<type>.json` (one file per type) joined in `practice/lr/index.ts`; `loadLrFile` in `bank.ts`; `Need.lr` and `Content.lrSets` in `content.ts`; `LR_CATALOG` and `LR_FILE` from `npm run catalog`; `titaMatches` and `lrRight` in `practice/lrcheck.ts`. Tests: every set's shape and answers (`content.test.ts`), file and catalog agreement, the import guard, typed-answer matching. One original example set (`arr-round-table`).
+
+### 4n-6. The whole repository reviewed (A223 to A236, D135 to D141), built 27 Dec 2026
+`chore/code-quality`, from `feat/hold-or-switch` · one commit per layer, so each can be read alone: formatting; saved work, sync and server safety; errors; structure; behaviour and accessibility; proxy and headers; upgrades and lint; speed; docs.
+Why: the site is live, and the review found ways to lose a student's work.
+Data: no migration. The site's own reading rules changed (`lib/tabs.ts`, `lib/sync/ledger.ts`); saves and backups from before load as they did.
+**Deploy:** the site and the Go server go together, in either order. Article sets are cached under new keys, so an article already seen is made once more. The Chrome extension needs a release for its 200,000-character limit; until then the server's own limit holds.
+Files: `docs/code-standards.md` is the map. New: `lib/{storage,text,form,calculator,useMedia,pageLoad}`, `components/{Confirm,Chips,ChoiceGroup,Optional,SideScroll,SaveNotice}`, `pages/practice/panes.tsx`, `eslint.config.js`, `.prettierrc.json`, `tsconfig.tools.json`, `src/test/`, `pwa/sw.test.ts`.
+Tests: the two page tests, the service worker, the page loader, search, storage, the calculator, one day of history, sync after a lost save, two tabs of different versions, the proxy's size limit, and on the server the return page, networks, push services, time zones and the daily cap.
+Done when: the checks pass; every page opens in Chrome at 390, 1366×768 and 1470 in both themes with the real security policy and no error in the console.
 
 ### 4n-5. Hold or Switch redesigned, and in the menu (feature F113; D133, D134), built 27 Dec 2026
 `feat/hold-or-switch` (same branch as 4n-4) · `feat: redesign Hold or Switch around the last two options and put it in the menu`

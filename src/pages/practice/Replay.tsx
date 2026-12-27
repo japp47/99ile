@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { shortDate } from "../../lib/date";
 import type { LrDrillRun } from "../../lib/state";
 import { useStore } from "../../lib/store";
@@ -24,7 +24,8 @@ function size(p: ReplayPuzzle): string {
 
 function status(last: LrDrillRun | undefined): string | null {
   if (!last) return null;
-  const c = last.items.filter((i) => i.ok).length, n = last.items.length;
+  const c = last.items.filter((i) => i.ok).length,
+    n = last.items.length;
   const alone = last.items[0]?.k.includes(":");
   return `${alone ? "Solved alone" : "Done step by step"} on ${shortDate(last.d)}, ${c} of ${n} ${alone ? "rows right first time" : "steps without a slip"}`;
 }
@@ -39,16 +40,33 @@ function List({ all }: { all: ReplayPuzzle[] }) {
   return (
     <Page className="gap-8 lg:gap-10">
       <PageHeader title="DILR replay" back={{ to: "/dilr/practice", label: "DILR practice" }}>
-        A written solution shows the finished table, not how anyone got there. Here the clues meet a board one step at a time, and after every step you see how many arrangements are still possible, worked out by solving the set in code.
+        A written solution shows the finished table, not how anyone got there. Here the clues meet a board one step at a
+        time, and after every step you see how many arrangements are still possible, worked out by solving the set in
+        code.
       </PageHeader>
 
       {next && (
         <Section title="Next set">
           <Rows>
-            <Row next title={<Link to={`/practice/replay/${next.id}`} className="hover:text-primary">{next.title}</Link>}
-              action={<LinkButton to={`/practice/replay/${next.id}`}>{lastOf(next.id) ? "Do it again" : "Start"}</LinkButton>}>
-              <p>{FORMAT[next.format].label}. {next.skill}. {next.clues.length} clues, {size(next)}.</p>
-              <p>{done ? `You have done ${done} of ${all.length} sets.` : "Your first two sets go step by step; after that you solve alone, with hints. Watch is always one tap away."}</p>
+            <Row
+              next
+              title={
+                <Link to={`/practice/replay/${next.id}`} className="hover:text-primary">
+                  {next.title}
+                </Link>
+              }
+              action={
+                <LinkButton to={`/practice/replay/${next.id}`}>{lastOf(next.id) ? "Do it again" : "Start"}</LinkButton>
+              }
+            >
+              <p>
+                {FORMAT[next.format].label}. {next.skill}. {next.clues.length} clues, {size(next)}.
+              </p>
+              <p>
+                {done
+                  ? `You have done ${done} of ${all.length} sets.`
+                  : "Your first two sets go step by step; after that you solve alone, with hints. Watch is always one tap away."}
+              </p>
             </Row>
           </Rows>
         </Section>
@@ -64,10 +82,22 @@ function List({ all }: { all: ReplayPuzzle[] }) {
                 const s = status(lastOf(p.id));
                 return (
                   <li key={p.id}>
-                    <Link to={`/practice/replay/${p.id}`} className="group flex h-full flex-col gap-2 rounded-xl bg-card p-5 transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-6">
+                    <Link
+                      to={`/practice/replay/${p.id}`}
+                      className="group flex h-full flex-col gap-2 rounded-xl bg-card p-5 transition-colors hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-6"
+                    >
                       <span className="text-heading font-semibold group-hover:text-primary">{p.title}</span>
-                      <span className="text-base text-muted-foreground">{p.skill}. {p.clues.length} clues, {size(p)}.</span>
-                      <span className="mt-auto pt-1 text-sm text-muted-foreground">{s ?? (p.set ? (solved.has(p.set) ? "The replay of an LR set you have solved" : "The replay of an LR set: solve that set first") : "Not tried yet")}</span>
+                      <span className="text-base text-muted-foreground">
+                        {p.skill}. {p.clues.length} clues, {size(p)}.
+                      </span>
+                      <span className="mt-auto pt-1 text-sm text-muted-foreground">
+                        {s ??
+                          (p.set
+                            ? solved.has(p.set)
+                              ? "The replay of an LR set you have solved"
+                              : "The replay of an LR set: solve that set first"
+                            : "Not tried yet")}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -77,7 +107,10 @@ function List({ all }: { all: ReplayPuzzle[] }) {
         );
       })}
 
-      <p className="measure text-sm text-muted-foreground">Every replay set is original practice material written for this site. Each one has exactly one answer, proven by the solver, and every clue is needed.</p>
+      <p className="measure text-sm text-muted-foreground">
+        Every replay set is original practice material written for this site. Each one has exactly one answer, proven by
+        the solver, and every clue is needed.
+      </p>
     </Page>
   );
 }

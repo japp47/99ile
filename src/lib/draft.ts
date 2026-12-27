@@ -17,14 +17,18 @@ export type Drafts = Record<string, { at: number; v: unknown; away?: number }>;
 
 /** The drafts still fresh at `now`. */
 export function pruneDrafts(all: Drafts, now: number): Drafts {
-  return Object.fromEntries(Object.entries(all).filter(([, d]) => d && typeof d.at === "number" && now - d.at <= DRAFT_TTL));
+  return Object.fromEntries(
+    Object.entries(all).filter(([, d]) => d && typeof d.at === "number" && now - d.at <= DRAFT_TTL),
+  );
 }
 
 function readAll(): Drafts {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return {};
-    const all = JSON.parse(raw) as Drafts, now = Date.now(), fresh = pruneDrafts(all, now);
+    const all = JSON.parse(raw) as Drafts,
+      now = Date.now(),
+      fresh = pruneDrafts(all, now);
     const gone = Object.keys(all).filter((k) => !(k in fresh) && PRACTICE.test(k) && typeof all[k]?.at === "number");
     if (gone.length) {
       noteCleared(Object.fromEntries(gone.map((k) => [k, all[k].at])), now);
@@ -35,6 +39,9 @@ function readAll(): Drafts {
     return {};
   }
 }
+
+/** A saved place in a list of `n`, brought back inside it: a draft is only text, and may be damaged or old. */
+export const within = (cur: unknown, n: number) => Math.min(Math.max(Math.trunc(Number(cur)) || 0, 0), n - 1);
 
 export function readDraft<T>(key: string): T | null {
   return (readAll()[key]?.v as T | undefined) ?? null;
@@ -62,7 +69,8 @@ export function writeDraft(key: string, v: unknown): void {
 /** Records a break of `secs` the student chose to carry on after; the attempt is then saved as interrupted. */
 export function addAway(key: string, secs: number): number {
   try {
-    const all = readAll(), d = all[key];
+    const all = readAll(),
+      d = all[key];
     if (!d) return 0;
     d.away = Math.round((d.away ?? 0) + secs);
     localStorage.setItem(KEY, JSON.stringify(all));
@@ -86,7 +94,9 @@ function noteCleared(add: Record<string, number>, now: number) {
 function readCleared(now: number): Record<string, number> {
   try {
     const all = JSON.parse(localStorage.getItem(CLEARED) ?? "{}") as Record<string, number>;
-    return Object.fromEntries(Object.entries(all).filter(([, at]) => typeof at === "number" && now - at <= CLEARED_TTL));
+    return Object.fromEntries(
+      Object.entries(all).filter(([, at]) => typeof at === "number" && now - at <= CLEARED_TTL),
+    );
   } catch {
     return {};
   }

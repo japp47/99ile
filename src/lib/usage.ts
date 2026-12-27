@@ -9,14 +9,29 @@
  */
 import { api, API_ENABLED } from "./api";
 import { STORAGE_KEY, type AppState } from "./state";
+import { readJson, writeJson } from "./storage";
 
-export interface SetTime { id: string; v: string; secs: number; c: number; n: number }
-export interface Batch { day: string; pages: Record<string, number>; features: Record<string, number>; refs: Record<string, number>; sets: SetTime[] }
+export interface SetTime {
+  id: string;
+  v: string;
+  secs: number;
+  c: number;
+  n: number;
+}
+export interface Batch {
+  day: string;
+  pages: Record<string, number>;
+  features: Record<string, number>;
+  refs: Record<string, number>;
+  sets: SetTime[];
+}
 
 const KEY = "cat-prep-usage";
 const REF_KEY = "cat-prep-usage-ref";
 /** The server's limits (server/internal/usage): names per list, sets per batch, days a batch may wait. */
-export const MAX_NAMES = 100, MAX_SETS = 100, KEEP_DAYS = 7;
+export const MAX_NAMES = 100,
+  MAX_SETS = 100,
+  KEEP_DAYS = 7;
 const SEND_AFTER_MS = 90_000;
 
 /** The day in India, where the counts are read: "2026-12-02". */
@@ -25,14 +40,61 @@ export function istDay(now: number): string {
 }
 
 /** First path parts that are pages; anything else is a page that does not exist. Section pages are /varc, /dilr, /quant. */
-const FIRST = new Set(["admin", "article", "contact", "errors", "exams", "extension", "guides", "history", "hold", "journal", "link", "panel", "plan",
-  "practice", "privacy", "progress", "review", "roadmap", "settings", "setup", "signin", "stories", "today", "unsubscribe", "updates", "words",
-  "you", "varc", "dilr", "quant"]);
+const FIRST = new Set([
+  "admin",
+  "article",
+  "contact",
+  "errors",
+  "exams",
+  "extension",
+  "guides",
+  "history",
+  "hold",
+  "journal",
+  "link",
+  "panel",
+  "plan",
+  "practice",
+  "privacy",
+  "progress",
+  "review",
+  "roadmap",
+  "settings",
+  "setup",
+  "signin",
+  "stories",
+  "today",
+  "unsubscribe",
+  "updates",
+  "words",
+  "you",
+  "varc",
+  "dilr",
+  "quant",
+]);
 /** Second parts kept because they name a page, not a record. */
 const SECOND: Record<string, Set<string>> = {
-  practice: new Set(["arena", "article", "clues", "cr", "first-move", "hold", "library", "lr", "must-could", "rc", "redo", "replay", "sectional", "speed", "va"]),
+  practice: new Set([
+    "arena",
+    "article",
+    "clues",
+    "cr",
+    "first-move",
+    "hold",
+    "library",
+    "lr",
+    "must-could",
+    "rc",
+    "redo",
+    "replay",
+    "sectional",
+    "speed",
+    "va",
+  ]),
   progress: new Set(["mock-review"]),
-  varc: new Set(["practice"]), dilr: new Set(["practice"]), quant: new Set(["practice"]),
+  varc: new Set(["practice"]),
+  dilr: new Set(["practice"]),
+  quant: new Set(["practice"]),
 };
 
 /**
@@ -44,7 +106,8 @@ export function pageName(pathname: string): string {
   if (!parts.length) return "/";
   const [a, b] = parts;
   if (!FIRST.has(a)) return "/not-found";
-  if (b && (SECOND[a]?.has(b) || ((a === "guides" || a === "panel") && /^[a-z0-9-]{1,60}$/.test(b)))) return `/${a}/${b}`;
+  if (b && (SECOND[a]?.has(b) || ((a === "guides" || a === "panel") && /^[a-z0-9-]{1,60}$/.test(b))))
+    return `/${a}/${b}`;
   return "/" + a;
 }
 
@@ -55,7 +118,9 @@ export function pageName(pathname: string): string {
  */
 export function refName(referrer: string, search: string, host: string): string | null {
   const q = new URLSearchParams(search);
-  const tag = [q.get("ref"), q.get("utm_source")].map((x) => x?.toLowerCase()).find((x) => x && /^[a-z0-9-]{1,30}$/.test(x));
+  const tag = [q.get("ref"), q.get("utm_source")]
+    .map((x) => x?.toLowerCase())
+    .find((x) => x && /^[a-z0-9-]{1,30}$/.test(x));
   if (tag) return "ref:" + tag;
   if (!referrer) return "direct";
   try {
@@ -89,7 +154,8 @@ export function add(queue: Batch[], day: string, kind: "pages" | "features" | "r
 /** Puts a batch that could not be sent back into the queue, adding to what was counted meanwhile. */
 export function merge(queue: Batch[], back: Batch): Batch[] {
   let q = queue;
-  for (const kind of ["pages", "features", "refs"] as const) for (const [name, n] of Object.entries(back[kind])) q = add(q, back.day, kind, name, n);
+  for (const kind of ["pages", "features", "refs"] as const)
+    for (const [name, n] of Object.entries(back[kind])) q = add(q, back.day, kind, name, n);
   const b = q.find((x) => x.day === back.day);
   if (b) b.sets = [...back.sets, ...b.sets].slice(0, MAX_SETS);
   return q;
@@ -103,27 +169,28 @@ export function fresh(queue: Batch[], today: string): Batch[] {
 
 const on = (): boolean => {
   try {
-    return API_ENABLED && typeof window !== "undefined" && !navigator.webdriver && !location.pathname.startsWith("/admin") && !!window.localStorage;
+    return (
+      API_ENABLED &&
+      typeof window !== "undefined" &&
+      !navigator.webdriver &&
+      !location.pathname.startsWith("/admin") &&
+      !!window.localStorage
+    );
   } catch {
     return false;
   }
 };
 
 function read(): Batch[] {
-  try {
-    const q = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(q) ? q : [];
-  } catch {
-    return [];
-  }
+  const q = readJson(KEY);
+  return Array.isArray(q) ? (q as Batch[]) : [];
 }
-function write(q: Batch[]) {
-  try {
-    if (q.length) localStorage.setItem(KEY, JSON.stringify(q)); else localStorage.removeItem(KEY);
-  } catch { /* storage full or blocked: the counts are lost, nothing else */ }
-}
+/** With storage full or blocked the counts are lost, nothing else. */
+const write = (q: Batch[]) => writeJson(KEY, q.length ? q : null);
 
-let timer: ReturnType<typeof setTimeout> | undefined, listening = false, sending = false;
+let timer: ReturnType<typeof setTimeout> | undefined,
+  listening = false,
+  sending = false;
 
 function change(f: (q: Batch[], day: string) => Batch[]) {
   if (!on()) return;
@@ -131,9 +198,14 @@ function change(f: (q: Batch[], day: string) => Batch[]) {
   write(f(fresh(read(), day), day));
   if (!listening) {
     listening = true;
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") void send(true); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") void send(true);
+    });
   }
-  timer ??= setTimeout(() => { timer = undefined; void send(false); }, SEND_AFTER_MS);
+  timer ??= setTimeout(() => {
+    timer = undefined;
+    void send(false);
+  }, SEND_AFTER_MS);
 }
 
 /**
@@ -151,10 +223,12 @@ const SEEN_KEY = "cat-prep-usage-seen";
 /** This device's visit for the day, once a day: its name, or null when it is counted already. */
 function visitToday(day: string): string | null {
   try {
-    const iso = /^\d{4}-\d{2}-\d{2}$/, seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "null") as { first?: unknown; last?: unknown } | null;
+    const iso = /^\d{4}-\d{2}-\d{2}$/,
+      seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "null") as { first?: unknown; last?: unknown } | null;
     if (seen?.last === day) return null;
     // A student from before this was counted started on the day their progress says, not today.
-    const since: unknown = seen?.first ?? (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as { since?: unknown } | null)?.since;
+    const since: unknown =
+      seen?.first ?? (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as { since?: unknown } | null)?.since;
     const first = typeof since === "string" && iso.test(since) && since <= day ? since : day;
     localStorage.setItem(SEEN_KEY, JSON.stringify({ first, last: day }));
     return visitName(first, day);
@@ -176,7 +250,9 @@ export function countPage(pathname: string): void {
         const ref = refName(document.referrer, location.search, location.host);
         if (ref) q = add(q, day, "refs", ref);
       }
-    } catch { /* no sessionStorage: skip the referrer */ }
+    } catch {
+      /* no sessionStorage: skip the referrer */
+    }
     return q;
   });
 }
@@ -188,22 +264,38 @@ export function countFeature(name: string): void {
 }
 
 /** Counts the first set or drill ever finished on this device: the moment a visitor becomes a student. Call it before recording. */
-export function countFirst(st: Pick<AppState, "rcAttempts" | "lrAttempts" | "vaAttempts" | "crAttempts" | "holdRuns">, kind: "rc" | "lr" | "va" | "cr" | "hold"): void {
-  if (st.rcAttempts.length + st.lrAttempts.length + st.vaAttempts.length + st.crAttempts.length + st.holdRuns.length === 0) countFeature("first:" + kind);
+export function countFirst(
+  st: Pick<AppState, "rcAttempts" | "lrAttempts" | "vaAttempts" | "crAttempts" | "holdRuns">,
+  kind: "rc" | "lr" | "va" | "cr" | "hold",
+): void {
+  if (
+    st.rcAttempts.length + st.lrAttempts.length + st.vaAttempts.length + st.crAttempts.length + st.holdRuns.length ===
+    0
+  )
+    countFeature("first:" + kind);
 }
 
 /**
  * Counts one timed attempt of a library set (F109 reads these as a median later). Article sets (art-) are the
  * student's own and untimed attempts (`away` above zero) say nothing about time, so neither is counted.
  */
-export function countSet(kind: "rc" | "lr", setId: string, version: string | undefined, secs: number, correct: number, questions: number, away = 0): void {
+export function countSet(
+  kind: "rc" | "lr",
+  setId: string,
+  version: string | undefined,
+  secs: number,
+  correct: number,
+  questions: number,
+  away = 0,
+): void {
   if (setId.startsWith("art-") || away > 0 || secs < 1 || questions < 1 || questions > 10) return;
   const id = `${kind}:${setId}`;
   if (!/^[A-Za-z0-9:_.-]{1,100}$/.test(id)) return;
   const v = version && /^[A-Za-z0-9_-]{1,24}$/.test(version) ? version : "";
   change((queue, day) => {
     const [q, b] = batchFor(queue, day);
-    if (b.sets.length < MAX_SETS) b.sets.push({ id, v, secs: Math.round(secs), c: Math.max(0, Math.min(correct, questions)), n: questions });
+    if (b.sets.length < MAX_SETS)
+      b.sets.push({ id, v, secs: Math.round(secs), c: Math.max(0, Math.min(correct, questions)), n: questions });
     return q;
   });
 }
@@ -220,7 +312,10 @@ async function send(keepalive: boolean): Promise<void> {
     let back: Batch[] = [];
     for (const [i, b] of out.entries()) {
       const res = await api("/usage", b, { keepalive, timeoutMs: 10_000 });
-      if (!res.ok && (res.status === 0 || res.status >= 500)) { back = out.slice(i); break; }
+      if (!res.ok && (res.status === 0 || res.status >= 500)) {
+        back = out.slice(i);
+        break;
+      }
     }
     if (back.length) write(back.reduce(merge, read()));
   } finally {

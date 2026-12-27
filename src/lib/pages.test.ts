@@ -10,7 +10,13 @@ import { TITLES } from "./titles";
 
 const di = LR_CATALOG.filter((s) => isDi(s.type)).length;
 const fixed = fixedPages({ rc: RC_CATALOG.length, lr: LR_CATALOG.length - di, di });
-const pages = [...fixed, ...GUIDES.map(guidePage), ...RC_CATALOG.map(rcPage), ...LR_CATALOG.map(lrPage), ...replays.map(replayPage)];
+const pages = [
+  ...fixed,
+  ...GUIDES.map(guidePage),
+  ...RC_CATALOG.map(rcPage),
+  ...LR_CATALOG.map(lrPage),
+  ...replays.map(replayPage),
+];
 
 describe("what a shared link shows", () => {
   it("gives every page in the sitemap, every set and every replay its own words", () => {
@@ -20,7 +26,8 @@ describe("what a shared link shows", () => {
     expect(pages.length).toBeGreaterThan(140);
   });
   it("never says the same thing about two pages", () => {
-    for (const key of ["name", "headline"] as const) expect(new Set(pages.map((p) => p[key])).size, key).toBe(pages.length);
+    for (const key of ["name", "headline"] as const)
+      expect(new Set(pages.map((p) => p[key])).size, key).toBe(pages.length);
   });
   it("is named as in the tab, and is short enough to be read whole", () => {
     for (const p of fixed) expect(p.name, p.path).toBe(TITLES[p.path]);
@@ -33,7 +40,9 @@ describe("what a shared link shows", () => {
     }
   });
   it("has a picture for each kind, and no picture that nothing uses", () => {
-    const drawn = Object.keys(import.meta.glob("../../public/og/*.png")).map((f) => f.replace(/^.*\/(\w+)\.png$/, "$1"));
+    const drawn = Object.keys(import.meta.glob("../../public/og/*.png")).map((f) =>
+      f.replace(/^.*\/(\w+)\.png$/, "$1"),
+    );
     expect(drawn.sort()).toEqual(Object.keys(CARDS).sort());
     expect(html).toContain('content="https://99ile.in/og/home.png"');
     expect(html).toContain(`content="${CARDS.home}"`);
@@ -59,7 +68,13 @@ describe("a page's own HTML", () => {
     expect(scripts(out)).toEqual(scripts(html));
   });
   it("escapes a name that would break the tag, and leaves $ signs alone", () => {
-    const odd = pageHtml(html, { path: "/x", name: 'A "quoted" <b> & $1', headline: "$& cost", description: 'He said "no" to $2 and that was that, twice.', card: "home" });
+    const odd = pageHtml(html, {
+      path: "/x",
+      name: 'A "quoted" <b> & $1',
+      headline: "$& cost",
+      description: 'He said "no" to $2 and that was that, twice.',
+      card: "home",
+    });
     expect(odd).toContain("<title>A &quot;quoted&quot; &lt;b&gt; &amp; $1 · 99ile</title>");
     expect(odd).toContain('content="$&amp; cost"');
   });

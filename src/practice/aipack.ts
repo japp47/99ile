@@ -22,10 +22,19 @@ export interface AiRcSet {
 export function aiPack(sets: RcSet[]): { v: 1; sets: AiRcSet[] } {
   return {
     v: 1,
-    sets: sets.filter((s) => s.summary).map((s) => ({
-      id: s.id, v: rcVersion(s), title: s.title,
-      paras: s.paras.map(sentences),
-      summary: { model: s.summary!.model, tone: s.summary!.tone, claim: s.summary!.claim, qualifier: s.summary!.qualifier },
-    })),
+    sets: sets
+      .filter((s) => s.summary)
+      .map((s) => ({
+        id: s.id,
+        v: rcVersion(s),
+        title: s.title,
+        paras: s.paras.map(sentences),
+        summary: {
+          model: s.summary!.model,
+          tone: s.summary!.tone,
+          claim: s.summary!.claim,
+          qualifier: s.summary!.qualifier,
+        },
+      })),
   };
 }

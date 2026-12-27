@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "react-router-dom";
+import { RouterProvider } from "react-router/dom";
 import { router } from "./App";
 import { FocusProvider } from "./lib/focus";
 import { registerServiceWorker, repairViewport } from "./lib/pwa";
@@ -9,12 +9,13 @@ import { API_ENABLED } from "./lib/api";
 import { movedTo } from "./lib/domain";
 import { whenIdle } from "./lib/idle";
 import { takeReminderVisit } from "./lib/notify";
+import { fetchPages } from "./lib/pageLoad";
+import { Quiet } from "./components/Optional";
 import "./index.css";
-import { reloadOnce, staleUrl } from "./lib/reload";
 
-// A deploy renamed the code files while this tab was open: Vite reports the failed load here; a reload fetches the new
-// version (lib/reload.ts, at most once a minute).
-window.addEventListener("vite:preloadError", (e) => { if (reloadOnce(Date.now(), staleUrl(e.payload))) e.preventDefault(); });
+// Vite's own answer to a code file that did not load, a reload on "vite:preloadError", is left out on purpose: it also
+// fired for pages fetched in advance, and wiped what the student was typing. The page that needs the file reloads
+// itself instead (RouteError in App.tsx).
 
 // The old address (99ile.pages.dev) only sends students to 99ile.in. Nothing boots there: no service worker, no store.
 const moved = movedTo(location);
@@ -30,16 +31,40 @@ const SyncRunner = API_ENABLED ? lazy(() => import("./components/SyncRunner")) :
 function Sync() {
   const [ready, setReady] = useState(false);
   useEffect(() => whenIdle(() => setReady(true)), []);
-  return SyncRunner && ready ? <Suspense fallback={null}><SyncRunner /></Suspense> : null;
+  return SyncRunner && ready ? (
+    <Quiet>
+      <Suspense fallback={null}>
+        <SyncRunner />
+      </Suspense>
+    </Quiet>
+  ) : null;
 }
 
-if (!moved) createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <StoreProvider>
-      {API_ENABLED && <Sync />}
-      <FocusProvider>
-        <RouterProvider router={router} future={{ v7_startTransition: true }} />
-      </FocusProvider>
-    </StoreProvider>
-  </StrictMode>,
+/** The last resort, for an error outside the pages: the router draws its own for everything inside them. */
+const Broken = (
+  <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 px-6 py-10">
+    <h1 className="text-title font-bold">Something went wrong</h1>
+    <p className="text-base">99ile could not start. Your progress is safe on this device.</p>
+    <p>
+      <a href="/" className="text-base font-medium text-primary underline underline-offset-4">
+        Open 99ile again
+      </a>
+    </p>
+  </main>
 );
+
+if (!moved) {
+  fetchPages(router.state.matches.map((m) => m.route.element));
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Quiet instead={Broken}>
+        <StoreProvider>
+          {API_ENABLED && <Sync />}
+          <FocusProvider>
+            <RouterProvider router={router} />
+          </FocusProvider>
+        </StoreProvider>
+      </Quiet>
+    </StrictMode>,
+  );
+}

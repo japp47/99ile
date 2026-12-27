@@ -133,7 +133,7 @@ npm run build && npm run size
 
 ## Offline
 
-The service worker (`pwa/sw.js`, filled in by `vite.config.ts` at build time) caches every built file after the first visit: the app, the fonts and all content files. That is why the site opens instantly and works without internet from the second visit on. It registers only after the page has loaded, so it never slows the first visit.
+The service worker (`pwa/sw.js`, filled in by `vite.config.ts` at build time) caches the built files after the first visit: the app, the fonts and all content files, but not the PDF and QR readers, which only serve things that need the internet. After a deploy it fetches only the files that changed (D139). That is why the site opens instantly and works without internet from the second visit on. It registers only after the page has loaded, so it never slows the first visit.
 
 ## Ideas for later
 

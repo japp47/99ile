@@ -49,7 +49,7 @@ func TestProxySecret(t *testing.T) {
 		r.Header.Set("X-Proxy-Secret", cfg.ProxySecret)
 		r.Header.Set("X-Client-Ip", "2001:db8::1")
 	})
-	if rec.Code != 200 || ip != "2001:db8::1" {
+	if rec.Code != 200 || ip != "2001:db8::" {
 		t.Fatalf("with secret: %d %q", rec.Code, ip)
 	}
 }
@@ -67,5 +67,29 @@ func TestHash(t *testing.T) {
 	}
 	if _, id := NewHasher(config.Config{}).Hash("1.2.3.4"); id != 0 {
 		t.Fatal("dev key id is 0")
+	}
+}
+
+// A home line owns a whole /64 of IPv6 addresses: the limits must count it as one.
+func TestOneHomeLineIsOneAddress(t *testing.T) {
+	cfg := config.Config{Env: "prod", ProxySecret: strings.Repeat("s", 32), IPHashKey: bytes.Repeat([]byte{1}, 32), TurnstileSecret: "x"}
+	from := func(ip string) string {
+		_, seen := serve(cfg, func(r *http.Request) {
+			r.Header.Set("X-Proxy-Secret", cfg.ProxySecret)
+			r.Header.Set("X-Client-Ip", ip)
+		})
+		return seen
+	}
+	if a, b := from("2401:4900:1c2b:3d4e::1"), from("2401:4900:1c2b:3d4e:aaaa:bbbb:cccc:dddd"); a == "" || a != b {
+		t.Errorf("one line counted as two: %q and %q", a, b)
+	}
+	if a, b := from("2401:4900:1c2b:3d4e::1"), from("2401:4900:1c2b:3d4f::1"); a == b {
+		t.Errorf("two lines counted as one: %q", a)
+	}
+	if got := from("::ffff:203.0.113.9"); got != "203.0.113.9" {
+		t.Errorf("an IPv4 address written as IPv6: %q", got)
+	}
+	if got := from("203.0.113.9"); got != "203.0.113.9" {
+		t.Errorf("IPv4 changed: %q", got)
 	}
 }

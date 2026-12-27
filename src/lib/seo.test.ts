@@ -9,13 +9,28 @@ suite("the sitemap", () => {
   const xml = sitemapXml(paths);
 
   it("lists the home page, the public pages and every guide but the CAT 2026 one", () => {
-    for (const p of ["/", "/varc", "/dilr", "/guides", "/privacy", "/contact", "/guides/start-here", "/guides/exam-day"]) expect(paths, p).toContain(p);
+    for (const p of [
+      "/",
+      "/varc",
+      "/dilr",
+      "/guides",
+      "/privacy",
+      "/contact",
+      "/guides/start-here",
+      "/guides/exam-day",
+    ])
+      expect(paths, p).toContain(p);
     expect(paths).not.toContain("/guides/last-25-days");
     expect(paths.filter((p) => p.startsWith("/guides/"))).toHaveLength(GUIDES.length - 1);
   });
   it("leaves out the personal pages, the players and the pages that are not there yet", () => {
-    for (const p of ["/today", "/progress", "/history", "/errors", "/settings", "/you", "/admin", "/signin", "/quant"]) expect(paths, p).not.toContain(p);
-    expect(paths.filter((p) => p.startsWith("/practice/"))).toEqual(["/practice/replay", "/practice/arena", "/practice/article"]);
+    for (const p of ["/today", "/progress", "/history", "/errors", "/settings", "/you", "/admin", "/signin", "/quant"])
+      expect(paths, p).not.toContain(p);
+    expect(paths.filter((p) => p.startsWith("/practice/"))).toEqual([
+      "/practice/replay",
+      "/practice/arena",
+      "/practice/article",
+    ]);
     expect(paths).toContain("/hold");
     expect(paths.some((p) => /^\/practice\/(rc|lr|replay)\//.test(p))).toBe(false);
   });
@@ -60,7 +75,9 @@ suite("the site's own description", () => {
 });
 
 suite("the site's name as people type it", () => {
-  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1])["@graph"] as Record<string, unknown>[];
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1])[
+    "@graph"
+  ] as Record<string, unknown>[];
 
   it("tells search that 99 ile and 99-ile mean this site, on the site and on its owner", () => {
     for (const type of ["WebSite", "Organization"]) {
@@ -77,7 +94,16 @@ suite("the site's name as people type it", () => {
 
 suite("pages search is asked not to index", () => {
   it("covers Sign in and the personal pages, with or without a slash or a sub-page", () => {
-    for (const p of ["/signin", "/today", "/progress/", "/progress/mock-review/abc", "/review/2026-w46", "/settings", "/you"]) expect(isPersonalPath(p), p).toBe(true);
+    for (const p of [
+      "/signin",
+      "/today",
+      "/progress/",
+      "/progress/mock-review/abc",
+      "/review/2026-w46",
+      "/settings",
+      "/you",
+    ])
+      expect(isPersonalPath(p), p).toBe(true);
   });
   it("never covers a page the sitemap lists", () => {
     const paths = publicPaths(GUIDES.map((g) => g.id));

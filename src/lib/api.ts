@@ -9,7 +9,8 @@ export const API_ENABLED = import.meta.env.VITE_API_ENABLED === "1";
 /** "Sign in with Google" (B7) is shown only when the server has a Google client: VITE_GOOGLE_SIGNIN=1 as well. */
 export const SIGNIN_ENABLED = API_ENABLED && import.meta.env.VITE_GOOGLE_SIGNIN === "1";
 
-export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; code: string; message: string };
+export type ApiResult<T> =
+  { ok: true; status: number; data: T } | { ok: false; status: number; code: string; message: string };
 
 export interface CallOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
@@ -32,10 +33,15 @@ export async function api<T>(path: string, body?: unknown, opts: CallOptions = {
       keepalive: opts.keepalive,
       signal: ctl.signal,
     });
-    const json = await res.json().catch(() => null);
+    const json: unknown = await res.json().catch(() => null);
     if (res.ok) return { ok: true, status: res.status, data: json as T };
     const err = (json as { error?: { code?: string; message?: string } } | null)?.error;
-    return { ok: false, status: res.status, code: err?.code ?? "http_" + res.status, message: err?.message ?? "The server could not answer just now." };
+    return {
+      ok: false,
+      status: res.status,
+      code: err?.code ?? "http_" + res.status,
+      message: err?.message ?? "The server could not answer just now.",
+    };
   } catch {
     return { ok: false, status: 0, code: "offline", message: OFFLINE };
   } finally {

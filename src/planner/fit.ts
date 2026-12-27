@@ -46,22 +46,36 @@ const round5 = (n: number) => Math.round(n / 5) * 5;
  * The day's minutes split across the live sections: weighted, the hardest section boosted, every section at least the
  * floor, multiples of five that add up to the total exactly (the rounding goes to the largest share).
  */
-export function split(total: number, live: SectionId[], weak: SectionId | null, repeat: boolean, floor: number): Record<SectionId, number> {
+export function split(
+  total: number,
+  live: SectionId[],
+  weak: SectionId | null,
+  repeat: boolean,
+  floor: number,
+): Record<SectionId, number> {
   const out = {} as Record<SectionId, number>;
   if (!live.length) return out;
-  if (live.length === 1) { out[live[0]] = total; return out; }
+  if (live.length === 1) {
+    out[live[0]] = total;
+    return out;
+  }
   const sum = live.reduce((s, id) => s + WEIGHT[id], 0);
   const share = Object.fromEntries(live.map((id) => [id, WEIGHT[id] / sum])) as Record<SectionId, number>;
   if (weak && live.includes(weak)) {
-    const before = share[weak], after = Math.min(0.9, before + (repeat ? BOOST.repeat : BOOST.usual));
+    const before = share[weak],
+      after = Math.min(0.9, before + (repeat ? BOOST.repeat : BOOST.usual));
     for (const id of live) share[id] = id === weak ? after : (share[id] * (1 - after)) / (1 - before);
   }
   // Too little time for every floor: an even split is the fairest thing left.
   if (total < floor * live.length) {
     const each = round5(total / live.length);
-    live.forEach((id) => { out[id] = each; });
+    live.forEach((id) => {
+      out[id] = each;
+    });
   } else {
-    live.forEach((id) => { out[id] = Math.max(floor, round5(total * share[id])); });
+    live.forEach((id) => {
+      out[id] = Math.max(floor, round5(total * share[id]));
+    });
   }
   // Add up exactly: the difference goes to (or comes from) the largest share, never below the floor.
   const byShare = [...live].sort((a, b) => out[b] - out[a]);
@@ -80,9 +94,14 @@ export function split(total: number, live: SectionId[], weak: SectionId | null, 
  * (practice/starter.ts). It used to be the Start here guide, so someone who came to practise and answered four
  * questions was given an article to read (audit, 26 Dec 2026). The guide is still one tap away in Guides.
  */
-export interface FirstStep { kind: "set" | "today" | "sectional"; label: string; to: string }
+export interface FirstStep {
+  kind: "set" | "today" | "sectional";
+  label: string;
+  to: string;
+}
 export function firstStep(stand: Stand): FirstStep {
-  if (stand === "repeat") return { kind: "sectional", label: "A timed VARC sectional, to see where you stand", to: "/practice/sectional" };
+  if (stand === "repeat")
+    return { kind: "sectional", label: "A timed VARC sectional, to see where you stand", to: "/practice/sectional" };
   if (stand === "some") return { kind: "today", label: "Today's plan, as it is", to: "/today" };
   return { kind: "set", label: "One short passage with four questions, then today's plan", to: STARTER };
 }
@@ -95,8 +114,12 @@ export interface FittedPlan {
 /** The plan the answers make for the live sections. */
 export function fitPlan(a: Answers, live: SectionId[]): FittedPlan {
   const repeat = a.stand === "repeat";
-  const wd = split(a.wd, live, a.weak, repeat, FLOOR.wd), we = split(a.we, live, a.weak, repeat, FLOOR.we);
-  const minutes = Object.fromEntries(live.map((id) => [id, { wd: wd[id], we: we[id] }])) as Record<SectionId, { wd: number; we: number }>;
+  const wd = split(a.wd, live, a.weak, repeat, FLOOR.wd),
+    we = split(a.we, live, a.weak, repeat, FLOOR.we);
+  const minutes = Object.fromEntries(live.map((id) => [id, { wd: wd[id], we: we[id] }])) as Record<
+    SectionId,
+    { wd: number; we: number }
+  >;
   return { minutes, first: firstStep(a.stand) };
 }
 

@@ -7,14 +7,47 @@ import { SITE_URL } from "./domain";
  * site has, and the extension, are listed too (26 Dec 2026); the sets themselves are not, because their text is drawn
  * by script and there are over a hundred.
  */
-const STATIC_PATHS = ["/", "/varc", "/dilr", "/practice", "/hold", "/practice/replay", "/practice/arena", "/practice/article", "/extension", "/guides", "/exams", "/updates", "/stories", "/roadmap", "/contact", "/privacy"];
+const STATIC_PATHS = [
+  "/",
+  "/varc",
+  "/dilr",
+  "/practice",
+  "/hold",
+  "/practice/replay",
+  "/practice/arena",
+  "/practice/article",
+  "/extension",
+  "/guides",
+  "/exams",
+  "/updates",
+  "/stories",
+  "/roadmap",
+  "/contact",
+  "/privacy",
+];
 
 /**
  * Pages that are only for the signed-in or the one student at this device (Sign in, Today, Progress, Settings…). They stay
  * out of the sitemap, and a page there tells search not to index it: every page's header links to `/signin?then=<that page>`,
  * so a crawler otherwise finds a new "sign in" address for each page and lists it as a duplicate of `/signin`.
  */
-const PERSONAL = new Set(["/signin", "/today", "/plan", "/progress", "/history", "/errors", "/words", "/journal", "/review", "/settings", "/you", "/admin", "/link", "/unsubscribe", "/setup"]);
+const PERSONAL = new Set([
+  "/signin",
+  "/today",
+  "/plan",
+  "/progress",
+  "/history",
+  "/errors",
+  "/words",
+  "/journal",
+  "/review",
+  "/settings",
+  "/you",
+  "/admin",
+  "/link",
+  "/unsubscribe",
+  "/setup",
+]);
 
 /** True for a personal page, or anything under one (`/progress/mock-review/…`, `/review/…`). */
 export const isPersonalPath = (pathname: string): boolean => {
@@ -29,7 +62,10 @@ export const isPersonalPath = (pathname: string): boolean => {
 const NOT_LISTED = new Set(["last-25-days"]);
 
 /** Every address worth indexing: the fixed pages, then one per guide. */
-export const publicPaths = (guideIds: string[]): string[] => [...STATIC_PATHS, ...guideIds.filter((id) => !NOT_LISTED.has(id)).map((id) => "/guides/" + id)];
+export const publicPaths = (guideIds: string[]): string[] => [
+  ...STATIC_PATHS,
+  ...guideIds.filter((id) => !NOT_LISTED.has(id)).map((id) => "/guides/" + id),
+];
 
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

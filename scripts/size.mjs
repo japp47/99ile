@@ -20,12 +20,17 @@ const first = (re) => html.match(re)?.[1];
 const gz = (path) => gzipSync(readFileSync("dist" + path)).length;
 
 // Vite replaces non-filename characters (such as `&`) with underscores in chunk names.
-const contentNames = new Set([...readdirSync("content/rc").map((f) => f.replace(/\.json$/, "").replace(/[^a-zA-Z0-9_-]/g, "_")), "paragraphs"]);
+const contentNames = new Set([
+  ...readdirSync("content/rc").map((f) => f.replace(/\.json$/, "").replace(/[^a-zA-Z0-9_-]/g, "_")),
+  "paragraphs",
+]);
 const content = readdirSync("dist/assets")
   .filter((f) => f.endsWith(".js") && contentNames.has(f.replace(/-[\w-]{8}\.js$/, "")))
   .map((f) => ({ f, size: gz("/assets/" + f) }))
   .sort((a, b) => b.size - a.size);
-const fonts = readdirSync("dist/fonts").filter((f) => f.endsWith("-latin.woff2")).map((f) => "/fonts/" + f);
+const fonts = readdirSync("dist/fonts")
+  .filter((f) => f.endsWith("-latin.woff2"))
+  .map((f) => "/fonts/" + f);
 const fontBytes = fonts.reduce((s, f) => s + statSync("dist" + f).size, 0);
 
 const rows = [
@@ -36,11 +41,20 @@ const rows = [
 ];
 let failed = false;
 for (const [name, path, budget, measure] of rows) {
-  if (!path) { console.error(`${name}: not found in dist/. Run npm run build first.`); failed = true; continue; }
+  if (!path) {
+    console.error(`${name}: not found in dist/. Run npm run build first.`);
+    failed = true;
+    continue;
+  }
   const size = measure(path.replace(/^.*\/assets\//, "/assets/"));
   const over = size > budget;
   failed ||= over;
-  console.log(`${over ? "OVER" : "ok  "}  ${name.padEnd(17)} ${(size / KB).toFixed(1).padStart(6)} KB, budget ${budget / KB} KB  (${path})`);
+  console.log(
+    `${over ? "OVER" : "ok  "}  ${name.padEnd(17)} ${(size / KB).toFixed(1).padStart(6)} KB, budget ${budget / KB} KB  (${path})`,
+  );
 }
-if (content.length) console.log(`      ${content.length} content files: ${content.map((c) => c.f.replace(/-[\w-]{8}\.js$/, "") + " " + (c.size / KB).toFixed(0)).join(", ")} KB`);
+if (content.length)
+  console.log(
+    `      ${content.length} content files: ${content.map((c) => c.f.replace(/-[\w-]{8}\.js$/, "") + " " + (c.size / KB).toFixed(0)).join(", ")} KB`,
+  );
 process.exit(failed ? 1 : 0);

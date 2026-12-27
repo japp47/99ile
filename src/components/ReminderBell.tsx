@@ -1,8 +1,9 @@
-import { lazy, Suspense, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { lazy, useRef, useState } from "react";
+import { Link } from "react-router";
 import { Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_ENABLED } from "../lib/api";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const ReminderPanel = lazy(() => import("./ReminderPanel"));
 
@@ -19,13 +20,33 @@ export default function ReminderBell({ className }: { className?: string }) {
   if (!API_ENABLED) return null;
   return (
     <>
-      <button ref={ref} type="button" aria-label="Study reminders" title="Study reminders" aria-haspopup="dialog" aria-expanded={open}
-        onPointerEnter={() => { void import("./ReminderPanel"); }}
-        onClick={() => { setLoaded(true); setOpen((o) => !o); }}
-        className={cn("grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-foreground/75 transition-colors hover:bg-card hover:text-foreground active:bg-card active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none", open && "bg-card text-foreground", className)}>
+      <button
+        ref={ref}
+        type="button"
+        aria-label="Study reminders"
+        title="Study reminders"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onPointerEnter={() => {
+          void import("./ReminderPanel");
+        }}
+        onClick={() => {
+          setLoaded(true);
+          setOpen((o) => !o);
+        }}
+        className={cn(
+          "grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-foreground/75 transition-colors hover:bg-card hover:text-foreground active:bg-card active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none",
+          open && "bg-card text-foreground",
+          className,
+        )}
+      >
         <Bell className="size-5" aria-hidden />
       </button>
-      {loaded && <Suspense fallback={null}><ReminderPanel open={open} onOpenChange={setOpen} anchor={ref} /></Suspense>}
+      {loaded && (
+        <Optional instead={<LoadFailed />}>
+          <ReminderPanel open={open} onOpenChange={setOpen} anchor={ref} />
+        </Optional>
+      )}
     </>
   );
 }
@@ -38,8 +59,16 @@ export default function ReminderBell({ className }: { className?: string }) {
 export function ReminderLink({ onPick, className }: { onPick?: () => void; className?: string }) {
   if (!API_ENABLED) return null;
   return (
-    <Link to="/settings#reminders" onClick={onPick} aria-label="Study reminders" title="Study reminders"
-      className={cn("grid size-11 shrink-0 place-items-center rounded-md text-foreground/75 transition-colors hover:bg-card hover:text-foreground active:bg-card active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none", className)}>
+    <Link
+      to="/settings#reminders"
+      onClick={onPick}
+      aria-label="Study reminders"
+      title="Study reminders"
+      className={cn(
+        "grid size-11 shrink-0 place-items-center rounded-md text-foreground/75 transition-colors hover:bg-card hover:text-foreground active:bg-card active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none",
+        className,
+      )}
+    >
       <Bell className="size-5" aria-hidden />
     </Link>
   );

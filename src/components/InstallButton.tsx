@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, useState } from "react";
 import { Download } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import { useInstall } from "../lib/pwa";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const InstallGuide = lazy(() => import("./InstallGuide"));
 
@@ -12,7 +13,13 @@ const InstallGuide = lazy(() => import("./InstallGuide"));
  * Shown in the phone header, the desktop sidebar and the wide home-page header, so a wide iPad gets it too.
  * `hideWhenInstalled` drops it where an unusable button would only take space.
  */
-export default function InstallButton({ hideWhenInstalled, className }: { hideWhenInstalled?: boolean; className?: string }) {
+export default function InstallButton({
+  hideWhenInstalled,
+  className,
+}: {
+  hideWhenInstalled?: boolean;
+  className?: string;
+}) {
   const navigate = useNavigate();
   const { installed, canPrompt, ios, prompt } = useInstall();
   const [guide, setGuide] = useState(false);
@@ -23,16 +30,34 @@ export default function InstallButton({ hideWhenInstalled, className }: { hideWh
   const install = async () => {
     if (installed) return;
     if (canPrompt) await prompt();
-    else if (ios) { setLoaded(true); setGuide(true); }
-    else navigate("/settings#install");
+    else if (ios) {
+      setLoaded(true);
+      setGuide(true);
+    } else navigate("/settings#install");
   };
   return (
     <>
-      <button type="button" onClick={() => { void install(); }} disabled={installed} aria-label={label} title={label}
-        className={cn("grid size-11 shrink-0 place-items-center rounded-md text-foreground/75 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", installed && "cursor-default text-muted-foreground/45 hover:bg-transparent hover:text-muted-foreground/45", className)}>
+      <button
+        type="button"
+        onClick={() => {
+          void install();
+        }}
+        disabled={installed}
+        aria-label={label}
+        title={label}
+        className={cn(
+          "grid size-11 shrink-0 place-items-center rounded-md text-foreground/75 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          installed && "cursor-default text-muted-foreground/45 hover:bg-transparent hover:text-muted-foreground/45",
+          className,
+        )}
+      >
         <Download className="size-5" aria-hidden />
       </button>
-      {loaded && <Suspense fallback={null}><InstallGuide open={guide} onOpenChange={setGuide} /></Suspense>}
+      {loaded && (
+        <Optional instead={<LoadFailed />}>
+          <InstallGuide open={guide} onOpenChange={setGuide} />
+        </Optional>
+      )}
     </>
   );
 }

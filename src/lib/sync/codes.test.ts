@@ -20,10 +20,12 @@ describe("codes", () => {
       "https://evil.example/link#ABCDEFGH",
       "https://99ile.pages.dev/other#ABCDEFGH",
       "https://99ile.pages.dev/link#ABCD",
+      "https://99ile.pages.dev/link#%",
       "https://99ile.pages.dev/link?code=ABCDEFGH",
       "upi://pay?pa=x@bank",
       "ABCDEFGH",
       "",
-    ]) expect(parseLink(bad, origin), bad).toBeNull();
+    ])
+      expect(parseLink(bad, origin), bad).toBeNull();
   });
 });

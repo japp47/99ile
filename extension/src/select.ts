@@ -1,4 +1,4 @@
-import { asParagraphs, sentenceWith, withoutSite } from "./text";
+import { asParagraphs, MAX_TEXT, sentenceWith, withoutSite } from "./text";
 
 /**
  * The "Add to RC set" button (F53, D112): when the student finishes selecting text, a small button appears beside the
@@ -16,7 +16,8 @@ declare const __LOGO__: string;
 
 const BLOCKS = "p, li, blockquote, h2, h3, h4, pre, figcaption";
 /** A passage starts at this many words; one to three words are a word to save. */
-const MIN_PASSAGE = 15, MAX_WORD = 3;
+const MIN_PASSAGE = 15,
+  MAX_WORD = 3;
 
 const g = globalThis as unknown as { __ile99select?: boolean };
 if (!g.__ile99select) {
@@ -42,32 +43,56 @@ function start() {
   document.documentElement.appendChild(host);
 
   let what: { kind: "add" | "word"; data: Record<string, unknown> } | null = null;
-  const hide = () => { btn.style.display = "none"; btn.classList.remove("note"); what = null; };
+  const hide = () => {
+    btn.style.display = "none";
+    btn.classList.remove("note");
+    what = null;
+  };
 
   const show = () => {
     const sel = getSelection();
-    if (!sel || sel.isCollapsed || !sel.rangeCount) { hide(); return; }
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      hide();
+      return;
+    }
     // Not inside fields the student is typing in.
     const a = sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode?.parentElement;
-    if (a?.closest("input, textarea, [contenteditable=''], [contenteditable=true]")) { hide(); return; }
+    if (a?.closest("input, textarea, [contenteditable=''], [contenteditable=true]")) {
+      hide();
+      return;
+    }
     const flat = sel.toString().replace(/\s+/g, " ").trim();
     const n = flat ? flat.split(" ").length : 0;
-    const base = { title: pageTitle().slice(0, 200), site: siteName().slice(0, 100), link: location.href.slice(0, 500) };
+    const base = {
+      title: pageTitle().slice(0, 200),
+      site: siteName().slice(0, 100),
+      link: location.href.slice(0, 500),
+    };
     if (n >= MIN_PASSAGE) {
       what = { kind: "add", data: { ...base, text: selectionText(sel) } };
       label.textContent = `Add to RC set · ${n.toLocaleString("en-IN")} words`;
     } else if (n >= 1 && n <= MAX_WORD) {
       const word = flat.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
-      if (!word) { hide(); return; }
+      if (!word) {
+        hide();
+        return;
+      }
       const block = (a as Element | null)?.closest(BLOCKS + ", div, td");
-      what = { kind: "word", data: { ...base, word: word.slice(0, 60), sentence: block ? sentenceWith(block.textContent ?? "", word) : "" } };
+      what = {
+        kind: "word",
+        data: { ...base, word: word.slice(0, 60), sentence: block ? sentenceWith(block.textContent ?? "", word) : "" },
+      };
       label.textContent = "Add to my words";
-    } else { hide(); return; }
+    } else {
+      hide();
+      return;
+    }
     const rects = sel.getRangeAt(0).getClientRects();
     const r = rects[rects.length - 1] ?? sel.getRangeAt(0).getBoundingClientRect();
     btn.classList.remove("note");
     btn.style.display = "flex";
-    const w = btn.offsetWidth, h = btn.offsetHeight;
+    const w = btn.offsetWidth,
+      h = btn.offsetHeight;
     const x = Math.min(Math.max(8, r.right - w / 2), innerWidth - w - 8);
     const below = r.bottom + 10 + h < innerHeight;
     // Beside the end of the selection, but always inside the window: a long or keyboard selection can end off-screen.
@@ -77,24 +102,55 @@ function start() {
   };
 
   let timer = 0;
-  const later = () => { clearTimeout(timer); timer = window.setTimeout(show, 120); };
-  document.addEventListener("mouseup", (e) => { if (e.composedPath().includes(host)) return; later(); }, true);
-  document.addEventListener("keyup", (e) => { if (e.key === "Escape") hide(); else if (e.shiftKey || e.key === "Shift") later(); }, true);
-  document.addEventListener("mousedown", (e) => { if (!e.composedPath().includes(host)) hide(); }, true);
-  document.addEventListener("selectionchange", () => { if (getSelection()?.isCollapsed) hide(); });
+  const later = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(show, 120);
+  };
+  document.addEventListener(
+    "mouseup",
+    (e) => {
+      if (e.composedPath().includes(host)) return;
+      later();
+    },
+    true,
+  );
+  document.addEventListener(
+    "keyup",
+    (e) => {
+      if (e.key === "Escape") hide();
+      else if (e.shiftKey || e.key === "Shift") later();
+    },
+    true,
+  );
+  document.addEventListener(
+    "mousedown",
+    (e) => {
+      if (!e.composedPath().includes(host)) hide();
+    },
+    true,
+  );
+  document.addEventListener("selectionchange", () => {
+    if (getSelection()?.isCollapsed) hide();
+  });
   // No hiding on scroll: the button is placed on the page, so it moves with the text, and some sites scroll on their own.
 
   // The click is the student's: the background opens the panel in the same turn and adds the text to the set.
   btn.addEventListener("click", () => {
     if (!what) return;
     const sent = what;
-    chrome.runtime.sendMessage({ to: "ile99", type: sent.kind, ...sent.data }).then((r: { opened?: boolean } | undefined) => {
-      if (r && r.opened === false) {
-        btn.classList.add("note");
-        label.textContent = sent.kind === "word" ? "Added. Click the 99ile icon to see it." : "Added. Click the 99ile icon to see your set.";
-        setTimeout(hide, 3500);
-      } else hide();
-    }).catch(hide);
+    chrome.runtime
+      .sendMessage({ to: "ile99", type: sent.kind, ...sent.data })
+      .then((r: { opened?: boolean } | undefined) => {
+        if (r && r.opened === false) {
+          btn.classList.add("note");
+          label.textContent =
+            sent.kind === "word"
+              ? "Added. Click the 99ile icon to see it."
+              : "Added. Click the 99ile icon to see your set.";
+          setTimeout(hide, 3500);
+        } else hide();
+      })
+      .catch(hide);
     if (sent.kind === "add") markSelection();
   });
 }
@@ -107,11 +163,13 @@ function markSelection() {
   if (!H || !reg || !sel?.rangeCount) return;
   const r = sel.getRangeAt(0).cloneRange();
   const h = reg.get("ile99-used");
-  if (h) h.add(r); else reg.set("ile99-used", new H(r));
+  if (h) h.add(r);
+  else reg.set("ile99-used", new H(r));
   if (!document.getElementById("ile99-highlight-style")) {
     const s = document.createElement("style");
     s.id = "ile99-highlight-style";
-    s.textContent = "::highlight(ile99-used){background-color:rgba(255,225,90,.32)}::highlight(ile99-proof){background-color:#FFE15A;color:#141A24}";
+    s.textContent =
+      "::highlight(ile99-used){background-color:rgba(255,225,90,.32)}::highlight(ile99-proof){background-color:#FFE15A;color:#141A24}";
     document.head.appendChild(s);
   }
   sel.removeAllRanges();
@@ -120,12 +178,19 @@ function markSelection() {
 function selectionText(sel: Selection): string {
   const box = document.createElement("div");
   for (let i = 0; i < sel.rangeCount; i++) box.appendChild(sel.getRangeAt(i).cloneContents());
-  const blocks = [...box.querySelectorAll(BLOCKS)].filter((b) => !b.querySelector(BLOCKS)).map((b) => b.textContent ?? "");
-  return (blocks.length > 1 ? asParagraphs(blocks) : asParagraphs(sel.toString().split(/\n+/))).slice(0, 200_000);
+  const blocks = [...box.querySelectorAll(BLOCKS)]
+    .filter((b) => !b.querySelector(BLOCKS))
+    .map((b) => b.textContent ?? "");
+  return (blocks.length > 1 ? asParagraphs(blocks) : asParagraphs(sel.toString().split(/\n+/))).slice(0, MAX_TEXT);
 }
 
 const siteName = () =>
-  document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content?.trim() || location.hostname.replace(/^www\./, "");
-const pageTitle = () => withoutSite(
-  document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content?.trim() || document.querySelector("h1")?.textContent?.trim() || document.title,
-  location.hostname);
+  document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content?.trim() ||
+  location.hostname.replace(/^www\./, "");
+const pageTitle = () =>
+  withoutSite(
+    document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content?.trim() ||
+      document.querySelector("h1")?.textContent?.trim() ||
+      document.title,
+    location.hostname,
+  );

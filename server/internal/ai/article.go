@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 
@@ -101,11 +102,14 @@ type ArticleSet struct {
 
 func words(s string) int { return len(strings.Fields(s)) }
 
+// tooLong counts characters, as the site does. Counting bytes would refuse a Hindi title of 70 letters.
+func tooLong(s string, most int) bool { return utf8.RuneCountInString(s) > most }
+
 // validArticle holds a request to the limits before anything is spent; it returns the reason when it fails.
 func validArticle(a *ArticleIn) string {
 	a.Title, a.Site, a.Link = strings.TrimSpace(a.Title), strings.TrimSpace(a.Site), strings.TrimSpace(a.Link)
 	switch {
-	case len(a.Title) > 200 || len(a.Site) > 100 || len(a.Link) > 500:
+	case tooLong(a.Title, 200) || tooLong(a.Site, 100) || tooLong(a.Link, 500):
 		return "The title, source or link is too long."
 	case a.Link != "" && !webLink(a.Link):
 		return "The link must start with http:// or https://."
@@ -118,7 +122,7 @@ func validArticle(a *ArticleIn) string {
 			return "A paragraph is empty or far too long."
 		}
 		for _, s := range p {
-			if strings.TrimSpace(s) == "" || len(s) > articleMaxSent {
+			if strings.TrimSpace(s) == "" || tooLong(s, articleMaxSent) {
 				return "A sentence is empty or far too long."
 			}
 			n += words(s)
@@ -130,10 +134,12 @@ func validArticle(a *ArticleIn) string {
 	return ""
 }
 
-// articleKey is the hash of the article's text, as the cache knows it: case and spacing do not matter.
+// articleKey is the hash of everything the student sends that reaches the prompt, as the cache knows it: the text and
+// the title (without it, a title written as instructions would shape the set every other reader of that article gets).
+// Case and spacing do not matter.
 func articleKey(a *ArticleIn) []byte {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s|%d|", kindArticle, PromptV)
+	fmt.Fprintf(&b, "%s|%d|%s\n", kindArticle, PromptV, norm(a.Title))
 	for _, p := range a.Paras {
 		for _, s := range p {
 			b.WriteString(norm(s))
@@ -546,6 +552,11 @@ func (s *Service) ArticleHandler() http.Handler {
 func (s *Service) JobHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		d, _ := account.FromContext(r.Context())
+		job := r.PathValue("job")
+		if !ids.Valid(job) { // Postgres would call it an error of ours
+			httpx.WriteError(w, http.StatusNotFound, "not_found", "That set could not be found.")
+			return
+		}
 		var state, stage string
 		var out []byte
 		var msg *string
@@ -554,7 +565,7 @@ func (s *Service) JobHandler() http.Handler {
 		err := s.DB.QueryRow(r.Context(), `select j.state, j.stage, j.output, j.error,
 			(select count(*) from ai.jobs q where j.state = 'queued' and q.state in ('queued', 'running') and q.created_at < j.created_at)
 			from ai.jobs j where j.id = $1 and j.identity_id = $2`,
-			r.PathValue("job"), d.IdentityID).Scan(&state, &stage, &out, &msg, &ahead)
+			job, d.IdentityID).Scan(&state, &stage, &out, &msg, &ahead)
 		if errors.Is(err, pgx.ErrNoRows) {
 			httpx.WriteError(w, http.StatusNotFound, "not_found", "That set could not be found.")
 			return

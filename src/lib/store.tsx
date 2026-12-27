@@ -1,7 +1,7 @@
-import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { whenIdle } from "./idle";
 import { STORAGE_KEY, type AppState } from "./state";
-import { commit, fromOtherTab, loadTracked, merge3 } from "./tabs";
+import { commit, forgetUnreadable, fromOtherTab, hasUnreadable, loadTracked, merge3, type SaveProblem } from "./tabs";
 
 interface Store {
   state: AppState;
@@ -10,7 +10,10 @@ interface Store {
   replace: (next: AppState) => void;
   /** Computes the next state from the latest one, after any edit still waiting to be applied (sync merges use it). */
   transform: (fn: (prev: AppState) => AppState) => void;
-  saved: boolean;
+  /** Why the last change is only in this tab and not saved, or null. SaveNotice shows it on every page. */
+  problem: SaveProblem | null;
+  /** Goes on without a save that could not be read (the student has its file, or does not want it). */
+  startFresh: () => void;
 }
 
 const StoreCtx = createContext<Store | null>(null);
@@ -19,38 +22,48 @@ const StoreCtx = createContext<Store | null>(null);
 let background: Promise<typeof import("./sync/background")> | null = null;
 function afterSave(st: AppState) {
   background ??= new Promise((done) => whenIdle(() => done(import("./sync/background"))));
-  void background.then((m) => m.onSaved(st)).catch(() => { /* chunk failed to load offline: try on the next save */ background = null; });
+  void background
+    .then((m) => m.onSaved(st))
+    .catch(() => {
+      /* chunk failed to load offline: try on the next save */ background = null;
+    });
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(loadTracked);
-  const [saved, setSaved] = useState(true);
-  // The state object known to be in storage already: never saved twice. See lib/tabs.ts for how two tabs save.
+  const [failed, setFailed] = useState<SaveProblem | null>(null);
+  const [unreadable, setUnreadable] = useState(hasUnreadable);
+  const problem = failed ?? (unreadable ? "unreadable" : null);
+  // The state object already saved (or tried): never written twice. See lib/tabs.ts for how two tabs save. After a
+  // failed save the next change tries again, with everything in it.
   const stored = useRef<AppState>(state);
 
   useEffect(() => {
     if (state === stored.current) return;
     const res = commit(state);
-    setSaved(res.ok);
-    const final = res.merged ?? state;
+    setFailed(res.problem ?? null);
+    const { merged } = res,
+      final = merged ?? state;
     stored.current = final;
     // Another tab saved first: show the merged state, keeping any edit made here since (rebased onto it).
-    if (res.merged) setState((prev) => (prev === state ? res.merged! : merge3(state, prev, res.merged!)));
-    if (res.ok) afterSave(final);
+    if (merged) setState((prev) => (prev === state ? merged : merge3(state, prev, merged)));
+    if (!res.problem) afterSave(final);
   }, [state]);
 
   // Keep two open tabs in step: take the other tab's save, merged with anything not yet saved here.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== STORAGE_KEY || !e.newValue) return;
-      const raw = e.newValue;
+      let r: ReturnType<typeof fromOtherTab>;
       try {
-        setState((prev) => {
-          const r = fromOtherTab(prev, raw);
-          if (!r.needsSave) stored.current = r.st;
-          return r.st;
-        });
-      } catch { /* ignore a value we cannot read */ }
+        r = fromOtherTab(e.newValue);
+      } catch {
+        return; // a value we cannot read: keep what this tab has
+      }
+      const { was, theirs, needsSave } = r;
+      if (!needsSave) stored.current = theirs;
+      // Outside the updater, which React may run twice, the base moves only once.
+      setState((prev) => (was && prev !== was ? merge3(was, prev, theirs) : theirs));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -64,9 +77,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
   const replace = useCallback((next: AppState) => setState(next), []);
+  const startFresh = useCallback(() => {
+    forgetUnreadable();
+    setUnreadable(false);
+    setState((prev) => ({ ...prev })); // a new object, so what waited in this tab is saved now
+  }, []);
   const transform = useCallback((fn: (prev: AppState) => AppState) => setState(fn), []);
 
-  return <StoreCtx.Provider value={{ state, update, replace, transform, saved }}>{children}</StoreCtx.Provider>;
+  const store = useMemo(
+    () => ({ state, update, replace, transform, problem, startFresh }),
+    [state, update, replace, transform, problem, startFresh],
+  );
+  return <StoreCtx.Provider value={store}>{children}</StoreCtx.Provider>;
 }
 
 export function useStore(): Store {

@@ -18,12 +18,21 @@ export default function KeepHint({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-3 rounded-lg bg-muted/60 px-5 py-4", className)} role="note">
       <p className="measure text-base">
-        On iPhone and iPad, Safari can clear this site&rsquo;s data if you don&rsquo;t visit for a week. To keep it, tap Share, then <b className="font-semibold">Add to Home Screen</b>, and study from there.
-        {progress && <> The Home Screen app starts empty, so download a backup first and restore it in the app&rsquo;s Settings.</>}
+        On iPhone and iPad, Safari can clear this site&rsquo;s data if you don&rsquo;t visit for a week. To keep it, tap
+        Share, then <b className="font-semibold">Add to Home Screen</b>, and study from there.
+        {progress && (
+          <> The Home Screen app starts empty, so download a backup first and restore it in the app&rsquo;s Settings.</>
+        )}
       </p>
       <div className="flex flex-wrap gap-2">
-        {progress && <Button variant="secondary" size="sm" onClick={() => downloadBackup(state)}>Download backup</Button>}
-        <Button variant="ghost" size="sm" onClick={() => setSeen(true)}>Got it</Button>
+        {progress && (
+          <Button variant="secondary" size="sm" onClick={() => downloadBackup(state)}>
+            Download backup
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={() => setSeen(true)}>
+          Got it
+        </Button>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { lazy, useEffect, useRef, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import { Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -8,12 +8,16 @@ import { whenIdle } from "../lib/idle";
 import { API_ENABLED } from "../lib/api";
 import { useHasPending } from "../lib/articleJobs";
 import { usePref } from "../lib/prefs";
+import { useStore } from "../lib/store";
 import FocusBar from "./FocusBar";
 import InstallButton from "./InstallButton";
+import Optional, { LoadFailed } from "./Optional";
 import { IconChart, IconHome, IconPen, IconToday } from "./Icons";
 import ReminderBell, { ReminderLink } from "./ReminderBell";
+import { lazyReady, PageSlot, usePageLoading } from "../lib/pageLoad";
 
 const WeekMailer = lazy(() => import("./WeekMailer"));
+const SaveNotice = lazy(() => import("./SaveNotice"));
 // The plan ticking itself and the redo queue for old saves: after idle, with the planner and the catalog (F97).
 const Background = lazy(() => import("./Background"));
 import Brand from "./Brand";
@@ -22,7 +26,6 @@ import { DataNote, SyncNavRow } from "./SyncNav";
 import SiteHeader, { PRACTICE_PATH, SiteNavLink } from "./SiteHeader";
 import { SidebarNav } from "./Sidebar";
 import ThemeToggle, { type Theme as ThemeValue } from "./ThemeToggle";
-const SearchPalette = lazy(() => import("./SearchPalette"));
 // Watches an article set being made, on any page (F34); loaded only while one is.
 const ArticleWatcher = lazy(() => import("./ArticleWatcher"));
 
@@ -31,7 +34,20 @@ function PageSkeleton() {
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4" role="status">
       <span className="sr-only">Loading…</span>
-      <Skeleton className="h-10 w-1/3" /><Skeleton className="h-5 w-1/2" /><Skeleton className="mt-6 h-48 w-full" />
+      <Skeleton className="h-10 w-1/3" />
+      <Skeleton className="h-5 w-1/2" />
+      <Skeleton className="mt-6 h-48 w-full" />
+    </div>
+  );
+}
+
+/** The next page is on its way and the one in front of the student stays until it is here. */
+function PageComing() {
+  if (!usePageLoading()) return null;
+  return (
+    <div role="status" className="fixed inset-x-0 top-0 z-50 h-1 bg-primary/15">
+      <span className="block h-full w-full animate-pulse bg-primary motion-reduce:animate-none" />
+      <span className="sr-only">Opening the page…</span>
     </div>
   );
 }
@@ -45,7 +61,8 @@ export function useTheme(key: "theme" | "panel-theme" = "theme"): [Theme, (t: Th
   const [theme, setTheme] = usePref<Theme>(key, "auto");
   useEffect(() => {
     const el = document.documentElement;
-    if (theme === "auto") el.removeAttribute("data-theme"); else el.setAttribute("data-theme", theme);
+    if (theme === "auto") el.removeAttribute("data-theme");
+    else el.setAttribute("data-theme", theme);
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
       m.content = theme === "auto" ? (m.media.includes("dark") ? BAR_COLOR.dark : BAR_COLOR.light) : BAR_COLOR[theme];
     });
@@ -54,13 +71,15 @@ export function useTheme(key: "theme" | "panel-theme" = "theme"): [Theme, (t: Th
 }
 
 // The tab labels grow with the phone's text size up to 15px, so five still fit side by side at 130%.
-const BOTTOM_BAR = "fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"; // taste-skill-ignore: the edge of a fixed bar
+const BOTTOM_BAR =
+  "fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"; // taste-skill-ignore: the edge of a fixed bar
 
-// The phone menu loads on first use; loadMenu fetches it early (on idle, or when a finger lands on a menu button).
-const loadMenu = () => import("./MenuSheet");
+// The phone menu and search load on first use, and are fetched before that: when the browser is idle, or when a finger
+// lands on a menu button.
+const [MenuSheet, loadMenu] = lazyReady(() => import("./MenuSheet"));
+const [SearchPalette, loadSearch] = lazyReady(() => import("./SearchPalette"));
 const loadAllPages = () => import("./AllPages");
 const AllPages = lazy(loadAllPages);
-const MenuSheet = lazy(loadMenu);
 
 // Toasts only follow an action, so their code loads after the page.
 const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
@@ -75,6 +94,15 @@ const TABS = [
   { to: "/progress", label: "Progress", Icon: IconChart },
 ];
 
+/** The id an address's #part names. A malformed one (#%) names nothing rather than breaking the page. */
+function anchorOf(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return hash.slice(1);
+  }
+}
+
 const SEARCH_HISTORY_KEY = "__99ileSearchPalette";
 
 export default function Layout() {
@@ -82,10 +110,13 @@ export default function Layout() {
   const [searchUsed, setSearchUsed] = useState(false);
   // Mounted from the first open on, so later opens and closes animate.
   const [menuUsed, setMenuUsed] = useState(false);
-  const openMenu = () => { setMenuUsed(true); setOpen(true); };
+  const openMenu = () => {
+    setMenuUsed(true);
+    setOpen(true);
+  };
   const loc = useLocation();
   const navigate = useNavigate();
-  const routeState = loc.state && typeof loc.state === "object" ? loc.state as Record<string, unknown> : {};
+  const routeState = loc.state && typeof loc.state === "object" ? (loc.state as Record<string, unknown>) : {};
   const searchOpen = routeState[SEARCH_HISTORY_KEY] === true;
   useEffect(() => {
     if (searchOpen) setSearchUsed(true);
@@ -105,6 +136,7 @@ export default function Layout() {
   const navigateFromSearch = (href: string) => navigate(href, { replace: searchOpen });
   const { run } = useFocus();
   const making = useHasPending();
+  const { problem } = useStore();
   useTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = usePref<boolean>("sidebar-collapsed", false);
   const landing = loc.pathname === "/";
@@ -118,16 +150,28 @@ export default function Layout() {
     };
     window.addEventListener("keydown", onShortcut);
     return () => window.removeEventListener("keydown", onShortcut);
-  }, [openSearch]);
+  }); // after every render: openSearch reads the address the student is on now
   useEffect(() => {
     setOpen(false);
     // A new page opens at its top at once: the page's smooth scrolling is for anchors, and applied here it made every
     // navigation visibly glide up from wherever the last page was left.
     if (loc.hash) {
-      requestAnimationFrame(() => document.getElementById(decodeURIComponent(loc.hash.slice(1)))?.scrollIntoView());
+      const id = anchorOf(loc.hash);
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
     } else window.scrollTo({ top: 0, behavior: "instant" });
   }, [loc.pathname, loc.hash]);
-  // Fetch the menu when the browser is idle, so the first tap opens it at once. The toast code mounts then too:
+  // After a move to another page the keyboard and a screen reader start at the new page, not where the old link was
+  // (or nowhere, when it is gone). Not on arrival, and not when the new page put the focus somewhere itself.
+  const main = useRef<HTMLElement>(null),
+    shownPath = useRef(loc.pathname);
+  useEffect(() => {
+    if (shownPath.current === loc.pathname) return;
+    shownPath.current = loc.pathname;
+    const el = document.activeElement;
+    if (!loc.hash && !(el && el !== main.current && main.current?.contains(el)))
+      main.current?.focus({ preventScroll: true });
+  }, [loc.pathname, loc.hash]);
+  // Fetch the menu and search when the browser is idle, so the first tap opens them at once. The toast code mounts then too:
   // toasts only ever follow an action, so nothing needs it while the page is loading.
   // A toast raised before then is not lost: the Toaster replays active toasts when it mounts. A first tap or key press
   // mounts it at once, since toasts follow actions.
@@ -138,30 +182,95 @@ export default function Layout() {
     const ready = () => setIdle(true);
     window.addEventListener("pointerdown", ready, { once: true });
     window.addEventListener("keydown", ready, { once: true });
-    const stop = whenIdle(() => { void loadMenu(); ready(); });
-    return () => { stop(); window.removeEventListener("pointerdown", ready); window.removeEventListener("keydown", ready); };
+    const stop = whenIdle(() => {
+      loadMenu();
+      loadSearch();
+      ready();
+    });
+    return () => {
+      stop();
+      window.removeEventListener("pointerdown", ready);
+      window.removeEventListener("keydown", ready);
+    };
   }, []);
 
   return (
-    <div className={cn("min-h-dvh", !landing && "lg:grid", !landing && (sidebarCollapsed ? "lg:grid-cols-[72px_minmax(0,1fr)]" : "lg:grid-cols-[288px_minmax(0,1fr)]"))}>
-      <a href="#main" className="sr-only z-50 rounded-md bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+    <div
+      className={cn(
+        "min-h-dvh",
+        !landing && "lg:grid",
+        !landing && (sidebarCollapsed ? "lg:grid-cols-[72px_minmax(0,1fr)]" : "lg:grid-cols-[288px_minmax(0,1fr)]"),
+      )}
+    >
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+      <PageComing />
 
-      <SiteHeader landing={landing} open={open} onLoadPanel={loadAllPages}
-        panel={<Suspense fallback={null}><AllPages onClose={() => setOpen(false)} /></Suspense>} onOpenChange={setOpen} onLoadMenu={loadMenu} onOpenMenu={openMenu} onOpenSearch={openSearch} />
+      <SiteHeader
+        landing={landing}
+        open={open}
+        onLoadPanel={loadAllPages}
+        panel={
+          <Optional instead={<LoadFailed />}>
+            <AllPages onClose={() => setOpen(false)} />
+          </Optional>
+        }
+        onOpenChange={setOpen}
+        onLoadMenu={loadMenu}
+        onOpenMenu={openMenu}
+        onOpenSearch={openSearch}
+      />
 
-      <aside className={cn("sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto overscroll-contain bg-sidebar pt-6 pb-6", !landing && "lg:flex", sidebarCollapsed ? "items-center px-2" : "px-5")}>
-        <div className={cn("flex w-full items-center", sidebarCollapsed ? "flex-col gap-4" : "justify-between gap-2 px-1")}>
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto overscroll-contain bg-sidebar pt-6 pb-6",
+          !landing && "lg:flex",
+          sidebarCollapsed ? "items-center px-2" : "px-5",
+        )}
+      >
+        <div
+          className={cn("flex w-full items-center", sidebarCollapsed ? "flex-col gap-4" : "justify-between gap-2 px-1")}
+        >
           <Brand compact={sidebarCollapsed} />
-          <button type="button" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-expanded={!sidebarCollapsed}
-            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="grid size-10 shrink-0 place-items-center rounded-md text-foreground/70 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-            {sidebarCollapsed ? <PanelLeftOpen className="size-5" aria-hidden /> : <PanelLeftClose className="size-5" aria-hidden />}
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            aria-expanded={!sidebarCollapsed}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="grid size-10 shrink-0 place-items-center rounded-md text-foreground/70 transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="size-5" aria-hidden />
+            ) : (
+              <PanelLeftClose className="size-5" aria-hidden />
+            )}
           </button>
         </div>
-        <button type="button" onClick={openSearch} aria-label="Search" title="Search (⌘K)" aria-keyshortcuts="Meta+K Control+K"
-          className={cn("flex h-11 shrink-0 items-center rounded-lg text-foreground/70 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", sidebarCollapsed ? "w-11 justify-center hover:bg-card" : "w-full justify-between bg-foreground/[0.04] px-3.5 hover:bg-card")}>
-          <span className="flex items-center gap-3"><Search className="size-5" aria-hidden />{!sidebarCollapsed && <span className="text-base">Search</span>}</span>
-          {!sidebarCollapsed && <kbd className="rounded-md bg-card px-1.5 py-0.5 text-sm text-muted-foreground">⌘K</kbd>}
+        <button
+          type="button"
+          onClick={openSearch}
+          aria-label="Search"
+          title="Search (⌘K)"
+          aria-keyshortcuts="Meta+K Control+K"
+          className={cn(
+            "flex h-11 shrink-0 items-center rounded-lg text-foreground/70 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+            sidebarCollapsed
+              ? "w-11 justify-center hover:bg-card"
+              : "w-full justify-between bg-foreground/[0.04] px-3.5 hover:bg-card",
+          )}
+        >
+          <span className="flex items-center gap-3">
+            <Search className="size-5" aria-hidden />
+            {!sidebarCollapsed && <span className="text-base">Search</span>}
+          </span>
+          {!sidebarCollapsed && (
+            <kbd className="rounded-md bg-card px-1.5 py-0.5 text-sm text-muted-foreground">⌘K</kbd>
+          )}
         </button>
         {!sidebarCollapsed && <SidebarNav />}
         <div className={cn("mt-auto flex", sidebarCollapsed ? "flex-col gap-2" : "items-center gap-2 px-1")}>
@@ -170,43 +279,112 @@ export default function Layout() {
           <ReminderBell />
           <SyncNavRow collapsed />
         </div>
-        {!sidebarCollapsed && <p className="px-3 text-sm text-muted-foreground"><DataNote /></p>}
+        {!sidebarCollapsed && (
+          <p className="px-3 text-sm text-muted-foreground">
+            <DataNote />
+          </p>
+        )}
       </aside>
 
       {/* At least a screen tall, with main taking the spare height, so on a short page the footer sits at the bottom
           (just above the phone's bottom bar) instead of floating mid-screen. 3.5rem is the phone header. */}
-      <div className={cn("flex min-h-[calc(100dvh-3.5rem)] min-w-0 flex-col px-gutter pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0", !landing && "lg:min-h-dvh")}>
-        <main id="main" className={cn("min-w-0 flex-1 pt-6 pb-8 lg:pt-12 lg:pb-8", landing && "lg:pt-8", run && "pb-44 lg:pb-36")}>
-          <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>
+      <div
+        className={cn(
+          "flex min-h-[calc(100dvh-3.5rem)] min-w-0 flex-col px-gutter pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0",
+          !landing && "lg:min-h-dvh",
+        )}
+      >
+        <main
+          id="main"
+          ref={main}
+          tabIndex={-1}
+          className={cn(
+            "min-w-0 flex-1 outline-none pt-6 pb-8 lg:pt-12 lg:pb-8",
+            landing && "lg:pt-8",
+            run && "pb-44 lg:pb-36",
+          )}
+        >
+          {problem && (
+            <Optional instead={<LoadFailed />}>
+              <SaveNotice problem={problem} />
+            </Optional>
+          )}
+          <PageSlot loading={<PageSkeleton />}>
+            <Outlet />
+          </PageSlot>
         </main>
         {showFooter && <SiteFooter />}
       </div>
 
       <FocusBar />
-      {idle && <Suspense fallback={null}><Background /></Suspense>}
-      {idle && <Suspense fallback={null}><Toaster /></Suspense>}
-      {API_ENABLED && making && <Suspense fallback={null}><ArticleWatcher /></Suspense>}
-      {idle && API_ENABLED && weeklyReview && <Suspense fallback={null}><WeekMailer /></Suspense>}
+      {idle && (
+        <Optional>
+          <Background />
+        </Optional>
+      )}
+      {idle && (
+        <Optional>
+          <Toaster />
+        </Optional>
+      )}
+      {API_ENABLED && making && (
+        <Optional>
+          <ArticleWatcher />
+        </Optional>
+      )}
+      {idle && API_ENABLED && weeklyReview && (
+        <Optional>
+          <WeekMailer />
+        </Optional>
+      )}
 
       <nav aria-label="Quick" className={BOTTOM_BAR}>
         {TABS.map(({ label, Icon, ...it }) => (
-          <SiteNavLink key={it.to} item={it} className={(isActive) => cn("flex h-16 flex-col items-center justify-center gap-1 text-[min(0.875rem,15px)] font-medium text-muted-foreground [&_svg]:size-6", isActive && "text-primary")}>
-            <Icon />{label}
+          <SiteNavLink
+            key={it.to}
+            item={it}
+            className={(isActive) =>
+              cn(
+                "flex h-16 flex-col items-center justify-center gap-1 text-[min(0.875rem,15px)] font-medium text-muted-foreground [&_svg]:size-6",
+                isActive && "text-primary",
+              )
+            }
+          >
+            <Icon />
+            {label}
           </SiteNavLink>
         ))}
-        <button type="button" aria-expanded={open} onPointerDown={loadMenu} onClick={openMenu} className="flex h-16 flex-col items-center justify-center gap-1 text-[min(0.875rem,15px)] font-medium text-muted-foreground"><Menu className="size-6" />Menu</button>
+        <button
+          type="button"
+          aria-expanded={open}
+          onPointerDown={loadMenu}
+          onClick={openMenu}
+          className="flex h-16 flex-col items-center justify-center gap-1 text-[min(0.875rem,15px)] font-medium text-muted-foreground"
+        >
+          <Menu className="size-6" />
+          Menu
+        </button>
       </nav>
 
       {menuUsed && (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <MenuSheet open={open} onOpenChange={setOpen} title={<Brand />}>
             {/* The account row, with the reminders bell beside it: the phone header has no room for a sixth button (D97). */}
-            <div className="flex items-center gap-2"><div className="min-w-0 flex-1"><SyncNavRow onPick={() => setOpen(false)} /></div><ReminderLink onPick={() => setOpen(false)} /></div>
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <SyncNavRow onPick={() => setOpen(false)} />
+              </div>
+              <ReminderLink onPick={() => setOpen(false)} />
+            </div>
             <SidebarNav onPick={() => setOpen(false)} />
           </MenuSheet>
-        </Suspense>
+        </Optional>
       )}
-      {searchUsed && <Suspense fallback={null}><SearchPalette open={searchOpen} onOpenChange={setSearchOpen} onNavigate={navigateFromSearch} /></Suspense>}
+      {searchUsed && (
+        <Optional instead={<LoadFailed />}>
+          <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} onNavigate={navigateFromSearch} />
+        </Optional>
+      )}
     </div>
   );
 }

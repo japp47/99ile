@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseWindow, cleanArticle, fitCheck, headline, safeLink, siteOf } from "./articleText";
+import { asPassage, chooseWindow, cleanArticle, fitCheck, headline, safeLink, siteOf } from "./articleText";
 
 const para = (n: number, extra = "") =>
   `This sentence ${n} argues that cities may grow because cheap land draws firms outward, though critics disagree${extra}. ` +
@@ -70,6 +70,19 @@ describe("the good CAT read check", () => {
     expect(a).toBe(0);
     expect(n).toBeGreaterThanOrEqual(600);
     expect(n).toBeLessThanOrEqual(900);
+  });
+});
+
+describe("a page of short paragraphs", () => {
+  const short = Array.from({ length: 24 }, (_, i) => `Paragraph ${i} ` + "word ".repeat(20 + (i % 5)) + "ends.");
+  it("becomes a passage of at most twelve, the most the server takes, with nothing lost or moved", () => {
+    const joined = asPassage(short);
+    expect(joined).toHaveLength(12);
+    expect(joined.join(" ")).toBe(short.join(" "));
+  });
+  it("leaves a passage that already fits alone", () => {
+    const paras = Array.from({ length: 12 }, (_, i) => para(i));
+    expect(asPassage(paras)).toEqual(paras);
   });
 });
 

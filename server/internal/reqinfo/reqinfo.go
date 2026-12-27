@@ -43,12 +43,24 @@ func Gate(cfg config.Config) httpx.Middleware {
 					return
 				}
 				if a, err := netip.ParseAddr(r.Header.Get("X-Client-Ip")); err == nil {
-					ip = a.String()
+					ip = network(a)
 				}
 			}
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ipKey{}, ip)))
 		})
 	}
+}
+
+// network is what the limits count: an IPv4 address, or the /64 an IPv6 address is in. A home line is given a whole
+// /64 (2^64 addresses), so counting single ones would limit nobody.
+func network(a netip.Addr) string {
+	a = a.Unmap().WithZone("")
+	if a.Is6() {
+		if p, err := a.Prefix(64); err == nil {
+			a = p.Addr()
+		}
+	}
+	return a.String()
 }
 
 func remoteIP(addr string) string {
@@ -57,7 +69,7 @@ func remoteIP(addr string) string {
 		host = addr
 	}
 	if a, err := netip.ParseAddr(host); err == nil {
-		return a.String()
+		return network(a)
 	}
 	return ""
 }

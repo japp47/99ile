@@ -30,7 +30,7 @@ import { deleteAll, disable } from "../lib/sync/runner";
  * control on the right: how the site looks and works beside what this device does. Start over is the last row.
  */
 export default function Settings() {
-  const { replace, transform, saved } = useStore();
+  const { replace, transform } = useStore();
   // Sync moved to the You page (D35). Old links, bookmarks and sign-ins that return here (?signin=) go on there.
   const loc = useLocation(),
     nav = useNavigate();
@@ -65,12 +65,6 @@ export default function Settings() {
             ? "Saved in this browser. Nothing leaves it unless you turn on sync."
             : "Everything you enter is saved in this browser only. Nothing is sent to a server."}
       </PageHeader>
-      {!saved && (
-        <p className="rounded-lg bg-warning-soft px-5 py-4 text-base">
-          This browser is blocking storage, so changes will be lost when you close the tab. Turn off private browsing or
-          allow site data.
-        </p>
-      )}
 
       <div className="flex flex-col gap-3">
         <Backup syncOn={syncOn} msg={msg} onFile={importData} />

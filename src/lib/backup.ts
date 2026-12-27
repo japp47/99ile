@@ -1,15 +1,18 @@
 import { todayIso } from "./date";
 import type { AppState } from "./state";
 
-/** Saves all progress as a file the student can restore here or on another device. */
-export function downloadBackup(state: AppState) {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+/** Hands the student a text file under this name. */
+export function downloadFile(text: string, name: string, type = "text/plain") {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "99ile-backup-" + todayIso() + ".json";
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/** Saves all progress as a file the student can restore here or on another device. */
+export const downloadBackup = (state: AppState) =>
+  downloadFile(JSON.stringify(state, null, 2), `99ile-backup-${todayIso()}.json`, "application/json");
 
 /** True once there is anything worth keeping. */
 export const hasProgress = (s: AppState) =>

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -64,5 +65,41 @@ func TestUsageBatchesAddUpWithoutAnyIdentity(t *testing.T) {
 	}
 	if got := guest.call("/v1/usage", map[string]any{"day": day, "pages": map[string]int{"/practice/rc/secret?x=1": 1}}, nil); got != http.StatusBadRequest {
 		t.Fatalf("a page with a query: %d", got)
+	}
+}
+
+// The counter is open to anyone, so a day takes only so many different names. Names it already has keep counting, and
+// the real pages are among the day's first.
+func TestADayTakesOnlySoManyDifferentNames(t *testing.T) {
+	srv, admin := apiServer(t, testOpts)
+	a := newDevice(t, srv)
+	day := time.Now().In(usage.IST).AddDate(0, 0, -5).Format("2006-01-02") // a day no other test writes to
+	clear := func() {
+		if _, err := admin.Exec(t.Context(), `delete from usage.counts where day = $1`, day); err != nil {
+			t.Fatal(err)
+		}
+	}
+	clear()
+	defer clear()
+	if _, err := admin.Exec(t.Context(), `insert into usage.counts (day, kind, name, n) select $1::date, 'feature', 'x' || i, 1 from generate_series(1, $2::int - 1) i`, day, usage.MaxDayNames); err != nil {
+		t.Fatal(err)
+	}
+	send := func(name string) {
+		t.Helper()
+		if code := a.send("POST", "/v1/usage", map[string]any{"day": day, "pages": map[string]int{name: 1}, "features": map[string]int{}, "refs": map[string]int{}, "sets": []any{}}, nil); code != http.StatusNoContent {
+			t.Fatalf("%s: %d", name, code)
+		}
+	}
+	send("/today")
+	for i := range 5 {
+		send(fmt.Sprintf("/made-up/%d", i))
+	}
+	send("/today")
+	var names, today int
+	if err := admin.QueryRow(t.Context(), `select count(*), coalesce(sum(n) filter (where name = '/today'), 0) from usage.counts where day = $1`, day).Scan(&names, &today); err != nil {
+		t.Fatal(err)
+	}
+	if names != usage.MaxDayNames || today != 2 {
+		t.Errorf("%d names and %d visits to /today, want %d and 2", names, today, usage.MaxDayNames)
 	}
 }

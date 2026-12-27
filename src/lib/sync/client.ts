@@ -1,7 +1,7 @@
 import type { ApiResult, CallOptions } from "../api";
 import { blankState, type AppState } from "../state";
 import { dirty, hash, receive, records, track, type Ledger, type Row } from "./ledger";
-import { KINDS, parseKey, recKey, toRecords, type Kind, type SyncRecord } from "./records";
+import { canon, KINDS, parseKey, recKey, toRecords, untouchedKeys, type Kind, type SyncRecord } from "./records";
 
 /**
  * One sync round (docs/architecture.md §6.2): pull what the server has after the cursor and merge it in by kind,
@@ -19,7 +19,8 @@ export interface SyncIO {
   /** Applies a change to the latest state; resolves once it is committed. */
   apply: (fn: (prev: AppState) => AppState) => Promise<void>;
   load: () => Ledger;
-  save: (L: Ledger) => void;
+  /** False when the browser would not store it. */
+  save: (L: Ledger) => boolean;
   now: () => number;
   /** Told how far a long push has got, for "Copying your progress… 340 of 1,200". */
   progress?: (done: number, total: number) => void;
@@ -60,6 +61,13 @@ const BAD_ANSWER: Outcome = {
   message: "The server sent something unexpected. Your progress is safe on this device.",
 };
 
+const FULL: Outcome = {
+  ok: false,
+  status: 0,
+  code: "storage_full",
+  message: "This browser's storage is full, so sync has stopped here. Your other devices still sync.",
+};
+
 /** A row the server refused at this content is marked so (row[3] = "!" + hash) and skipped until it changes. */
 const refused = (row: Row) => row[3] === "!" + row[0];
 
@@ -85,26 +93,12 @@ const isRefusal = (a: unknown): a is { kind: Kind; id: string; code: string } =>
 };
 const PUSH_BYTES = 48_000; // under the server's 64 KB body cap, and under fetch keepalive's limit
 
-/** JSON with sorted keys: Postgres stores JSON with its own key order, so equal records must compare equal. */
-export function canon(x: unknown): string {
-  if (Array.isArray(x)) return "[" + x.map(canon).join(",") + "]";
-  if (x && typeof x === "object")
-    return (
-      "{" +
-      Object.keys(x)
-        .sort()
-        .map((k) => JSON.stringify(k) + ":" + canon((x as Record<string, unknown>)[k]))
-        .join(",") +
-      "}"
-    );
-  return JSON.stringify(x) ?? "null";
-}
-
 /**
  * Merges records from the server into the state and notes, for each, the rev and what the server holds. A merged
  * row that differs from the server's copy stays dirty and is pushed next.
  */
-async function take(io: SyncIO, recs: WireRecord[], cursor?: number) {
+async function take(io: SyncIO, recs: WireRecord[], cursor?: number): Promise<boolean> {
+  let kept = true;
   const mine = recs.filter((r) => SYNC_KINDS.has(r.kind));
   await io.apply((prev) => {
     const incoming: SyncRecord[] = mine.map((r) => ({
@@ -118,8 +112,9 @@ async function take(io: SyncIO, recs: WireRecord[], cursor?: number) {
     const live = new Map(toRecords(st).map((r) => [recKey(r), r.data]));
     mine.forEach((r) => {
       const k = recKey(r),
-        row: Row = L.rows[k] ?? ["", r.stamp, 0, ""],
+        row = L.rows[k],
         here = live.get(k);
+      if (!row) return; // one this version cannot hold (see receive)
       const server = r.deleted
         ? ""
         : here !== undefined && canon(here) === canon(r.data)
@@ -128,9 +123,10 @@ async function take(io: SyncIO, recs: WireRecord[], cursor?: number) {
       L.rows[k] = [row[0], row[1], r.rev, server];
     });
     if (cursor !== undefined) L.cursor = Math.max(L.cursor, cursor);
-    io.save(L);
+    kept = io.save(L);
     return st;
   });
+  return kept;
 }
 
 async function pull(io: SyncIO, opts: CallOptions): Promise<Outcome> {
@@ -138,7 +134,7 @@ async function pull(io: SyncIO, opts: CallOptions): Promise<Outcome> {
     const res = await io.call<PullAnswer>("/sync/pull", { cursor: io.load().cursor }, opts);
     if (!res.ok) return res;
     if (!res.data || typeof res.data.cursor !== "number" || !isList(res.data.records, isRecord)) return BAD_ANSWER;
-    if (res.data.records.length) await take(io, res.data.records, res.data.cursor);
+    if (res.data.records.length && !(await take(io, res.data.records, res.data.cursor))) return FULL;
     if (!res.data.more) return { ok: true };
   }
   return { ok: true };
@@ -219,11 +215,12 @@ async function push(io: SyncIO, opts: CallOptions): Promise<Outcome> {
       }
       if (row && row[0] === sent.get(k)) after.rows[k] = [row[0], row[1], row[2], "!" + row[0]];
     });
-    io.save(after);
+    // Without a saved ledger the next batch would be this one again, for as long as the loop runs.
+    if (!io.save(after)) return FULL;
     done += ans.applied.length;
     if (!ans.applied.length && !ans.stale.length) return { ok: true };
     onlyStale = ans.applied.length ? 0 : onlyStale + 1;
-    if (ans.stale.length) await take(io, ans.stale);
+    if (ans.stale.length && !(await take(io, ans.stale))) return FULL;
     if (onlyStale >= 3) return { ok: true };
   }
   return { ok: true };
@@ -251,12 +248,18 @@ export async function round(io: SyncIO, opts: CallOptions = {}): Promise<Outcome
   return out;
 }
 
-/** Starts syncing as `who`: the server has nothing this device has seen yet, so every row is sent (first sync, §6.3). */
+/**
+ * Starts syncing as `who`: the server has nothing this device has seen yet, so every row is sent (first sync, §6.3).
+ * Settings nobody has changed here are stamped as old: a phone linked today must not put the site's defaults over the
+ * times and targets the student chose weeks ago.
+ */
 function begin(io: SyncIO, who: Who) {
-  const L = track(io.load(), io.getState(), io.now());
+  const st = io.getState();
+  const L = track(io.load(), st, io.now());
+  const untouched = untouchedKeys(st);
   Object.keys(L.rows).forEach((k) => {
     const r = L.rows[k];
-    L.rows[k] = [r[0], r[1], 0, ""];
+    L.rows[k] = [r[0], untouched.has(k) ? 1 : r[1], 0, ""];
   });
   io.save({ ...L, on: true, cursor: 0, who, last: undefined });
 }

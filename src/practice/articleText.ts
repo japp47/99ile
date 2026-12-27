@@ -35,7 +35,7 @@ const isJunk = (line: string) => JUNK.some((re) => re.test(line)) || (words(line
 export function cleanArticle(raw: string): string[] {
   const blocks = raw
     .replace(/\r\n?/g, "\n")
-    .replace(/ /g, " ")
+    .replace(/\u00a0/g, " ")
     .split(/\n\s*\n/);
   const out: string[] = [];
   for (const block of blocks) {
@@ -68,8 +68,10 @@ export interface Fit {
   line: string;
 }
 
+/** The server's limits (server/internal/ai/article.go), held together by server/cmd/api/contract_test.go. */
 export const MIN_WORDS = 350,
-  MAX_WORDS = 1200;
+  MAX_WORDS = 1200,
+  MAX_PARAS = 12;
 
 /** Whether the chosen paragraphs read like a CAT passage: length, argument markers, sentence length. */
 export function fitCheck(paras: string[]): Fit {
@@ -115,6 +117,21 @@ export function chooseWindow(paras: string[]): [number, number] {
     }
   }
   return best;
+}
+
+/**
+ * The chosen paragraphs as one passage of at most twelve, the most the server takes. A news page has twice as many
+ * short ones, so the two neighbours that are shortest together become one, until it fits.
+ */
+export function asPassage(paras: string[]): string[] {
+  const out = [...paras];
+  while (out.length > MAX_PARAS) {
+    const w = out.map(words);
+    let at = 0;
+    for (let i = 1; i < out.length - 1; i++) if (w[i] + w[i + 1] < w[at] + w[at + 1]) at = i;
+    out.splice(at, 2, out[at] + " " + out[at + 1]);
+  }
+  return out;
 }
 
 /** The chosen paragraphs, each cut into sentences by the rule the passage taps use, as the server wants them. */

@@ -525,7 +525,19 @@ const extra = (i: Obj) => ({
   ...(i.unsure === true ? { unsure: true as const } : {}),
 });
 
-/** Turns anything read from storage or an imported backup into a valid state. Unknown fields are dropped. */
+/**
+ * Whole fields this version of the site does not know. A newer version, open in another tab, wrote them: a tab from
+ * before the update carries them along when it saves instead of erasing them.
+ */
+export function unknownFields(st: object): Obj {
+  const known = blankState();
+  return Object.fromEntries(Object.entries(st).filter(([k]) => !(k in known)));
+}
+
+/**
+ * Turns anything read from storage or an imported backup into a valid state. Inside the fields it knows, anything
+ * unexpected is dropped; whole fields it does not know are carried along untouched.
+ */
 export function normalize(raw: unknown): AppState {
   const b = blankState();
   if (!isObj(raw)) return b;
@@ -970,25 +982,7 @@ export function normalize(raw: unknown): AppState {
   // Saves from before the redo queue have none; it is built from their attempts once the content loads.
   b.redoSeeded = Array.isArray(raw.redo) && raw.redoSeeded !== false;
   b.lrRedoSeeded = raw.lrRedoSeeded === true || b.lrAttempts.length === 0;
-  return b;
+  return Object.assign(b, unknownFields(raw));
 }
 
 export const STORAGE_KEY = "cat-prep-hub-v3";
-
-export function loadState(): AppState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalize(JSON.parse(raw));
-  } catch {
-    /* storage blocked or corrupt: start fresh */
-  }
-  return blankState();
-}
-export function saveState(s: AppState): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-    return true;
-  } catch {
-    return false;
-  }
-}

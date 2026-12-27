@@ -87,6 +87,7 @@ func TestRemindersEndToEnd(t *testing.T) {
 	for name, edit := range map[string]func(map[string]any){
 		"off the quarter hour": func(m map[string]any) { m["at"] = 1171 },
 		"unknown zone":         func(m map[string]any) { m["timeZone"] = "Mars/Olympus" },
+		"a zone only Go knows": func(m map[string]any) { m["timeZone"] = "Local" },
 		"day 7":                func(m map[string]any) { m["days"] = []int{7} },
 		"on with no days":      func(m map[string]any) { m["days"] = []int{} },
 		"email without google": func(m map[string]any) { m["email"] = "missed" },
@@ -114,6 +115,10 @@ func TestRemindersEndToEnd(t *testing.T) {
 	sub["endpoint"] = "http://plain.example/x"
 	if code := d.send("POST", "/v1/notify/push", sub, nil); code != http.StatusBadRequest {
 		t.Errorf("a plain http endpoint: %d", code)
+	}
+	sub["endpoint"] = "https://inside.example/x"
+	if code := d.send("POST", "/v1/notify/push", sub, nil); code != http.StatusBadRequest {
+		t.Errorf("a server that is no push service: %d", code)
 	}
 	if code := d.send("DELETE", "/v1/notify/push", nil, nil); code != http.StatusNoContent {
 		t.Errorf("unsubscribe: %d", code)

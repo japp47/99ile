@@ -74,7 +74,7 @@ export const isIsoDate = (s: unknown): s is string => typeof s === "string" && /
 
 /** Seconds as m:ss, for timers and times taken. */
 export function fmtSecs(s: number) {
-  const m = Math.floor(s / 60),
-    r = Math.round(s % 60);
-  return m + ":" + (r < 10 ? "0" : "") + r;
+  const all = Math.round(s), // first, so 119.6 is 2:00 and never 1:60
+    r = all % 60;
+  return Math.floor(all / 60) + ":" + (r < 10 ? "0" : "") + r;
 }

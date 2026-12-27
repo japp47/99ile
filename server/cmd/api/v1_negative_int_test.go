@@ -52,11 +52,13 @@ func TestABadRecordIsRejectedAloneAndTheRestApplies(t *testing.T) {
 	big := change("big", `{"x":"`+strings.Repeat("a", syncapi.MaxData)+`"}`, 0)
 	odd := change("odd", `{}`, 0)
 	odd.Kind = "notAKind"
-	res, code := a.push(change("good", `{"n":1}`, 0), big, odd)
-	if code != http.StatusOK || len(res.Applied) != 1 || res.Applied[0].ID != "good" {
+	// Text copied from a PDF can hold a NUL, which Postgres refuses; the same letters after a backslash are only letters.
+	nul, letters := change("nul", `{"t":"a\u0000b"}`, 0), change("letters", `{"t":"a\\u0000b"}`, 0)
+	res, code := a.push(change("good", `{"n":1}`, 0), big, odd, nul, letters)
+	if code != http.StatusOK || len(res.Applied) != 2 || res.Applied[0].ID != "good" || res.Applied[1].ID != "letters" {
 		t.Fatalf("code %d, %+v", code, res)
 	}
-	if got := rejectedCodes(res); got["big"] != "record_too_big" || got["odd"] != "unknown_kind" {
+	if got := rejectedCodes(res); got["big"] != "record_too_big" || got["odd"] != "unknown_kind" || got["nul"] != "bad_data" {
 		t.Fatalf("rejected %+v", res.Rejected)
 	}
 }

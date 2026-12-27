@@ -2,7 +2,6 @@ import { describe as group, expect, it } from "vitest";
 import type { ApiResult } from "../api";
 import { blankState, normalize, type AppState } from "../state";
 import {
-  canon,
   completeSignIn,
   deleteEverywhere,
   describe,
@@ -13,7 +12,8 @@ import {
   type WireRecord,
 } from "./client";
 import { exportToBackup } from "./exportFile";
-import { blankLedger, dirty, track, type Ledger } from "./ledger";
+import { blankLedger, dirty, reconcile, track, type Ledger } from "./ledger";
+import { canon } from "./records";
 
 /**
  * A fake of the Go server's sync API with the same rules (server/internal/syncapi): server revs, compare-and-set on
@@ -164,6 +164,7 @@ class Browser {
       load: () => JSON.parse(this.ledger) as Ledger,
       save: (L) => {
         this.ledger = JSON.stringify(L);
+        return true;
       },
       now: () => (this.clock += 1000),
     };
@@ -651,6 +652,184 @@ group("canon", () => {
   it("ignores key order", () => {
     expect(canon({ b: 1, a: [{ y: 2, x: 1 }] })).toBe(canon({ a: [{ x: 1, y: 2 }], b: 1 }));
     expect(canon({ a: 1 })).not.toBe(canon({ a: 2 }));
+  });
+});
+
+/** What opening the site does to the ledger: `reconcile` runs once, on the state exactly as it was read. */
+function reopen(b: Browser, opened: AppState) {
+  b.st = normalize(JSON.parse(JSON.stringify(opened)));
+  b.io.save(reconcile(b.io.load(), b.st));
+  b.io.save(track(b.io.load(), b.st, b.io.now()));
+}
+
+group("a saved copy that lost rows never deletes them elsewhere", () => {
+  async function twoDevices() {
+    const server = new FakeServer();
+    const a = new Browser(server),
+      b = new Browser(server);
+    for (let i = 0; i < 20; i++) a.attempt("a" + i);
+    a.edit((s) => {
+      s.targets.varc = 95;
+      s.about = { exam: 2027, weak: "dilr" };
+      s.settings.varc.wd = 95;
+    });
+    await turnOn(a.io, about);
+    await linkB(server, a, b);
+    expect(b.ids()).toHaveLength(20);
+    return { server, a, b };
+  }
+
+  it("an unreadable copy: the server and the other device keep everything, and this one gets it back", async () => {
+    const { server, a, b } = await twoDevices();
+    reopen(a, blankState());
+    await round(a.io);
+    await round(b.io);
+    expect(rcRows(server)).toBe(20);
+    expect([...server.rows.values()].filter((r) => r.deleted)).toEqual([]);
+    expect(a.ids()).toHaveLength(20);
+    expect(b.ids()).toHaveLength(20);
+    for (const d of [a, b]) {
+      expect(d.st.targets.varc).toBe(95);
+      expect(d.st.about).toEqual({ exam: 2027, weak: "dilr" });
+      expect(d.st.settings.varc.wd).toBe(95);
+    }
+    expect(dirty(a.L)).toEqual([]);
+  });
+
+  it("an attempt that was synced but never saved here (storage full) comes back after a reload", async () => {
+    const { server, a, b } = await twoDevices();
+    const onDisk = structuredClone(a.st);
+    a.attempt("late");
+    await round(a.io);
+    reopen(a, onDisk);
+    await round(a.io);
+    await round(b.io);
+    expect(rcRows(server)).toBe(21);
+    expect(a.ids()).toContain("late");
+    expect(b.ids()).toContain("late");
+  });
+
+  it("rows pulled from the other device but not saved here before the tab closed come back", async () => {
+    const { server, a, b } = await twoDevices();
+    const onDisk = structuredClone(a.st);
+    b.attempt("from-phone");
+    await round(b.io);
+    await round(a.io);
+    reopen(a, onDisk);
+    await round(a.io);
+    await round(b.io);
+    expect(rcRows(server)).toBe(21);
+    expect(a.ids()).toContain("from-phone");
+    expect(b.ids()).toContain("from-phone");
+  });
+
+  it("a row the student deletes after opening is still deleted everywhere", async () => {
+    const { server, a, b } = await twoDevices();
+    reopen(a, a.st);
+    a.edit((s) => {
+      s.rcAttempts = s.rcAttempts.filter((x) => x.id !== "a3");
+    });
+    await round(a.io);
+    await round(b.io);
+    expect(rcRows(server)).toBe(20); // 19 live and one marked deleted
+    expect(server.rows.get("rc:a3")?.deleted).toBe(true);
+    expect(b.ids()).toHaveLength(19);
+  });
+
+  it("changes nothing when nothing was lost, and while sync is off", async () => {
+    const { a } = await twoDevices();
+    expect(reconcile(a.L, a.st)).toEqual(a.L);
+    const off = { ...a.L, on: false };
+    expect(reconcile(off, blankState())).toBe(off);
+  });
+});
+
+group("a new device's untouched settings never replace the student's", () => {
+  /** Device a has made choices; b has just been opened and nothing on it was changed. */
+  async function withChoices() {
+    const server = new FakeServer();
+    const a = new Browser(server),
+      b = new Browser(server);
+    a.attempt("a1");
+    a.edit((s) => {
+      s.settings.varc.wd = 95;
+      s.targets.varc = 95;
+      s.about = { exam: 2027, level: "some", weak: "dilr", setup: { at: "2026-10-20" } };
+    });
+    await turnOn(a.io, about);
+    server.tickets.set("TICKET", a.L.who!.identityId);
+    b.clock = a.clock + 86_400_000; // the new device joins a day later
+    return { server, a, b };
+  }
+  const chosen = (b: Browser) => ({ wd: b.st.settings.varc.wd, target: b.st.targets.varc, about: b.st.about });
+  const mine = {
+    wd: 95,
+    target: 95,
+    about: { exam: 2027, level: "some", weak: "dilr", setup: { at: "2026-10-20" } },
+  };
+
+  for (const keep of [true, false]) {
+    it(`link code, ${keep ? "keeping both" : "starting from the other device"}`, async () => {
+      const { server, a, b } = await withChoices();
+      expect((await linkB(server, a, b, keep)).ok).toBe(true);
+      await round(a.io);
+      expect(chosen(b)).toEqual(mine);
+      expect(chosen(a)).toEqual(mine);
+    });
+    it(`Google sign-in, ${keep ? "keeping both" : "starting from the account"}`, async () => {
+      const { a, b } = await withChoices();
+      expect((await completeSignIn(b.io, "TICKET", about, keep)).ok).toBe(true);
+      await round(a.io);
+      expect(chosen(b)).toEqual(mine);
+      expect(chosen(a)).toEqual(mine);
+    });
+  }
+
+  it("a choice made on the new device before linking is kept", async () => {
+    const { server, a, b } = await withChoices();
+    b.edit((s) => {
+      s.settings.dilr.wd = 35;
+    });
+    await linkB(server, a, b);
+    await round(a.io);
+    expect(a.st.settings.dilr.wd).toBe(35);
+    expect(chosen(a)).toEqual(mine);
+  });
+});
+
+group("damaged records from the server", () => {
+  it("are left out: the round goes on, and nothing is deleted or replaced because of them", async () => {
+    const server = new FakeServer();
+    const a = new Browser(server);
+    a.attempt("a1");
+    a.edit((s) => {
+      s.days["2026-10-21"] = { done: { "varc:rc": 30 } };
+    });
+    await turnOn(a.io, about);
+    const bad = (kind: WireRecord["kind"], id: string, data: unknown) =>
+      server.rows.set(kind + ":" + id, { kind, id, data, deleted: false, stamp: a.clock + 5000, rev: ++server.rev });
+    bad("word", "w9", null);
+    bad("day", "2026-10-21", null);
+    bad("error", "e9", "text");
+    bad("profile", "me", { since: "2026-09-01", rcAttempts: [], ticks: { hacked: 1 } });
+    expect((await round(a.io)).ok).toBe(true);
+    expect(a.ids()).toEqual(["a1"]);
+    expect(a.st.ticks).toEqual({});
+    expect(a.st.days["2026-10-21"]).toEqual({ done: { "varc:rc": 30 } });
+    expect([...server.rows.values()].filter((r) => r.deleted)).toEqual([]);
+  });
+});
+
+group("when this browser cannot save the ledger", () => {
+  it("a round ends instead of sending the same rows again and again", async () => {
+    const server = new FakeServer();
+    const a = new Browser(server);
+    await turnOn(a.io, about);
+    a.attempt("a1");
+    a.calls.length = 0;
+    a.io.save = () => false; // storage is full
+    expect((await round(a.io)).ok).toBe(false);
+    expect(a.calls.filter((c) => c === "/sync/push").length).toBeLessThanOrEqual(1);
   });
 });
 

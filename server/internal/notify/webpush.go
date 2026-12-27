@@ -121,7 +121,7 @@ func (w WebPush) Send(ctx context.Context, sub Subscription, p PushPayload) erro
 	req.Header.Set("Topic", "reminder") // a newer reminder replaces one still waiting on the push service
 	client := w.HTTP
 	if client == nil {
-		client = &http.Client{Timeout: 15 * time.Second}
+		client = pushClient
 	}
 	res, err := client.Do(req)
 	if err != nil {
@@ -139,6 +139,13 @@ func (w WebPush) Send(ctx context.Context, sub Subscription, p PushPayload) erro
 	default:
 		return Permanent(fmt.Errorf("push service %d: %s", res.StatusCode, reply))
 	}
+}
+
+// pushClient never follows a redirect: a push service answers where it was asked, and following one would let a stored
+// address send the server somewhere else.
+var pushClient = &http.Client{
+	Timeout:       15 * time.Second,
+	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }
 
 // vapidHeader is "vapid t=<JWT>, k=<public key>" for one push service origin, valid for 12 hours.

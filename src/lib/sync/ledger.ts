@@ -1,5 +1,5 @@
 import type { AppState } from "../state";
-import { applyRecords, ownTime, parseKey, recKey, toRecords, type SyncRecord } from "./records";
+import { applyRecords, isKind, ownTime, parseKey, recKey, toRecords, untouchedKeys, type SyncRecord } from "./records";
 
 /**
  * The sync ledger (docs/architecture.md §2.3 and §6.2): for every record, a hash of its data, when it last changed
@@ -10,15 +10,17 @@ export const LEDGER_KEY = "cat-prep-sync";
 
 /** [hash of the data ("" = deleted), changed at (ms), server rev last seen (0 = never), hash the server holds ("" = none)] */
 export type Row = [string, number, number, string];
-/**
- * `hi` is the highest stamp this device has made or seen: the hybrid clock below never goes behind it.
- * `last` is when a sync round last finished (ms) and `who` the identity and device this browser syncs as.
- */
+
 /** The account that owns this browser's progress (B7): shown in the header and menu without asking the server. */
 export interface AccountName {
   email: string;
   name: string;
 }
+
+/**
+ * `hi` is the highest stamp this device has made or seen: the hybrid clock below never goes behind it.
+ * `last` is when a sync round last finished (ms) and `who` the identity and device this browser syncs as.
+ */
 export interface Ledger {
   v: 1;
   on: boolean;
@@ -53,6 +55,7 @@ export function hash(s: string): string {
  * Compares the state with the ledger. A new or changed row gets a stamp from the hybrid clock (never earlier than
  * its own `updatedAt`).
  * A missing row becomes a deletion to send, but only while sync is on and the server has a copy; otherwise it is dropped.
+ * `reconcile` must have run first on this page: it tells rows the student deleted from rows this browser lost.
  */
 export function track(prev: Ledger, st: AppState, now = Date.now()): Ledger {
   const t = stamp(prev, now);
@@ -71,7 +74,13 @@ export function track(prev: Ledger, st: AppState, now = Date.now()): Ledger {
     hi = Math.max(hi, at);
   });
   Object.entries(prev.rows).forEach(([k, old]) => {
-    if (rows[k] || !prev.on) return;
+    if (rows[k]) return;
+    // Made by a newer version of the site in another tab: this one cannot see the row, so it cannot say it is gone.
+    if (!isKind(parseKey(k).kind)) {
+      rows[k] = old;
+      return;
+    }
+    if (!prev.on) return;
     if (old[0] === "") rows[k] = old;
     else if (old[2] || old[3]) {
       rows[k] = ["", t, old[2], old[3]];
@@ -79,6 +88,32 @@ export function track(prev: Ledger, st: AppState, now = Date.now()): Ledger {
     }
   });
   return { ...prev, hi, rows };
+}
+
+/**
+ * Run once when the site opens, on the state exactly as it was read, before the first `track`. A row the ledger knows
+ * but the opened state lacks was lost (a damaged save, a full disk, a tab closed mid-save), not deleted by the
+ * student: a deletion can only be seen while a page is open. Such rows are forgotten and the server is read again from
+ * the start, which brings them back. Without this, one unreadable save would delete everything on every device.
+ */
+export function reconcile(L: Ledger, opened: AppState): Ledger {
+  if (!L.on) return L;
+  const here = new Map(toRecords(opened).map((r) => [recKey(r), hash(JSON.stringify(r.data))]));
+  const rows = { ...L.rows };
+  let lost = false;
+  Object.entries(L.rows).forEach(([k, row]) => {
+    if (row[0] === "" || here.has(k) || !isKind(parseKey(k).kind)) return;
+    delete rows[k];
+    lost = true;
+  });
+  // After a lost save the settings and profile are the site's defaults again. They count as old, so the server's win.
+  untouchedKeys(opened).forEach((k) => {
+    const h = here.get(k)!;
+    if (!rows[k] || rows[k][0] === h) return;
+    rows[k] = [h, 1, 0, ""];
+    lost = true;
+  });
+  return lost ? { ...L, rows, cursor: 0 } : L;
 }
 
 /** Keys whose data differs from the server's copy: what the next push sends. Deletions are included. */
@@ -119,6 +154,12 @@ export function receive(
       mine = L.rows[k],
       a = after.get(k);
     hi = Math.max(hi, r.updatedAt);
+    // A record this version cannot hold (damaged, or shaped by a newer one) stays out of the ledger: noted as missing
+    // here, it would be pushed back as a deletion.
+    if (!a && !r.deleted && mine?.[0] !== "") {
+      delete rows[k];
+      return;
+    }
     rows[k] = [
       a ? hash(JSON.stringify(a.data)) : "",
       Math.max(r.updatedAt, mine?.[1] ?? 0),
@@ -129,6 +170,13 @@ export function receive(
   return { L: track({ ...L, hi, rows }, next, now), st: next };
 }
 
+const isRow = (r: unknown): r is Row =>
+  Array.isArray(r) &&
+  typeof r[0] === "string" &&
+  typeof r[1] === "number" &&
+  typeof r[2] === "number" &&
+  typeof r[3] === "string";
+
 export function loadLedger(): Ledger {
   try {
     const raw = JSON.parse(localStorage.getItem(LEDGER_KEY) ?? "null");
@@ -138,7 +186,7 @@ export function loadLedger(): Ledger {
         on: raw.on === true,
         cursor: Number(raw.cursor) || 0,
         hi: Number(raw.hi) || 0,
-        rows: raw.rows,
+        rows: Object.fromEntries(Object.entries(raw.rows).filter((e): e is [string, Row] => isRow(e[1]))),
       };
       if (typeof raw.last === "number") L.last = raw.last;
       if (raw.who && typeof raw.who.identityId === "string" && typeof raw.who.deviceId === "string") {
@@ -155,10 +203,22 @@ export function loadLedger(): Ledger {
   return blankLedger();
 }
 
-export function saveLedger(L: Ledger) {
+/** False when the browser would not store it (full or blocked): tracking then waits for the next save. */
+export function saveLedger(L: Ledger): boolean {
   try {
     localStorage.setItem(LEDGER_KEY, JSON.stringify(L));
+    return true;
   } catch {
-    /* storage full: tracking waits for the next save */
+    return false;
   }
+}
+
+let settledFor: AppState | undefined;
+/** Runs `reconcile` on the saved ledger, once for each state read from storage. All that tracks or syncs calls it first. */
+export function settleLedger(opened: AppState | undefined) {
+  if (!opened || settledFor === opened) return;
+  settledFor = opened;
+  const L = loadLedger(),
+    next = reconcile(L, opened);
+  if (next !== L) saveLedger(next);
 }

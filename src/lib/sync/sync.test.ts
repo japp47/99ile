@@ -308,6 +308,14 @@ describe("the ledger", () => {
     L = track(L, t, 2000);
     expect(L.rows["error:e1"]).toBeUndefined();
   });
+  it("leaves a kind of row it does not know alone: a newer version of the site made it", () => {
+    const s = base();
+    const L = synced(s, 1000);
+    L.rows["futureKind:x1"] = ["abcd1234", 900, 7, "abcd1234"];
+    const next = track(L, s, 2000);
+    expect(next.rows["futureKind:x1"]).toEqual(["abcd1234", 900, 7, "abcd1234"]);
+    expect(dirty(next)).toEqual([]);
+  });
   it("stamps never go back, even when the clock does", () => {
     const s = base();
     let L = track(blankLedger(), s, 10_000);

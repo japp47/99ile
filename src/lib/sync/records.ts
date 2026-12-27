@@ -1,4 +1,4 @@
-import { normalize, type AppState, type DayRec } from "../state";
+import { blankState, normalize, unknownFields, type AppState, type DayRec } from "../state";
 
 /**
  * Sync records (docs/architecture.md §6.1). AppState keeps its shape; for sync it is seen as a set of records,
@@ -31,6 +31,10 @@ export const KINDS = [
   "profile",
 ] as const;
 export type Kind = (typeof KINDS)[number];
+
+const KNOWN: ReadonlySet<string> = new Set(KINDS);
+/** False for a kind added by a newer version of the site, met in a tab opened before the update. */
+export const isKind = (k: string): k is Kind => KNOWN.has(k);
 
 export interface Rec {
   kind: Kind;
@@ -88,6 +92,34 @@ export function toRecords(st: AppState): Rec[] {
   Object.entries(st.settings).forEach(([sec, s]) => out.push({ kind: "setting", id: sec, data: s }));
   out.push({ kind: "profile", id: "me", data: { since: st.since, targets: st.targets, about: st.about } });
   return out;
+}
+
+/** JSON with sorted keys: Postgres stores JSON with its own key order, so equal records must compare equal. */
+export function canon(x: unknown): string {
+  if (Array.isArray(x)) return "[" + x.map(canon).join(",") + "]";
+  if (x && typeof x === "object")
+    return (
+      "{" +
+      Object.keys(x)
+        .sort()
+        .map((k) => JSON.stringify(k) + ":" + canon((x as Record<string, unknown>)[k]))
+        .join(",") +
+      "}"
+    );
+  return JSON.stringify(x) ?? "null";
+}
+
+/**
+ * Keys of the settings and profile rows nobody has changed on this device. They are the site's defaults, not a
+ * choice, so they must never win over what the student chose on another device.
+ */
+export function untouchedKeys(st: AppState): Set<string> {
+  const blank = new Map(toRecords({ ...blankState(), since: st.since }).map((r) => [recKey(r), canon(r.data)]));
+  return new Set(
+    toRecords(st)
+      .filter((r) => blank.get(recKey(r)) === canon(r.data))
+      .map(recKey),
+  );
 }
 
 /** The time a row carries itself, when it has one (sectionals, summaries, reviews, recommendations). */
@@ -176,13 +208,20 @@ export function fromRecords(recs: Rec[]): AppState {
     else if (r.kind === "day") (raw.days as Record<string, unknown>)[r.id] = r.data;
     else if (r.kind === "tick") (raw.ticks as Record<string, unknown>)[r.id] = 1;
     else if (r.kind === "setting") (raw.settings as Record<string, unknown>)[r.id] = r.data;
-    else if (r.kind === "profile") Object.assign(raw, r.data);
+    else if (r.kind === "profile") {
+      // Only the profile's own fields: a damaged record must not be able to replace a list.
+      const p = (r.data ?? {}) as Partial<AppState>;
+      Object.assign(raw, { since: p.since, targets: p.targets, about: p.about });
+    }
   });
   [...Object.keys(LISTS), "redo"].forEach((f) =>
     (raw[f] as Record<string, unknown>[]).sort((x, y) => (order(x) < order(y) ? -1 : order(x) > order(y) ? 1 : 0)),
   );
   return normalize(raw);
 }
+
+/** A live record carries its row as an object (a tick is just 1). Anything else is damaged and left out. */
+const readable = (r: SyncRecord) => r.deleted || r.kind === "tick" || (typeof r.data === "object" && r.data !== null);
 
 /**
  * Merges incoming records into a state. `timeOf` gives the stamp of each local row (from the sync ledger); rows it
@@ -204,7 +243,7 @@ export function applyRecords(
     if (!live.has(recKey(r))) live.set(recKey(r), r);
   });
   incoming.forEach((r) => {
-    if (!(KINDS as readonly string[]).includes(r.kind)) return;
+    if (!isKind(r.kind) || !readable(r)) return;
     const k = recKey(r),
       mine = live.get(k);
     live.set(k, mine ? mergeRecord(mine, r) : r);
@@ -212,7 +251,7 @@ export function applyRecords(
   const out = fromRecords([...live.values()].filter((r) => !r.deleted));
   out.redoSeeded = st.redoSeeded;
   out.lrRedoSeeded = st.lrRedoSeeded;
-  return out;
+  return Object.assign(out, unknownFields(st));
 }
 
 /**

@@ -61,12 +61,16 @@ func random(n int) string {
 	return base64.RawURLEncoding.EncodeToString(b)
 }
 
-// safeNext keeps the return page on our own site: a path starting with one slash, without its fragment.
+// safeNext keeps the return page on our own site: a path starting with one slash, without its fragment. The sign-in
+// ticket travels in this address, so it must never lead anywhere else. Browsers drop tabs and line ends inside an
+// address and read a backslash as a slash ("/<tab>/evil.example" opens evil.example), so none of those pass.
 func safeNext(next string) string {
 	if i := strings.IndexByte(next, '#'); i >= 0 {
 		next = next[:i]
 	}
-	if !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") || strings.ContainsAny(next, "\\\r\n") {
+	odd := func(r rune) bool { return r <= ' ' || r == 0x7f || r == '\\' }
+	u, err := url.Parse(next)
+	if err != nil || u.Scheme != "" || u.Host != "" || !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") || strings.ContainsFunc(next, odd) {
 		return "/settings"
 	}
 	return next
@@ -136,9 +140,7 @@ func readOAuth(r *http.Request) (pending, bool) {
 // user is an account found by its Google subject.
 type user struct{ id, identityID string }
 
-func (s *Service) findUser(ctx context.Context, q interface {
-	QueryRow(context.Context, string, ...any) pgx.Row
-}, subject string) (*user, error) {
+func (s *Service) findUser(ctx context.Context, q rowQuerier, subject string) (*user, error) {
 	var u user
 	err := q.QueryRow(ctx, `select u.id::text, u.identity_id::text from account.oauth_accounts o join account.users u on u.id = o.user_id
 		where o.provider = 'google' and o.subject = $1`, subject).Scan(&u.id, &u.identityID)
@@ -152,9 +154,9 @@ func (s *Service) findUser(ctx context.Context, q interface {
 }
 
 // owned says whether an identity already belongs to an account.
-func (s *Service) owned(ctx context.Context, identityID string) (bool, error) {
+func (s *Service) owned(ctx context.Context, q rowQuerier, identityID string) (bool, error) {
 	var n int
-	err := s.db.QueryRow(ctx, `select count(*) from account.users where identity_id = $1`, identityID).Scan(&n)
+	err := q.QueryRow(ctx, `select count(*) from account.users where identity_id = $1`, identityID).Scan(&n)
 	return n > 0, err
 }
 
@@ -237,7 +239,7 @@ func (s *Service) CallbackHandler() http.Handler {
 // and returns it, for the page to ask what to do with this device's progress.
 func (s *Service) finishOrTicket(w http.ResponseWriter, r *http.Request, c auth.Claims) (string, error) {
 	ctx := r.Context()
-	d, onDevice, err := s.lookup(r)
+	d, onDevice, err := s.lookup(r, s.db)
 	if err != nil {
 		return "", err
 	}
@@ -256,7 +258,7 @@ func (s *Service) finishOrTicket(w http.ResponseWriter, r *http.Request, c auth.
 	}
 	// A new account on a device with anonymous sync: the account adopts that progress. Nothing moves.
 	if u == nil && onDevice {
-		taken, err := s.owned(ctx, d.IdentityID)
+		taken, err := s.owned(ctx, s.db, d.IdentityID)
 		if err != nil {
 			return "", err
 		}
@@ -301,9 +303,7 @@ type TicketInfo struct {
 
 var errBadTicket = errors.New("bad ticket")
 
-func (s *Service) readTicket(ctx context.Context, q interface {
-	QueryRow(context.Context, string, ...any) pgx.Row
-}, ticket string, consume bool) (auth.Claims, error) {
+func (s *Service) readTicket(ctx context.Context, q rowQuerier, ticket string, consume bool) (auth.Claims, error) {
 	t := codes.Normalize(ticket, codes.RecoveryLen)
 	if t == "" {
 		return auth.Claims{}, errBadTicket
@@ -322,15 +322,15 @@ func (s *Service) readTicket(ctx context.Context, q interface {
 	return c, nil
 }
 
-func (s *Service) deviceState(r *http.Request, u *user) (string, Device, bool, error) {
-	d, on, err := s.lookup(r)
+func (s *Service) deviceState(r *http.Request, q rowQuerier, u *user) (string, Device, bool, error) {
+	d, on, err := s.lookup(r, q)
 	if err != nil || !on {
 		return "guest", d, on, err
 	}
 	if u != nil && d.IdentityID == u.identityID {
 		return "same", d, on, nil
 	}
-	taken, err := s.owned(r.Context(), d.IdentityID)
+	taken, err := s.owned(r.Context(), q, d.IdentityID)
 	if taken {
 		return "other_account", d, on, err
 	}
@@ -367,7 +367,7 @@ func (s *Service) TicketHandler() http.Handler {
 			s.fail(w, r, err)
 			return
 		}
-		state, _, _, err := s.deviceState(r, u)
+		state, _, _, err := s.deviceState(r, s.db, u)
 		if err != nil {
 			s.fail(w, r, err)
 			return
@@ -425,7 +425,7 @@ func (s *Service) CompleteHandler() http.Handler {
 			if err != nil {
 				return err
 			}
-			state, current, onDevice, err := s.deviceState(r, u)
+			state, current, onDevice, err := s.deviceState(r, tx, u)
 			if err != nil {
 				return err
 			}

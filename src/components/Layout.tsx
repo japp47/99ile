@@ -8,12 +8,14 @@ import { whenIdle } from "../lib/idle";
 import { API_ENABLED } from "../lib/api";
 import { useHasPending } from "../lib/articleJobs";
 import { usePref } from "../lib/prefs";
+import { useStore } from "../lib/store";
 import FocusBar from "./FocusBar";
 import InstallButton from "./InstallButton";
 import { IconChart, IconHome, IconPen, IconToday } from "./Icons";
 import ReminderBell, { ReminderLink } from "./ReminderBell";
 
 const WeekMailer = lazy(() => import("./WeekMailer"));
+const SaveNotice = lazy(() => import("./SaveNotice"));
 // The plan ticking itself and the redo queue for old saves: after idle, with the planner and the catalog (F97).
 const Background = lazy(() => import("./Background"));
 import Brand from "./Brand";
@@ -112,6 +114,7 @@ export default function Layout() {
   const navigateFromSearch = (href: string) => navigate(href, { replace: searchOpen });
   const { run } = useFocus();
   const making = useHasPending();
+  const { problem } = useStore();
   useTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = usePref<boolean>("sidebar-collapsed", false);
   const landing = loc.pathname === "/";
@@ -259,6 +262,11 @@ export default function Layout() {
           id="main"
           className={cn("min-w-0 flex-1 pt-6 pb-8 lg:pt-12 lg:pb-8", landing && "lg:pt-8", run && "pb-44 lg:pb-36")}
         >
+          {problem && (
+            <Suspense fallback={null}>
+              <SaveNotice problem={problem} />
+            </Suspense>
+          )}
           <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>

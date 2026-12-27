@@ -20,6 +20,7 @@ function io(call: SyncIO["call"]): SyncIO {
     load: () => L,
     save: (x) => {
       L = x;
+      return true;
     },
     now: () => Date.now(),
   };

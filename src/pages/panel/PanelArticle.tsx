@@ -10,6 +10,7 @@ import { setInbox, toExtension, useInbox } from "../../lib/panel";
 import { PanelFoot } from "./PanelFoot";
 import { signInUrl } from "../../lib/sync/runner";
 import {
+  asPassage,
   chooseWindow,
   cleanArticle,
   fitCheck,
@@ -103,7 +104,8 @@ export default function PanelArticle() {
     if (!fit || !win) return;
     setStarting({});
     setJobState(null);
-    const r = await startArticle({ title: incoming?.title ?? headline(raw), site, link, paras: toSentences(chosen) });
+    const passage = asPassage(chosen);
+    const r = await startArticle({ title: incoming?.title ?? headline(raw), site, link, paras: toSentences(passage) });
     if (!r.ok) {
       setStarting({ msg: r.message });
       return;
@@ -113,7 +115,7 @@ export default function PanelArticle() {
       title: incoming?.title ?? headline(raw),
       site,
       link,
-      paras: chosen,
+      paras: passage,
       at: Date.now(),
       origin,
     };

@@ -15,6 +15,7 @@ import { startSignIn } from "../../lib/sync/runner";
 import { useStore } from "../../lib/store";
 import { articleLine } from "../../practice/articleSet";
 import {
+  asPassage,
   chooseWindow,
   cleanArticle,
   fitCheck,
@@ -129,9 +130,10 @@ export default function ArticleNew() {
     if (!fit || !win) return;
     setStarting({});
     setJobState(null);
+    const passage = asPassage(chosen);
     const web = safeLink(link),
       from = site.trim() || siteOf(web);
-    const r = await startArticle({ title: title.trim(), site: from, link: web, paras: toSentences(chosen) });
+    const r = await startArticle({ title: title.trim(), site: from, link: web, paras: toSentences(passage) });
     if (!r.ok) {
       setStarting({ msg: r.message });
       return;
@@ -141,7 +143,7 @@ export default function ArticleNew() {
       title: title.trim(),
       site: from,
       link: web,
-      paras: chosen,
+      paras: passage,
       at: Date.now(),
       origin: origin.kind,
       ...(origin.file ? { file: origin.file } : {}),

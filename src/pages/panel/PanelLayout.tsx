@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, type MouseEvent } from "react";
 import Optional from "@/components/Optional";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet, useNavigate } from "react-router";
 import { ExternalLink, SunMoon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,7 +56,7 @@ export default function PanelLayout() {
 
   // Any link out of the panel (a guide, Words, the error log) opens in a tab instead of replacing the panel.
   const outward = (e: MouseEvent) => {
-    const a = (e.target as HTMLElement).closest?.("a[href]") as HTMLAnchorElement | null;
+    const a = (e.target as HTMLElement).closest?.<HTMLAnchorElement>("a[href]");
     if (!a || a.target || e.defaultPrevented) return;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || u.pathname.startsWith(BASE + "panel")) return;

@@ -105,7 +105,7 @@ export function syncNow(force = false, keepalive = false): Promise<Outcome> | nu
  */
 function oneTab<T>(f: () => Promise<T>): Promise<T> {
   const locks = (globalThis.navigator as Navigator | undefined)?.locks;
-  return locks ? (locks.request("99ile-sync", f) as Promise<T>) : f();
+  return locks ? locks.request("99ile-sync", f) : f();
 }
 
 /** Called after every saved change: a round 30 s after the last one. */

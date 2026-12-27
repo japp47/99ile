@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { API_ENABLED } from "@/lib/api";
 import { downloadBackup, downloadFile } from "@/lib/backup";

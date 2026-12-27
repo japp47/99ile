@@ -18,7 +18,7 @@ itself (`/panel/*` in a frame), so sign-in, the store, sync and the RC player ar
 ```
 npm run ext:build      # for https://99ile.in, into extension/dist
 npm run ext:dev        # for the local site, http://localhost:5173
-npm run ext:typecheck
+npm run typecheck      # the site, the extension and the scripts together
 ```
 
 ## Try it

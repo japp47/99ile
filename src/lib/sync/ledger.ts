@@ -1,5 +1,6 @@
 import type { AppState } from "../state";
 import { applyRecords, isKind, ownTime, parseKey, recKey, toRecords, untouchedKeys, type SyncRecord } from "./records";
+import { readJson } from "../storage";
 
 /**
  * The sync ledger (docs/architecture.md §2.3 and §6.2): for every record, a hash of its data, when it last changed
@@ -177,30 +178,29 @@ const isRow = (r: unknown): r is Row =>
   typeof r[2] === "number" &&
   typeof r[3] === "string";
 
+/** The ledger as it was kept: every field is looked at before it is believed. */
+type Kept = { [K in keyof Ledger]?: unknown } & {
+  who?: { identityId?: unknown; deviceId?: unknown; account?: { email?: unknown; name?: unknown } };
+};
+
+/** Damaged, or none: a blank one, and the next sync pulls and pushes everything. */
 export function loadLedger(): Ledger {
-  try {
-    const raw = JSON.parse(localStorage.getItem(LEDGER_KEY) ?? "null");
-    if (raw && raw.v === 1 && raw.rows && typeof raw.rows === "object") {
-      const L: Ledger = {
-        v: 1,
-        on: raw.on === true,
-        cursor: Number(raw.cursor) || 0,
-        hi: Number(raw.hi) || 0,
-        rows: Object.fromEntries(Object.entries(raw.rows).filter((e): e is [string, Row] => isRow(e[1]))),
-      };
-      if (typeof raw.last === "number") L.last = raw.last;
-      if (raw.who && typeof raw.who.identityId === "string" && typeof raw.who.deviceId === "string") {
-        L.who = { identityId: raw.who.identityId, deviceId: raw.who.deviceId };
-        const a = raw.who.account;
-        if (a && typeof a.email === "string" && typeof a.name === "string")
-          L.who.account = { email: a.email, name: a.name };
-      }
-      return L;
-    }
-  } catch {
-    /* corrupt or blocked: start again; the next sync pulls and pushes everything */
+  const raw = readJson(LEDGER_KEY) as Kept | null;
+  if (raw?.v !== 1 || !raw.rows || typeof raw.rows !== "object") return blankLedger();
+  const L: Ledger = {
+    v: 1,
+    on: raw.on === true,
+    cursor: Number(raw.cursor) || 0,
+    hi: Number(raw.hi) || 0,
+    rows: Object.fromEntries(Object.entries(raw.rows).filter((e): e is [string, Row] => isRow(e[1]))),
+  };
+  if (typeof raw.last === "number") L.last = raw.last;
+  const { identityId, deviceId, account: a } = raw.who ?? {};
+  if (typeof identityId === "string" && typeof deviceId === "string") {
+    L.who = { identityId, deviceId };
+    if (typeof a?.email === "string" && typeof a.name === "string") L.who.account = { email: a.email, name: a.name };
   }
-  return blankLedger();
+  return L;
 }
 
 /** False when the browser would not store it (full or blocked): tracking then waits for the next save. */

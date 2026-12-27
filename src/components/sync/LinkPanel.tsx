@@ -6,6 +6,7 @@ import Optional from "@/components/Optional";
 import { CodeText } from "./CodeText";
 
 const LinkQR = lazy(() => import("./LinkQR"));
+const BASE = import.meta.env.BASE_URL;
 
 /** "Link a device": a code for another device, as a QR and as text, for 10 minutes. */
 export default function LinkPanel({ onClose }: { onClose: () => void }) {
@@ -61,7 +62,7 @@ export default function LinkPanel({ onClose }: { onClose: () => void }) {
               instead={<p className="text-base">The picture did not load. Type the code instead.</p>}
             >
               <LinkQR
-                url={linkUrl(location.origin, import.meta.env.BASE_URL, code.code.replace("-", ""))}
+                url={linkUrl(location.origin, BASE, code.code.replace("-", ""))}
                 label={"QR code for link code " + code.code}
               />
             </Optional>

@@ -31,6 +31,7 @@ describe("content catalog", () => {
       [
         "/src/**/*.{ts,tsx}",
         "!/src/**/*.test.ts",
+        "!/src/test/**",
         "!/src/practice/rc/**",
         "!/src/practice/cr/**",
         "!/src/practice/lr/**",
@@ -47,6 +48,8 @@ describe("content catalog", () => {
     expect(Object.keys(files).length).toBeGreaterThan(30);
     expect(content).toEqual([]);
     expect(bank).toEqual(["/src/practice/content.ts"]);
+    // The helpers in src/test/ load all of it, so nothing the site is built from may use them.
+    expect(Object.keys(files).filter((f) => /from "[./@]*test\//.test(files[f]))).toEqual([]);
   });
 
   it("can load every RC file, and knows which file holds each set", () => {

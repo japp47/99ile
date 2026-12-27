@@ -1,5 +1,5 @@
 import { lazy, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_ENABLED } from "../lib/api";

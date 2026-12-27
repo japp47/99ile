@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -232,6 +232,7 @@ function Exam({ start, c, onQuit }: { start: Draft; c: Content; onQuit: () => vo
       setD((p) => withTime(p, dt));
     }, 5000);
     return () => clearInterval(flush);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one clock for the whole section; `spent` reads only refs
   }, []);
 
   const ref = useMemo(() => resolveExam(d.qs[d.cur], c), [d.qs, d.cur, c]);

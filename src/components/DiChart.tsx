@@ -416,9 +416,7 @@ export function DiTable({
   className?: string;
 }) {
   const total = (s: string) => /^total$/i.test(s);
-  const dp = data.cols.map((_, j) =>
-    places(data.rows.flatMap((r) => (r.cells[j] === null ? [] : [r.cells[j] as number]))),
-  );
+  const dp = data.cols.map((_, j) => places(data.rows.flatMap((r) => (r.cells[j] === null ? [] : [r.cells[j]]))));
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <SideScroll label="The table" hint="table" className="-mx-1 px-1">

@@ -385,7 +385,7 @@ export function ReminderOffer({ place = "result" }: { place?: "result" | "today"
           {!syncOn
             ? "Reminders need sync, so we know when you've practised and stay quiet then."
             : byEmail
-              ? `We can email ${prefs!.emailAddress} if you miss two days in a row. Nothing else.`
+              ? `We can email ${prefs.emailAddress} if you miss two days in a row. Nothing else.`
               : support === "install"
                 ? "On iPhone and iPad, reminders work once 99ile is on your Home Screen."
                 : `We'll remind you around ${at}, only if you haven't practised by then.`}

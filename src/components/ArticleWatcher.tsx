@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { articleJob } from "../lib/ai";
 import { readPending, setJobState, setPending } from "../lib/articleJobs";

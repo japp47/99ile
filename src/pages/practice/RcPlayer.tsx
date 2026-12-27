@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Check, ChevronDown, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -541,7 +541,7 @@ function Solve({ set, onDone, resume }: { set: RcSet; onDone: (id: string) => vo
             </ChoiceGroup>
             {canProve && (
               <ProveIt
-                line={lines[cur] ? sentences(set.paras[lines[cur]![0]])[lines[cur]![1]] : null}
+                line={lines[cur] ? sentences(set.paras[lines[cur][0]])[lines[cur][1]] : null}
                 picking={picking}
                 onPick={startPick}
                 onRemove={() => setLines((l) => l.map((x, i) => (i === cur ? null : x)))}
@@ -709,8 +709,8 @@ function FullReview({ set, attempt }: { set: RcSet; attempt: RcAttempt }) {
           lines={
             set.questions[cur].lines?.length
               ? {
-                  key: set.questions[cur]
-                    .lines!.map((l) => findLine(set.paras, l))
+                  key: set.questions[cur].lines
+                    .map((l) => findLine(set.paras, l))
                     .filter((r): r is LineRef => r !== null),
                   mine: attempt.lines?.[cur] ?? null,
                 }
@@ -1300,6 +1300,7 @@ export function Passage({
           {lines.prompt}
         </div>
       )}
+      {/* eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-noninteractive-element-interactions -- the form below does it from the keyboard */}
       <article
         className="flex flex-col gap-4 rounded-lg bg-card px-5 py-5 sm:px-7 sm:py-6"
         aria-label="Passage"
@@ -1506,7 +1507,7 @@ function Summary({ set, attempt }: { set: RcSet; attempt: RcAttempt }) {
   const marks = (attempt.lines ?? [])
     .map((m, qi) =>
       m && set.questions[qi]?.lines?.length
-        ? lineVerdict(set.paras, set.questions[qi].lines!, set.questions[qi].proof, m)
+        ? lineVerdict(set.paras, set.questions[qi].lines, set.questions[qi].proof, m)
         : null,
     )
     .filter((v) => v !== null);

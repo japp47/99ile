@@ -1,3 +1,4 @@
+import { readJson } from "../storage";
 /**
  * Sync status for anything on screen: the Sync row in the sidebar and menu, the prompts, the Sync card. It is tiny
  * and has no imports, so the main script can show the status before the sync code itself has loaded (the runner
@@ -16,19 +17,18 @@ const LEDGER_KEY = "cat-prep-sync"; // lib/sync/ledger.ts
 
 /** Read straight from the ledger at start, so the row is right on the first paint. */
 function fromStorage(): Status {
-  try {
-    const L = JSON.parse(localStorage.getItem(LEDGER_KEY) ?? "null");
-    if (L && L.on === true)
-      return {
-        phase: "idle",
-        last: typeof L.last === "number" ? L.last : undefined,
-        identityId: L.who?.identityId,
-        account: typeof L.who?.account?.email === "string" ? L.who.account : undefined,
-      };
-  } catch {
-    /* blocked or corrupt: off */
-  }
-  return { phase: "off" };
+  const L = readJson(LEDGER_KEY) as {
+    on?: unknown;
+    last?: unknown;
+    who?: { identityId?: string; account?: Status["account"] };
+  } | null; // blocked or damaged: off
+  if (L?.on !== true) return { phase: "off" };
+  return {
+    phase: "idle",
+    last: typeof L.last === "number" ? L.last : undefined,
+    identityId: L.who?.identityId,
+    account: typeof L.who?.account?.email === "string" ? L.who.account : undefined,
+  };
 }
 
 let status: Status | null = null;

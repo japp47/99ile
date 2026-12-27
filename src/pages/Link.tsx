@@ -1,5 +1,5 @@
 import { lazy, useSyncExternalStore } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Page, PageHeader, Section } from "@/components/kit";
 import { iosSafariTab } from "@/lib/keep";
 import { formatCode, LINK_LEN, normalizeCode } from "@/lib/sync/codes";

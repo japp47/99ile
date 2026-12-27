@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,7 @@ import { useStore } from "../lib/store";
 import { SECTION_LABELS, sectionByLabel } from "../sections";
 import { Chips } from "@/components/Chips";
 import { correctCause } from "../practice/record";
+import { field } from "../lib/form";
 
 /** At most this many questions go back into the redo queue from one button; the queue keeps the rest for later. */
 const RETRY_MAX = 10;
@@ -447,7 +448,7 @@ function AddMistake({ onDone }: { onDone: () => void }) {
   const add = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const g = (k: string) => String(fd.get(k) ?? "").trim();
+    const g = (k: string) => field(fd, k);
     if (!g("why") && !g("fix") && !g("src")) {
       setErr("Add where it was from, what went wrong, or the right reasoning.");
       return;

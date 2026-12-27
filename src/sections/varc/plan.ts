@@ -251,8 +251,7 @@ export function varcTemplate(d: string, ctx: PlanCtx): DayTemplate {
     g = dow(d),
     we = g === 0 || g === 6;
   const nov = parseIso(d).getMonth() === 10;
-  let base: Block[] = [],
-    extra: Block[] = [];
+  let base: Block[], extra: Block[];
 
   if (ph === 1) {
     if (!we) {

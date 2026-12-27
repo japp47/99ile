@@ -391,7 +391,7 @@ export default function PercentileField({
           if (gone) return;
           gsapRef = gsap;
           const tw = gsap.to(fall, { t: 1, duration: 2, ease: "none" });
-          kills.push(() => tw.kill());
+          kills.push(() => void tw.kill());
         },
         () => {
           fall.t = 1;

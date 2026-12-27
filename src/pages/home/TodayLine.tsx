@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ArrowLink, LinkButton } from "../../components/kit";

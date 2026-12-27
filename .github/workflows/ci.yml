@@ -1,4 +1,4 @@
-# Checks every pull request and every push to main: types, tests, a production build,
+# Checks every pull request and every push to main: formatting, lint, types, tests, a production build,
 # that the generated catalog is committed, and the size of the first download.
 # Cloudflare Pages builds and deploys the site on its own (README, "Deploy"); protect main
 # with this check so only green code reaches it.
@@ -27,6 +27,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       # Built as production is (API and Google sign-in on), so the size check measures what students download.

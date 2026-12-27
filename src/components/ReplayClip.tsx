@@ -268,6 +268,7 @@ export default function ReplayClip({
           {/* The clip itself, on a tray so its edges show against the panel. It never plays by itself. */}
           <div className="rounded-2xl bg-muted p-3">
             {made && phase.at === "made" ? (
+              // eslint-disable-next-line jsx-a11y-x/media-has-caption -- no sound; the page beside it says the same in words
               <video
                 src={phase.url}
                 controls

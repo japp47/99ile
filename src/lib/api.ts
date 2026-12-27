@@ -33,7 +33,7 @@ export async function api<T>(path: string, body?: unknown, opts: CallOptions = {
       keepalive: opts.keepalive,
       signal: ctl.signal,
     });
-    const json = await res.json().catch(() => null);
+    const json: unknown = await res.json().catch(() => null);
     if (res.ok) return { ok: true, status: res.status, data: json as T };
     const err = (json as { error?: { code?: string; message?: string } } | null)?.error;
     return {

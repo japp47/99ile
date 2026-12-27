@@ -1,5 +1,5 @@
 import { blankState, normalize, STORAGE_KEY, unknownFields, type AppState } from "./state";
-import { fromRecords, mergeRecord, recKey, toRecords, type Rec, type SyncRecord } from "./sync/records";
+import { fromRecords, mergeRecord, recKey, toRecords, type Rec } from "./sync/records";
 
 /**
  * Saving safely when the site is open in two tabs. Each tab saves the whole state, so without care the last tab to
@@ -43,11 +43,7 @@ export function merge3(base: AppState, ours: AppState, theirs: AppState): AppSta
     let r: Rec | undefined;
     if (same(o, b)) r = t;
     else if (same(t, b)) r = o;
-    else if (o && t)
-      r = mergeRecord(
-        { ...t, updatedAt: 1, deleted: false } as SyncRecord,
-        { ...o, updatedAt: 2, deleted: false } as SyncRecord,
-      );
+    else if (o && t) r = mergeRecord({ ...t, updatedAt: 1, deleted: false }, { ...o, updatedAt: 2, deleted: false });
     else r = o ?? t;
     if (r) out.push({ kind: r.kind, id: r.id, data: r.data });
   });

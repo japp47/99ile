@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
-import { NavLink, useNavigate, useSearchParams } from "react-router-dom";
+import { NavLink, useNavigate, useSearchParams } from "react-router";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -348,17 +348,17 @@ function Round({ kase, q, mode, day, label, run, onDone, after }: RoundProps) {
                           foot={
                             run && (
                               <p className="border-t border-foreground/10 pt-3.5 text-base text-foreground/85">
-                                {verdict(shown!, run, tapped)}
+                                {verdict(shown, run, tapped)}
                               </p>
                             )
                           }
                         >
                           {run ? (
-                            <ShownCase shown={shown!} tapped={tapped} />
+                            <ShownCase shown={shown} tapped={tapped} />
                           ) : phase === "cheat" ? (
-                            <WordPicker words={caseWords(shown!.t)} word={word} onWord={setWord} />
+                            <WordPicker words={caseWords(shown.t)} word={word} onWord={setWord} />
                           ) : (
-                            <Spoken words={caseWords(shown!.t)} onDone={setStart} />
+                            <Spoken words={caseWords(shown.t)} onDone={setStart} />
                           )}
                         </Argument>
                       )}
@@ -768,6 +768,7 @@ function WordPicker({ words, word, onWord }: { words: string[]; word: number | n
     box.current?.querySelectorAll("button")[to]?.focus();
   };
   return (
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions -- arrow keys, for the buttons in it
     <div ref={box} role="group" aria-label="The words of the argument" onKeyDown={onKeyDown}>
       {words.map((w, i) => (
         <span key={i}>

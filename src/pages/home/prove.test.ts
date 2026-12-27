@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RcSet } from "../../practice/types";
 import { PROVE } from "./prove";
 
-const files = import.meta.glob("../../../content/rc/*.json", { eager: true, import: "default" }) as Record<
-  string,
-  RcSet[]
->;
+const files = import.meta.glob<RcSet[]>("../../../content/rc/*.json", { eager: true, import: "default" });
 
 describe("the question on the home page", () => {
   const set = Object.values(files)

@@ -73,7 +73,7 @@ export async function makeVideo(way: Way, a: MakeArgs): Promise<Made> {
 async function encode(codec: string, { canvas, paint, frames, fps, onProgress, signal }: MakeArgs): Promise<Made> {
   const samples: Mp4Sample[] = [];
   let avcC: Uint8Array | null = null;
-  let failed: unknown = null;
+  const failed: { with?: Error } = {}; // what the encoder reports, whenever it does
   const tick = 1000; // units of the track's timescale (fps × 1000) per frame
   const encoder = new VideoEncoder({
     output: (chunk, meta) => {
@@ -84,14 +84,14 @@ async function encode(codec: string, { canvas, paint, frames, fps, onProgress, s
       samples.push({ data, duration: tick, key: chunk.type === "key" });
     },
     error: (e) => {
-      failed = e;
+      failed.with = e;
     },
   });
   try {
     encoder.configure(config(codec, fps));
     for (let i = 0; i < frames; i++) {
       if (signal.aborted) throw new DOMException("Stopped", "AbortError");
-      if (failed) throw failed;
+      if (failed.with) throw failed.with;
       paint(i / fps);
       const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
       // A key frame every two seconds, so a player can jump about.
@@ -104,7 +104,7 @@ async function encode(codec: string, { canvas, paint, frames, fps, onProgress, s
       }
     }
     await encoder.flush();
-    if (failed) throw failed;
+    if (failed.with) throw failed.with;
   } finally {
     if (encoder.state !== "closed") encoder.close();
   }

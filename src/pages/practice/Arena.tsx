@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Calculator } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -497,7 +497,7 @@ function Round({ start, c, ended, onAside }: { start: Draft; c: Content; ended: 
             <Button
               size="sm"
               onClick={() => {
-                visit(nextOf(d, d.open)!);
+                visit(nextOf(d, d.open));
                 setPane("p");
                 window.scrollTo(0, 0);
               }}

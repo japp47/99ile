@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import {
   AmbientLight,
   BoxGeometry,
+  type BufferGeometry,
   CapsuleGeometry,
   Color,
   CylinderGeometry,
@@ -184,8 +185,9 @@ export default function LrTable3D({
       );
       scene.traverse((o) => {
         if (o instanceof Mesh) {
-          o.geometry.dispose();
-          (o.material as MeshStandardMaterial).dispose();
+          const m = o as Mesh<BufferGeometry, MeshStandardMaterial>;
+          m.geometry.dispose();
+          m.material.dispose();
         }
       });
       renderer.dispose();

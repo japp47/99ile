@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Calculator, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -230,9 +230,9 @@ export const blankWork = (set: LrSet): LrWork => {
   const n = set.questions.length,
     g = padOf(set);
   return {
-    ans: Array(n).fill(null),
-    marked: Array(n).fill(false),
-    unsure: Array(n).fill(false),
+    ans: Array<string | number | null>(n).fill(null),
+    marked: Array<boolean>(n).fill(false),
+    unsure: Array<boolean>(n).fill(false),
     scratch: g ? blankScratch(g) : [],
     notes: "",
     cur: 0,
@@ -355,7 +355,7 @@ export function LrSolve({
                   spellCheck={false}
                   inputMode={numeric ? "decimal" : "text"}
                   className="w-44 bg-card text-lg font-semibold"
-                  value={typeof ans[cur] === "string" ? (ans[cur] as string) : ""}
+                  value={typeof ans[cur] === "string" ? ans[cur] : ""}
                   onChange={(e) => set1({ ans: at<number | string | null>(ans, e.target.value.slice(0, 20)) })}
                   placeholder="Answer"
                 />
@@ -448,7 +448,7 @@ function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => vo
   // The calculator (CAT's, D73) and its log; time on each question, counted from when it was opened (F95).
   const [calcOpen, setCalcOpen] = useState(false);
   const [calc, setCalc] = useState<string[]>(() => saved?.calc ?? []);
-  const qs = useRef<number[]>(saved?.qs?.length === n ? [...saved.qs] : Array(n).fill(0));
+  const qs = useRef<number[]>(saved?.qs?.length === n ? [...saved.qs] : Array<number>(n).fill(0));
   const onQ = useRef({ q: work.cur, at: Date.now() });
   const tickQ = () => {
     const now = Date.now();
@@ -457,7 +457,7 @@ function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => vo
   };
   useEffect(() => {
     tickQ();
-  }, [work.cur]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [work.cur]);
   const draft = (): LrDraft => {
     tickQ();
     return { ...workRef.current, secs: (Date.now() - startAt) / 1000, qs: qs.current, calc };

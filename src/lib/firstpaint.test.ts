@@ -32,11 +32,11 @@ describe("the first paint's inline script", () => {
 // F97, D115: what the first screen does not need stays out of the first download. Follows every static import from
 // main.tsx (type imports and import() excluded) and fails when one of these is reached again.
 describe("the first download", () => {
-  const sources = import.meta.glob(["/src/**/*.ts", "/src/**/*.tsx", "!/src/**/*.test.*"], {
+  const sources = import.meta.glob<string>(["/src/**/*.ts", "/src/**/*.tsx", "!/src/**/*.test.*"], {
     query: "?raw",
     import: "default",
     eager: true,
-  }) as Record<string, string>;
+  });
   const STATIC = /^\s*(?:import|export)\s+(?!type\b)(?:[^"';]*?\s+from\s+)?["']([^"']+)["']/gm;
   const resolve = (from: string, spec: string): string | null => {
     const base = spec.startsWith("@/")

@@ -53,8 +53,8 @@ export default function ArticleProgress({
   job: JobState | { phase: "starting" };
   note?: string;
 }) {
-  const stage: Stage = job.phase === "starting" ? "sending" : ((job as JobState).stage ?? "queued");
-  const ahead = job.phase === "starting" ? 0 : ((job as JobState).ahead ?? 0);
+  const stage: Stage = job.phase === "starting" ? "sending" : (job.stage ?? "queued");
+  const ahead = job.phase === "starting" ? 0 : (job.ahead ?? 0);
   const [pct, setPct] = useState(2);
   const since = useRef({ stage, at: Date.now() });
   if (since.current.stage !== stage) since.current = { stage, at: Date.now() };

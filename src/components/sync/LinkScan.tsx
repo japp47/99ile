@@ -22,16 +22,16 @@ async function detector(): Promise<Detect> {
     }
   }
   const jsQR = (await import("jsqr")).default;
-  return async (video, canvas) => {
+  return (video, canvas) => {
     const w = video.videoWidth,
       h = video.videoHeight;
-    if (!w || !h) return null;
+    if (!w || !h) return Promise.resolve(null);
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return null;
+    if (!ctx) return Promise.resolve(null);
     ctx.drawImage(video, 0, 0, w, h);
-    return jsQR(ctx.getImageData(0, 0, w, h).data, w, h)?.data ?? null;
+    return Promise.resolve(jsQR(ctx.getImageData(0, 0, w, h).data, w, h)?.data ?? null);
   };
 }
 

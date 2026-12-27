@@ -42,7 +42,7 @@ export function parseFilter(sp: URLSearchParams): ErrorFilter {
 export function filterHref(f: ErrorFilter): string {
   const sp = new URLSearchParams();
   (["sec", "t", "trap", "cause", "status"] as const).forEach((k) => {
-    if (f[k]) sp.set(k, f[k]!);
+    if (f[k]) sp.set(k, f[k]);
   });
   const q = sp.toString();
   return "/errors" + (q ? "?" + q : "");

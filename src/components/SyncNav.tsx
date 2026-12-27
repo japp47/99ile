@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router";
 import { MonitorSmartphone, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_ENABLED, SIGNIN_ENABLED } from "../lib/api";

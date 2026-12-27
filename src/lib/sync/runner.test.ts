@@ -65,7 +65,7 @@ describe("sync runner", () => {
       },
     };
     vi.stubGlobal("navigator", { userAgent: "test", maxTouchPoints: 0, locks });
-    const slow: SyncIO["call"] = async <T>() => {
+    const slow: SyncIO["call"] = async () => {
       inside++;
       most = Math.max(most, inside);
       held.push("in");
@@ -75,7 +75,7 @@ describe("sync runner", () => {
         ok: true,
         status: 200,
         data: { cursor: 0, records: [], more: false },
-      } as never as import("../api").ApiResult<T>;
+      } as never;
     };
     const tab1 = await import("./runner");
     vi.resetModules();

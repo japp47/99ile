@@ -189,7 +189,10 @@ export function mergeRecord(a: SyncRecord, b: SyncRecord): SyncRecord {
 }
 
 /** Sort key that keeps lists in the order they were made, the same on every device. Ids start with the time (`uid()`). */
-const order = (row: Record<string, unknown>) => String(row.d ?? row.added ?? "") + "|" + String(row.id ?? row.k ?? "");
+const order = (row: Record<string, unknown>) => {
+  const text = (x: unknown) => (typeof x === "string" ? x : "");
+  return text(row.d ?? row.added) + "|" + text(row.id ?? row.k);
+};
 
 /** Builds a state from live records. Lists come out in a fixed order; everything goes through normalize(). */
 export function fromRecords(recs: Rec[]): AppState {

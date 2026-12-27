@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router";
 import { ChevronDown, Menu, Search as SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "../lib/store";

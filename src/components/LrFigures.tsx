@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from "react";
+import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useGsap } from "../lib/motion";
 import type { LrDiagram } from "../practice/types";
@@ -153,13 +153,9 @@ const minuteAngle = (t: number) => (t * 6) % 360;
 
 /** The smaller wedge between the hands, as an SVG path on a dial of radius r centred at 60, 60. */
 function wedge(a: number, b: number, r: number): string {
-  let from = a,
-    to = b;
-  let d = (to - from + 360) % 360;
-  if (d > 180) {
-    [from, to] = [to, from];
-    d = 360 - d;
-  }
+  const turn = (b - a + 360) % 360,
+    from = turn > 180 ? b : a,
+    d = Math.min(turn, 360 - turn);
   const p = (deg: number) => [60 + r * Math.sin((deg * Math.PI) / 180), 60 - r * Math.cos((deg * Math.PI) / 180)];
   const [x1, y1] = p(from),
     [x2, y2] = p(from + d);
@@ -331,7 +327,7 @@ export function MapFigure({ g, frame, step }: { g: LrDiagram; frame: Frame; step
     <SideScroll label="The picture" className="-mx-1 px-1 pt-2 pb-8">
       <div
         className="relative mx-auto w-full min-w-[22rem] max-w-[40rem]"
-        style={{ aspectRatio: `${Math.max(0.75, Math.min(1.6, w / h))}` } as CSSProperties}
+        style={{ aspectRatio: `${Math.max(0.75, Math.min(1.6, w / h))}` }}
       >
         <svg
           viewBox="0 0 100 100"

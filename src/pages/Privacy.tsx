@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ShieldCheck } from "lucide-react";
 import { Page, Section } from "@/components/kit";
 import { CONTACT_EMAIL } from "@/data/site";

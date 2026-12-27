@@ -1,10 +1,12 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 
 /**
  * fit: in a row that may run out of room (the phone header at a large text size or on a 360 px phone), the wordmark
  * wraps onto a second line that is clipped, so only the logo stays; no width is measured.
  */
+const LOGO = import.meta.env.BASE_URL + "favicon.svg";
+
 export default function Brand({ compact = false, fit = false }: { compact?: boolean; fit?: boolean }) {
   return (
     <Link
@@ -15,7 +17,7 @@ export default function Brand({ compact = false, fit = false }: { compact?: bool
       )}
       aria-label="99ile home"
     >
-      <img src={import.meta.env.BASE_URL + "favicon.svg"} alt="" className="size-9 shrink-0" width={36} height={36} />
+      <img src={LOGO} alt="" className="size-9 shrink-0" width={36} height={36} />
       {!compact && <span className="text-[1.375rem] leading-none font-bold tracking-tight">99ile</span>}
     </Link>
   );

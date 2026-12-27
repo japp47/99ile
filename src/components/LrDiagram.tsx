@@ -91,7 +91,7 @@ function Layout({
 }) {
   const rows = g.rows ?? [""];
   if (g.layout === "venn") {
-    const n = (g.sets?.length === 2 ? 2 : 3) as 2 | 3,
+    const n = g.sets?.length === 2 ? 2 : 3,
       v = VENN[n];
     return (
       <div className={cn("relative mx-auto aspect-[40/33] w-full", small ? "max-w-[26rem]" : "max-w-[36rem]")}>

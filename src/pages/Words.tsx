@@ -6,6 +6,7 @@ import { Field, LogList, LogRow, Meta, Page, PageHeader, Section, useDeleteWithU
 import { addDays, shortDate, todayIso, uid } from "../lib/date";
 import { useStore } from "../lib/store";
 import type { Word } from "../lib/state";
+import { field } from "../lib/form";
 
 /** Days until the next review for each box. Box 0 comes back the same day. */
 const INTERVALS = [0, 1, 3, 7, 14, 30];
@@ -51,9 +52,9 @@ export default function Words() {
     e.preventDefault();
     const f = e.currentTarget,
       fd = new FormData(f);
-    const w = String(fd.get("w") ?? "").trim(),
-      m = String(fd.get("m") ?? "").trim(),
-      s = String(fd.get("s") ?? "").trim();
+    const w = field(fd, "w"),
+      m = field(fd, "m"),
+      s = field(fd, "s");
     if (!w || !m) return;
     update((st) => {
       st.vocab.push({ id: uid(), w, m, s, b: 0, due: todayIso() });

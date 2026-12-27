@@ -1,5 +1,5 @@
 import { lazy, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ChevronDown, ChevronLeft, ChevronRight, PenLine, Timer as TimerIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +57,7 @@ import { activityDays } from "../practice/streak";
 import type { SectionDef } from "../sections/types";
 import { useResources } from "../sections/useResources";
 import Optional from "@/components/Optional";
+import { field, wholeNumber } from "../lib/form";
 
 /**
  * Today (D55, docs/design/today-v2.md): the day as a path. A ring shows how much of today is done, with the week
@@ -105,20 +106,20 @@ function LogForm({ sec, b, d }: { sec: SectionDef; b: PlacedBlock; d: string }) 
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     if (b.kind === "practice") {
-      const a = parseInt(String(fd.get("a")), 10),
-        c = parseInt(String(fd.get("c")), 10);
+      const a = wholeNumber(fd, "a"),
+        c = wholeNumber(fd, "c");
       if (isNaN(a) || isNaN(c) || a < 1 || c < 0 || c > a) {
         setErr("Correct must be between 0 and the number attempted.");
         return;
       }
       update((st) => {
-        st.practice.push({ id: uid(), d, sec: sec.short, t: String(fd.get("t")), a, c, src: b.name });
+        st.practice.push({ id: uid(), d, sec: sec.short, t: field(fd, "t"), a, c, src: b.name });
         markDone(st, d, b, sec);
       });
     } else {
-      const n = String(fd.get("n") ?? "").trim(),
-        c = parseInt(String(fd.get("c")), 10),
-        w = parseInt(String(fd.get("w")), 10);
+      const n = field(fd, "n"),
+        c = wholeNumber(fd, "c"),
+        w = wholeNumber(fd, "w");
       if (!n || isNaN(c) || isNaN(w) || c < 0 || w < 0 || c + w > sec.maxQ) {
         setErr("Add a name. Correct plus wrong cannot be more than " + sec.maxQ + ".");
         return;

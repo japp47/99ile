@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "react-router-dom";
+import { RouterProvider } from "react-router/dom";
 import { router } from "./App";
 import { FocusProvider } from "./lib/focus";
 import { registerServiceWorker, repairViewport } from "./lib/pwa";
@@ -59,7 +59,7 @@ if (!moved)
         <StoreProvider>
           {API_ENABLED && <Sync />}
           <FocusProvider>
-            <RouterProvider router={router} future={{ v7_startTransition: true }} />
+            <RouterProvider router={router} />
           </FocusProvider>
         </StoreProvider>
       </Quiet>

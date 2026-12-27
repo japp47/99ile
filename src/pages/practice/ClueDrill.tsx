@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { todayIso, uid } from "../../lib/date";
@@ -188,8 +188,8 @@ function Run({ d, kind, back, again }: { d: LrDrills; kind?: ClueKind; back: str
               current={k === i}
               onClick={() => go(k)}
               className="h-9 min-w-9 sm:h-10 sm:min-w-10"
-              state={results[k] ? (results[k]!.ok ? "right" : "wrong") : picks[k].length ? "open" : "unseen"}
-              label={`Clue ${k + 1}, ${results[k] ? (results[k]!.ok ? "right" : "wrong") : "not checked"}`}
+              state={results[k] ? (results[k].ok ? "right" : "wrong") : picks[k].length ? "open" : "unseen"}
+              label={`Clue ${k + 1}, ${results[k] ? (results[k].ok ? "right" : "wrong") : "not checked"}`}
             />
           ))}
         </div>
@@ -409,15 +409,15 @@ function Done({
             <span
               className={cn(
                 "mt-1.5 size-2.5 shrink-0 rounded-full",
-                !results[i] ? "bg-secondary" : results[i]!.ok ? "bg-success" : "bg-danger",
+                !results[i] ? "bg-secondary" : results[i].ok ? "bg-success" : "bg-danger",
               )}
-              aria-label={!results[i] ? "Skipped" : results[i]!.ok ? "Right" : "Wrong"}
+              aria-label={!results[i] ? "Skipped" : results[i].ok ? "Right" : "Wrong"}
             />
             <span className="flex flex-col gap-0.5">
               <span className="text-base">{c.text}</span>
               <span className="text-sm text-muted-foreground">
                 {CLUE_KIND[c.kind]}
-                {!results[i] ? ". Skipped" : results[i]!.miss ? `. ${MISREAD[results[i]!.miss as Misread].h}` : ""}
+                {!results[i] ? ". Skipped" : results[i].miss ? `. ${MISREAD[results[i].miss as Misread].h}` : ""}
               </span>
             </span>
           </li>

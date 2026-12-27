@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LR_SETS } from "../lr";
-import { isDi, type LrSet } from "../types";
+import { isDi } from "../types";
 import { CHECKS, fills } from "./checks";
 
 const DI = LR_SETS.filter((s) => isDi(s.type));
@@ -71,7 +71,7 @@ describe("DI sets (F90): every answer recomputed from the set's own numbers", ()
           const rest = table.facts.filter((_, j) => j !== i);
           expect(fills(table.data, table.domain, rest, 3).length, `fact ${i + 1} is needed`).toBeGreaterThan(1);
         });
-        expect(table.facts, "one fact per clue").toHaveLength((s as LrSet).clues.length);
+        expect(table.facts, "one fact per clue").toHaveLength(s.clues.length);
       });
   }
 });

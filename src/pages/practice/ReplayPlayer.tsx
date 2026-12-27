@@ -1,5 +1,5 @@
 import { lazy, useEffect, useMemo, useRef, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router";
 import { Clapperboard, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,7 @@ import { calm } from "../../lib/motion";
 import { replayName } from "../../lib/titles";
 import { useStore } from "../../lib/store";
 import { ContentGate } from "../../components/Content";
-import { Empty, LinkButton, Page, Segmented } from "../../components/kit";
+import { Empty, LinkButton, Page, PageHeader, Segmented } from "../../components/kit";
 import { SolveFirst } from "../../components/DrillBoard";
 import { ReplayBoard, viewOf, WaysLeft, type CellView } from "../../components/ReplayBoard";
 import { LR_CATALOG } from "../../practice/catalog.gen";
@@ -54,6 +54,7 @@ export default function ReplayPlayer() {
         if (!p)
           return (
             <Page>
+              <PageHeader title="Replay" back={{ to: "/practice/replay", label: "Replay" }} />
               <Empty
                 action={
                   <LinkButton to="/practice/replay" variant="secondary">

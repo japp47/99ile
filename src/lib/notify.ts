@@ -123,7 +123,7 @@ export function pushSupport(): PushSupport {
   return "PushManager" in window && "Notification" in window ? "yes" : "no";
 }
 
-function keyBytes(b64url: string): Uint8Array {
+function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
   const s = atob(b64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64url.length % 4)) % 4));
   const out = new Uint8Array(new ArrayBuffer(s.length));
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);

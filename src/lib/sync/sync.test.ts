@@ -88,7 +88,7 @@ function edit(st: AppState, r: () => number, dev: string, n: number) {
     }
     case 4: {
       const d = pick(DAYS);
-      if (st.days[d]?.done) delete st.days[d].done![pick(BLOCKS)];
+      if (st.days[d]?.done) delete st.days[d].done[pick(BLOCKS)];
       break;
     }
     case 5: {
@@ -157,7 +157,7 @@ describe("two devices that edit offline and then exchange records", () => {
 
   it("receiving the same records twice changes nothing", () => {
     let a = base();
-    let La = synced(a, 1000);
+    const La = synced(a, 1000);
     const b = structuredClone(a);
     b.errors[0].trap = "Out of scope";
     b.rcAttempts.push({ id: "x", d: "2026-10-11", set: "s", mode: "daily", ans: [], c: 0, w: 0, secs: 1, first: 0 });
@@ -166,7 +166,6 @@ describe("two devices that edit offline and then exchange records", () => {
     const twice = receive(once.L, once.st, records(Lb, b), 7000);
     expect(twice.st).toEqual(once.st);
     a = once.st;
-    La = once.L;
     expect(a.errors[0].trap).toBe("Out of scope");
   });
 });
@@ -183,7 +182,7 @@ describe("clock skew", () => {
     b.errors[0].trap = "Too narrow";
     Lb = track(Lb, b, 2000 + day);
     // A pulls it, then edits e1 a minute later by its own (right) clock.
-    let { L, st } = receive(La, a0, records(Lb, b), 3000);
+    const { L, st } = receive(La, a0, records(Lb, b), 3000);
     La = L;
     const a = structuredClone(st);
     a.errors[0].trap = "Out of scope";

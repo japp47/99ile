@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export default function Settings() {
 
   const importData = async (f: File) => {
     try {
-      const raw = JSON.parse(await f.text());
+      const raw: unknown = JSON.parse(await f.text());
       if (!raw || typeof raw !== "object" || !("settings" in raw || "days" in raw || "mocks" in raw))
         throw new Error("not a backup");
       const st = normalize(raw); // here, where a damaged file is caught, not while the page draws

@@ -1,5 +1,5 @@
 import { lazy, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useBlocker, useSearchParams } from "react-router-dom";
+import { useBlocker, useSearchParams } from "react-router";
 import { cn } from "@/lib/utils";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -503,7 +503,7 @@ export function ScoreCard({
         },
       });
     },
-    [String(score)],
+    [typeof score === "string" || typeof score === "number" ? score : ""],
   );
   return (
     <div ref={card} className="flex flex-col gap-5 rounded-lg bg-card p-5 sm:p-6">

@@ -8,6 +8,7 @@ import { shortDate, todayIso, uid } from "../../lib/date";
 import { useStore } from "../../lib/store";
 import { sectionByLabel } from "../../sections";
 import { analyseLink } from "./MockReviews";
+import { field, wholeNumber } from "../../lib/form";
 
 export const KINDS = [
   "VARC sectional",
@@ -31,9 +32,9 @@ export function Log({ sec }: { sec: string }) {
     e.preventDefault();
     const f = e.currentTarget,
       fd = new FormData(f);
-    const d = String(fd.get("d")),
-      a = parseInt(String(fd.get("a")), 10),
-      c = parseInt(String(fd.get("c")), 10);
+    const d = field(fd, "d"),
+      a = wholeNumber(fd, "a"),
+      c = wholeNumber(fd, "c");
     if (!d) {
       setPErr("Pick the date.");
       return;
@@ -48,7 +49,7 @@ export function Log({ sec }: { sec: string }) {
     }
     setPErr("");
     update((st) => {
-      st.practice.push({ id: uid(), d, sec, t: String(fd.get("t")), a, c, src: String(fd.get("src") ?? "").trim() });
+      st.practice.push({ id: uid(), d, sec, t: field(fd, "t"), a, c, src: field(fd, "src") });
     });
     ["a", "c", "src"].forEach((k) => ((f.elements.namedItem(k) as HTMLInputElement).value = ""));
   };
@@ -58,9 +59,9 @@ export function Log({ sec }: { sec: string }) {
     e.preventDefault();
     const f = e.currentTarget,
       fd = new FormData(f);
-    const d = String(fd.get("d")),
-      c = parseInt(String(fd.get("c")), 10),
-      w = parseInt(String(fd.get("w")), 10);
+    const d = field(fd, "d"),
+      c = wholeNumber(fd, "c"),
+      w = wholeNumber(fd, "w");
     if (!d) {
       setMErr("Pick the date of the test.");
       return;
@@ -75,7 +76,7 @@ export function Log({ sec }: { sec: string }) {
     }
     setMErr("");
     update((st) => {
-      st.mocks.push({ id: uid(), d, sec, n: String(fd.get("n") ?? "").trim(), k: String(fd.get("k")), c, w });
+      st.mocks.push({ id: uid(), d, sec, n: field(fd, "n"), k: field(fd, "k"), c, w });
     });
     ["n", "c", "w"].forEach((k) => ((f.elements.namedItem(k) as HTMLInputElement).value = ""));
   };

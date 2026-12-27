@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { shortDate } from "../../lib/date";
 import type { LrDrillRun } from "../../lib/state";
 import { useStore } from "../../lib/store";

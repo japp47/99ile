@@ -1,5 +1,5 @@
 import { lazy, useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import GoogleButton from "../components/GoogleButton";

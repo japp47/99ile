@@ -299,7 +299,7 @@ group("sync client", () => {
     expect(a.ids()).toEqual(["a1", "a2"]);
     expect(a.L.on).toBe(true);
     server.down = false;
-    a.io.call = async <T>() => ({ ok: false, status: 401, code: "signed_out", message: "x" }) as ApiResult<T>;
+    a.io.call = async () => ({ ok: false, status: 401, code: "signed_out", message: "x" });
     await round(a.io);
     expect(a.L.on).toBe(false);
     expect(a.ids()).toEqual(["a1", "a2"]);

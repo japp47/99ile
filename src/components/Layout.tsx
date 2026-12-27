@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import { Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -150,7 +150,7 @@ export default function Layout() {
     };
     window.addEventListener("keydown", onShortcut);
     return () => window.removeEventListener("keydown", onShortcut);
-  }, [openSearch]);
+  }); // after every render: openSearch reads the address the student is on now
   useEffect(() => {
     setOpen(false);
     // A new page opens at its top at once: the page's smooth scrolling is for anchors, and applied here it made every

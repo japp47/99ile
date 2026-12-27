@@ -1,6 +1,6 @@
 import { UPDATES } from "../../data/updates";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -702,6 +702,7 @@ function Wordmark() {
   const box = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLSpanElement | null)[]>([]);
   useEffect(() => {
+    const trail = cards.current;
     const el = box.current;
     if (!el || calm()) return;
     let gsap: Gsap | null = null,
@@ -719,7 +720,7 @@ function Wordmark() {
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
     const drop = (x: number, y: number, dx: number, dy: number) => {
-      const c = cards.current[n % TRAIL.length];
+      const c = trail[n % TRAIL.length];
       if (!gsap || !c) return;
       n++;
       gsap.killTweensOf(c);
@@ -783,7 +784,7 @@ function Wordmark() {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
       el.removeEventListener("pointerdown", tap);
-      gsap?.killTweensOf(cards.current);
+      gsap?.killTweensOf(trail);
     };
   }, []);
   return (

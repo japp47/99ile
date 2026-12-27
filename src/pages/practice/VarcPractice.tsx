@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { PAPER_PDFS, PAPERS_PAGE, SECTION_PAGES_LIST } from "../../data/papers";
 import { uid } from "../../lib/date";
 import { useStore } from "../../lib/store";

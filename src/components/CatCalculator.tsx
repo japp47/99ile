@@ -67,6 +67,7 @@ export function CatCalculator({ onClose, onLog }: { onClose: () => void; onLog: 
     box.current?.focus();
   }, []);
   return (
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions -- it takes the keyboard while it has focus
     <div
       ref={box}
       role="dialog"

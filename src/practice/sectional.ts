@@ -191,9 +191,9 @@ export function newDraft(id: string, qs: string[], now: number): Draft {
   return {
     id,
     qs,
-    a: Array(n).fill(""),
-    t: Array(n).fill(0),
-    marked: Array(n).fill(false),
+    a: Array<string>(n).fill(""),
+    t: Array<number>(n).fill(0),
+    marked: Array<boolean>(n).fill(false),
     seen: Array(n)
       .fill(false)
       .map((_, i) => i === 0),

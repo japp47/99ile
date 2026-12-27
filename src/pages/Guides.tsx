@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { cn } from "@/lib/utils";
 import { Page, PageHeader } from "../components/kit";
 import { GUIDES, REVIEWED, type Guide } from "../data/guides";

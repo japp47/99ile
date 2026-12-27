@@ -3,10 +3,10 @@ import { MORE, TRACK, trackFor } from "../components/Sidebar";
 import { blankState, type AppState } from "../lib/state";
 import { hasSomething, isNewcomer } from "./streak";
 
-const day = (d: string) => ({ done: { a: 10 } }) as unknown as AppState["days"][string] & typeof d;
+const day = (): AppState["days"][string] => ({ done: { a: 10 } });
 const withDays = (n: number): AppState => {
   const st = blankState();
-  for (let i = 1; i <= n; i++) st.days[`2027-01-0${i}`] = day(`2027-01-0${i}`);
+  for (let i = 1; i <= n; i++) st.days[`2027-01-0${i}`] = day();
   return st;
 };
 

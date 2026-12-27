@@ -501,7 +501,7 @@ export function blankState(): AppState {
 
 type Obj = Record<string, unknown>;
 const isObj = (o: unknown): o is Obj => !!o && typeof o === "object" && !Array.isArray(o);
-const str = (x: unknown) => String(x == null ? "" : x);
+const str = (x: unknown) => (typeof x === "string" ? x : typeof x === "number" ? String(x) : "");
 const num = (x: unknown) => (isFinite(Number(x)) ? Number(x) : 0);
 const mins = (x: unknown) => clamp(Math.round(num(x)), 0, 600);
 const flags = (o: unknown) => {

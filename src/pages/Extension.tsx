@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { Keyboard, MousePointerClick, TextSelect } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Page, PageHeader, Section } from "../components/kit";
@@ -6,6 +6,7 @@ import { useAi } from "../lib/ai";
 import { startSignIn } from "../lib/sync/runner";
 import { STORE_LIVE, STORE_URL } from "../data/site";
 
+const ARTICLE_PAGE = import.meta.env.BASE_URL + "practice/article";
 const KEY = "rounded-md bg-background px-1.5 py-0.5 font-sans text-sm font-medium";
 
 const WAYS = [
@@ -170,10 +171,7 @@ export default function Extension() {
           "On the Chrome Web Store soon. "
         )}
         On a phone, paste the article on the{" "}
-        <a
-          href={import.meta.env.BASE_URL + "practice/article"}
-          className="font-medium text-primary underline underline-offset-4"
-        >
+        <a href={ARTICLE_PAGE} className="font-medium text-primary underline underline-offset-4">
           article page
         </a>{" "}
         instead.

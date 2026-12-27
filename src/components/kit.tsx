@@ -1,5 +1,5 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -340,6 +340,7 @@ export function SwitchTabs<T extends string>({
     e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[to]?.focus();
   };
   return (
+    // eslint-disable-next-line jsx-a11y-x/interactive-supports-focus -- the focus is on the tabs in it
     <div
       role="tablist"
       aria-label={label}

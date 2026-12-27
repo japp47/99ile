@@ -196,7 +196,7 @@ export function namesOf(x: Term | Cond, l?: League): string[] {
       if (!m) throw new Error(`No match between ${a} and ${b}`);
       out.add(m[0]);
     } else {
-      const [p, q] = Object.values(y)[0] as [Term, Term];
+      const [p, q] = Object.values(y)[0];
       walk(p);
       walk(q);
     }

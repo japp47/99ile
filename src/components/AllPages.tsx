@@ -1,5 +1,5 @@
 import { lazy, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import { addDays, todayIso } from "../lib/date";
 import { useGsap } from "../lib/motion";

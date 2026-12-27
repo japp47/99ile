@@ -2,6 +2,8 @@
 
 `content/hold/cr.json` (the daily question, from `content/cr/items.json`) and `content/hold/rc.json` (practice, from the RC passages). Joined and typed in `src/practice/hold.ts`; checked by `src/practice/hold.content.test.ts`. Design: `docs/design/hold-or-switch.md`.
 
+On the page a case is called an argument, its cheat a trick, and a fair case one with no trick (D134).
+
 ## One case
 
 ```json

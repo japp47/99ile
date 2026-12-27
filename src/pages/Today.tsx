@@ -8,6 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { ArticleSummarySheet } from "../components/ArticleSummary";
 import { ErrorText, Ext, Field, LinkButton, LinkButtons, Meta, Page, TextLink } from "../components/kit";
+import { IconSwitch } from "../components/Icons";
 import SyncPrompt from "../components/SyncPrompt";
 import { YearSwitch } from "../components/YearSwitch";
 import { API_ENABLED } from "../lib/api";
@@ -222,11 +223,14 @@ function HoldOfDay({ today }: { today: string }) {
   if (state.holdRuns.some((r) => r.mode === "daily" && r.d === today)) return null;
   return (
     <section data-rise aria-labelledby="hold-h" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-card p-5 sm:p-6">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 id="hold-h" className="text-heading font-semibold">Hold or Switch, number {holdNumber(today)}</h2>
-        <p className="text-base text-muted-foreground">One question, then a case against your answer. About two minutes.</p>
+      <div className="flex min-w-0 flex-1 basis-72 items-start gap-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary [&_svg]:size-6"><IconSwitch /></span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id="hold-h" className="text-heading font-semibold">Hold or Switch, number {holdNumber(today)}</h2>
+          <p className="text-base text-muted-foreground">Pick an answer, and we argue for a different one. Do you hold, or switch? About two minutes.</p>
+        </div>
       </div>
-      <LinkButton to="/hold" variant="secondary">Play</LinkButton>
+      <LinkButton to="/hold" variant="secondary" className="max-sm:w-full">Play</LinkButton>
     </section>
   );
 }

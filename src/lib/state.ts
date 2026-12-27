@@ -97,9 +97,9 @@ export interface ArenaRound {
 export interface ArenaGuess { min?: number; right?: number }
 /**
  * One Hold or Switch question (F113, docs/design/hold-or-switch.md). k is the question's key ("cr:CR-01", "rc:<set>:2"),
- * first the option picked before the case and last the one kept or switched to; was and ok say whether each was right.
- * After holding, word is the word tapped as the cheat (absent when the student said it plays fair) and found whether the
- * cheat was there. secs is how long the decision took. Saved once, with the result.
+ * first the option picked before the argument and last the one kept or switched to; was and ok say whether each was right.
+ * After holding, word is the word tapped as the trick (absent when the student said there is none) and found whether
+ * the trick was there. secs is how long the decision took. Saved once, with the result.
  */
 export interface HoldRun { id: string; d: string; k: string; mode: "daily" | "practice"; first: number; last: number; was: boolean; ok: boolean; secs: number; v?: string; word?: number; found?: true }
 /** One reading speed test. recall is the number of recall questions answered correctly, out of 2. */

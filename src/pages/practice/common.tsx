@@ -214,7 +214,7 @@ const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * The options of one question. Like native radio buttons: Tab lands on the picked option
  * (or the first), and the arrow keys move to the next option and pick it.
  */
-export function ChoiceGroup({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+export function ChoiceGroup({ label, className, plain, children }: { label: string; className?: string; /** Nothing left to choose: the options stay, no longer as radio buttons. */ plain?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const radios = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])];
   useEffect(() => {
@@ -231,7 +231,7 @@ export function ChoiceGroup({ label, className, children }: { label: string; cla
     next.focus();
     next.click();
   };
-  return <div ref={ref} role="radiogroup" aria-label={label} className={cn("flex flex-col gap-2.5", className)} onKeyDown={onKeyDown}>{children}</div>;
+  return <div ref={ref} role={plain ? "group" : "radiogroup"} aria-label={label} className={cn("flex flex-col gap-2.5", className)} onKeyDown={onKeyDown}>{children}</div>;
 }
 
 /** One answer choice after marking: green for the answer, red for a wrong pick, with the reason in full ink. */

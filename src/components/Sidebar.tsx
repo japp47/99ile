@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { todayIso } from "../lib/date";
 import { calm, loadGsap } from "../lib/motion";
@@ -11,7 +11,7 @@ import { doneMinutes } from "../planner/done";
 import type { AppState } from "../lib/state";
 import { hasSomething } from "../practice/streak";
 import { SECTIONS } from "../sections";
-import { IconBook, IconChart, IconClock, IconExam, IconFlag, IconHistory, IconHome, IconJournal, IconMegaphone, IconPanel, IconMistake, IconPen, IconRedo, IconSliders, IconToday, IconTrophy, IconWeek, IconWords } from "./Icons";
+import { IconBook, IconChart, IconClock, IconExam, IconFlag, IconHistory, IconHome, IconJournal, IconMegaphone, IconPanel, IconMistake, IconPen, IconRedo, IconSliders, IconSwitch, IconToday, IconTrophy, IconWeek, IconWords } from "./Icons";
 import { PRACTICE_PATH, SiteNavLink, type SiteNavItem } from "./SiteHeader";
 
 /**
@@ -21,13 +21,17 @@ import { PRACTICE_PATH, SiteNavLink, type SiteNavItem } from "./SiteHeader";
  * the sidebar shows only the logo, search and its bottom controls (owner, 30 Oct 2026), so none of this renders.
  */
 
-type Badge = "today" | "redo";
+type Badge = "today" | "redo" | "hold";
 export interface Item extends SiteNavItem { Icon: () => ReactNode; badge?: Badge }
+
+/** The daily game and its practice are one place. */
+const HOLD_PATH = /^\/(practice\/)?hold(\/|$)/;
 
 export const MAIN: Item[] = [
   { to: "/", label: "Home", end: true, Icon: IconHome },
   { to: "/today", label: "Today", Icon: IconToday, badge: "today" },
   { to: "/practice", label: "Practice", match: PRACTICE_PATH, Icon: IconPen },
+  { to: "/hold", label: "Hold or Switch", match: HOLD_PATH, Icon: IconSwitch, badge: "hold" },
   { to: "/progress", label: "Progress", Icon: IconChart },
   { to: "/plan", label: "Plan and time", Icon: IconClock },
 ];
@@ -50,8 +54,8 @@ export const SECTION_ITEMS: SiteNavItem[] = SECTIONS.map((s) => ({ to: "/" + s.i
 /** The tracking pages with something in them, and those still empty, which wait at the top of More. */
 export const trackFor = (st: AppState): { track: Item[]; waiting: Item[] } => ({ track: TRACK.filter((t) => hasSomething(st, t.to)), waiting: TRACK.filter((t) => !hasSomething(st, t.to)) });
 
-/** Practice's own redo page is a Practice address too, but in the sidebar the Redo queue item owns it. */
-const isRedo = (p: string) => p.startsWith("/practice/redo");
+/** Practice's own redo page and the game's practice are Practice addresses too, but in the sidebar they have items of their own. */
+const ownsItself = (p: string) => p.startsWith("/practice/redo") || HOLD_PATH.test(p);
 
 /**
  * The planner, fetched once the page is up: it carries the plan templates, which the first screen does not need (F97,
@@ -61,7 +65,7 @@ type Planned = (st: AppState, d: string) => number;
 let plannedOf: Planned | null = null;
 const loadPlanned = () => import("../planner/planned").then((m) => { plannedOf = m.plannedMinutes; });
 
-/** Today's minutes done and planned (the same plan Today shows), and how many redo questions are due. */
+/** Today's minutes done and planned (the same plan Today shows), how many redo questions are due, and whether today's Hold or Switch is still to play. */
 export function useWaiting() {
   const { state } = useStore();
   const [, setReady] = useState(!!plannedOf);
@@ -71,7 +75,8 @@ export function useWaiting() {
     const planned = plannedOf ? plannedOf(state, d) : 0;
     // Open and due, counted here rather than with dueRedo, whose content checks would join the first download; the
     // redo page itself drops the rare item whose question no longer exists.
-    return { done: Math.min(doneMinutes(state, d), planned), planned, redo: state.redo.filter((r) => !r.cleared && r.due <= d).length };
+    return { done: Math.min(doneMinutes(state, d), planned), planned, redo: state.redo.filter((r) => !r.cleared && r.due <= d).length,
+      play: !state.holdRuns.some((r) => r.mode === "daily" && r.d === d) };
   }, [state, plannedOf]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
@@ -125,13 +130,14 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
   usePill(box, pill, [pathname, showMore, track.length]);
 
   const row = (it: Item) => {
-    const item = it.to === "/practice" && isRedo(pathname) ? { ...it, match: undefined, end: true } : it;
+    const item = it.to === "/practice" && ownsItself(pathname) ? { ...it, match: undefined, end: true } : it;
     return (
       <SiteNavLink key={it.to} item={item} onClick={onPick} className={(on) => cn(ROW, on && ROW_ON)}>
         <it.Icon />
         <span className="min-w-0 flex-1 truncate">{it.label}</span>
         {it.badge === "today" && w.planned > 0 && <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums" title={minutes(w)}><DayRing {...w} /><span className="sr-only">{minutes(w)}</span><span aria-hidden>{w.done}/{w.planned} min</span></span>}
         {it.badge === "redo" && w.redo > 0 && <span className="rounded-md bg-primary/10 px-1.5 text-sm font-semibold text-primary tabular-nums">{w.redo}<span className="sr-only"> due</span></span>}
+        {it.badge === "hold" && (w.play ? <span className="rounded-md bg-primary/10 px-1.5 text-sm font-semibold text-primary">Play</span> : <span className="text-success [&_svg]:size-4"><Check aria-label="Played today" /></span>)}
       </SiteNavLink>
     );
   };

@@ -65,10 +65,13 @@ const MenuSheet = lazy(loadMenu);
 // Toasts only follow an action, so their code loads after the page.
 const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
 
+/** On a phone the daily game sits under Practice: five tabs are all that fit. */
+const PRACTICE_TAB = new RegExp(`${PRACTICE_PATH.source}|^/hold(/|$)`);
+
 const TABS = [
   { to: "/", label: "Home", Icon: IconHome, end: true },
   { to: "/today", label: "Today", Icon: IconToday },
-  { to: "/practice", label: "Practice", Icon: IconPen, match: PRACTICE_PATH },
+  { to: "/practice", label: "Practice", Icon: IconPen, match: PRACTICE_TAB },
   { to: "/progress", label: "Progress", Icon: IconChart },
 ];
 

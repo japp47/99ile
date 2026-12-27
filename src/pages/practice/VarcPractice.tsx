@@ -51,7 +51,7 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
           </Row>
           <Row title={`Hold or Switch, number ${holdNumber(today)}`}
             action={<LinkButton to="/hold" variant="secondary">{holdToday ? "See your result" : "Play today’s"}</LinkButton>}>
-            <p>One question, then a case against your answer: hold it or switch? About two minutes. <TextLink to="/practice/hold">Practise on real passages</TextLink> as long as you like.</p>
+            <p>Pick an answer, and we argue for a different one. Do you hold, or switch? About two minutes. <TextLink to="/practice/hold">Practise it on our passages</TextLink> for longer.</p>
             {holdToday && <p className="text-success">Done today: {holdLine(holdToday)}.</p>}
           </Row>
           <Row next={next === "redo"} title={redoDue ? `Redo queue, ${redoDue} due today` : "Redo queue"}

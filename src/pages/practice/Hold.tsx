@@ -36,7 +36,8 @@ import {
   type Shown,
 } from "../../practice/hold";
 import { LETTERS } from "../../practice/record";
-import { ChoiceGroup, ReportLink, ReviewChoice, useElapsed } from "./common";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
+import { ReportLink, ReviewChoice, useElapsed, once } from "./common";
 
 /**
  * Hold or Switch (F113, docs/design/hold-or-switch.md). The student answers, reads a short argument for a different
@@ -535,11 +536,6 @@ function marked(text: string, lines: string[]): ReactNode {
   });
   return [...out, text.slice(from)];
 }
-
-/** Each step puts new buttons where the last ones were, so the second half of a double click must not answer the next step. */
-const once = (go: () => void) => (e: MouseEvent) => {
-  if (e.detail < 2) go();
-};
 
 /** An option that leaves when the round comes down to two. It folds away in place, so the two that stay hardly move. */
 function Fold({ open, children }: { open: boolean; children: ReactNode }) {

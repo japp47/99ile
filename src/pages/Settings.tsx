@@ -40,6 +40,8 @@ export default function Settings() {
   // While sync is on, restoring merges and deleting stays on this device (docs/architecture.md §6.3a).
   const syncOn = API_ENABLED && loadLedger().on;
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  /** Deleting everything, which can take the server a while; what came of it is said beside the button. */
+  const [wipe, setWipe] = useState<"busy" | { ok: boolean; text: string } | null>(null);
   const [ask, setAsk] = useState<"restore" | "wipe" | null>(null);
   const [everywhere, setEverywhere] = useState(false);
   const [pending, setPending] = useState<AppState | null>(null);
@@ -100,9 +102,23 @@ export default function Settings() {
             Deletes your time settings, ticks, logs and words from this browser. Download a backup first if you might
             want them back.
           </p>
+          <p
+            className={cn("text-base empty:hidden", wipe !== "busy" && !wipe?.ok ? "text-danger" : "text-success")}
+            role="status"
+          >
+            {wipe && wipe !== "busy" ? wipe.text : null}
+          </p>
         </div>
-        <Button variant="destructive" className="shrink-0 self-start sm:self-center" onClick={() => setAsk("wipe")}>
-          Delete all my data
+        <Button
+          variant="destructive"
+          className="shrink-0 self-start sm:self-center"
+          disabled={wipe === "busy"}
+          onClick={() => {
+            setWipe(null);
+            setAsk("wipe");
+          }}
+        >
+          {wipe === "busy" ? "Deleting…" : "Delete all my data"}
         </Button>
       </section>
 
@@ -155,9 +171,10 @@ export default function Settings() {
           setAsk(null);
           if (syncOn && everywhere) {
             // The server first: this device is cleared only once the server has deleted its copy.
+            setWipe("busy");
             const out = await deleteAll();
             setEverywhere(false);
-            setMsg(
+            setWipe(
               out.ok
                 ? {
                     ok: true,
@@ -173,7 +190,7 @@ export default function Settings() {
             void disable();
           }
           replace(blankState());
-          setMsg({
+          setWipe({
             ok: true,
             text: syncOn
               ? "All data cleared on this device. Sync is off here; your other devices keep everything."

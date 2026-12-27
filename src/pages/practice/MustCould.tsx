@@ -29,6 +29,7 @@ import { gridVars, labelOf, type Case, type GridModel } from "../../practice/sol
 import type { LrSet } from "../../practice/types";
 import { PlayerBar } from "./common";
 import { andList } from "../../lib/text";
+import { SideScroll } from "../../components/SideScroll";
 
 /**
  * Must, could, cannot (F84, D48): a set whose clues leave two or three seatings, shown with its story and clues, and
@@ -356,7 +357,7 @@ function Seatings({
   }
   return (
     <div ref={root} className="flex min-w-0 flex-col gap-2">
-      <div className="overflow-x-auto">
+      <SideScroll label="The table">
         <table className="w-full border-separate border-spacing-1.5 text-left">
           <thead>
             <tr>
@@ -397,7 +398,7 @@ function Seatings({
             ))}
           </tbody>
         </table>
-      </div>
+      </SideScroll>
       <p className="text-sm text-muted-foreground">
         {where}Marked: the values that change from one seating to another. Only statements about them can be Could.
       </p>
@@ -443,7 +444,7 @@ function GridCases({ model, cases, lit, kept }: { model: GridModel; cases: Case[
   );
   return (
     <div ref={root} className="flex min-w-0 flex-col gap-2">
-      <div className="overflow-x-auto">
+      <SideScroll label="The table">
         <table className="w-full border-separate border-spacing-1.5 text-left">
           <thead>
             <tr>
@@ -486,7 +487,7 @@ function GridCases({ model, cases, lit, kept }: { model: GridModel; cases: Case[
             })}
           </tbody>
         </table>
-      </div>
+      </SideScroll>
       <p className="text-sm text-muted-foreground">
         Marked: what changes from one case to another. Only statements about it can be Could.
       </p>

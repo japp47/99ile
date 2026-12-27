@@ -20,6 +20,7 @@ import {
   type Move,
 } from "../practice/week";
 import NotFound from "./NotFound";
+import { ChoiceGroup } from "../components/ChoiceGroup";
 
 /** "13 to 19 Oct", or across months "29 Sep to 5 Oct". */
 export function weekLabel(monday: string) {
@@ -167,7 +168,7 @@ function FocusPicker({
           One thing, three times next week. It shows on Today until you have done it.
         </p>
       </div>
-      <div role="radiogroup" aria-label="Next week's focus" className="flex flex-col gap-2.5">
+      <ChoiceGroup label="Next week's focus">
         {options.map((o, i) => (
           <Option key={i} checked={pick === i} onPick={() => setPick(i)} title={o.text} why={o.why} />
         ))}
@@ -177,7 +178,7 @@ function FocusPicker({
           title="No focus this week"
           why={options.length ? undefined : "There is not enough practice yet to suggest one."}
         />
-      </div>
+      </ChoiceGroup>
       <Field label="What will you do differently next week?" hint="Optional, one line. You will see it next Sunday.">
         <Input
           value={note}

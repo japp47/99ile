@@ -14,6 +14,7 @@ import InstallButton from "./InstallButton";
 import Optional, { LoadFailed } from "./Optional";
 import { IconChart, IconHome, IconPen, IconToday } from "./Icons";
 import ReminderBell, { ReminderLink } from "./ReminderBell";
+import { usePageLoading } from "../lib/pageLoad";
 
 const WeekMailer = lazy(() => import("./WeekMailer"));
 const SaveNotice = lazy(() => import("./SaveNotice"));
@@ -37,6 +38,17 @@ function PageSkeleton() {
       <Skeleton className="h-10 w-1/3" />
       <Skeleton className="h-5 w-1/2" />
       <Skeleton className="mt-6 h-48 w-full" />
+    </div>
+  );
+}
+
+/** The next page is on its way and the one in front of the student stays until it is here. */
+function PageComing() {
+  if (!usePageLoading()) return null;
+  return (
+    <div role="status" className="fixed inset-x-0 top-0 z-50 h-1 bg-primary/15">
+      <span className="block h-full w-full animate-pulse bg-primary motion-reduce:animate-none" />
+      <span className="sr-only">Opening the page…</span>
     </div>
   );
 }
@@ -195,6 +207,7 @@ export default function Layout() {
       >
         Skip to content
       </a>
+      <PageComing />
 
       <SiteHeader
         landing={landing}

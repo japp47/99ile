@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CodeText } from "./CodeText";
 
 /**
  * Shows a recovery code once (docs/architecture.md §5.1): it is the only way back if every device is lost, and
@@ -29,12 +30,7 @@ export default function RecoveryPanel({ code, onDone }: { code: string; onDone: 
       <p className="text-base">
         If you lose every device, this code brings your progress back. We cannot reset it or send it again.
       </p>
-      <p
-        className="select-all text-2xl font-semibold tracking-wider tabular-nums break-all"
-        aria-label={"Recovery code " + code.split("").join(" ")}
-      >
-        {code}
-      </p>
+      <CodeText code={code} what="Recovery code" />
       <div className="flex flex-wrap gap-3">
         <Button variant="outline" onClick={copy}>
           {copied ? "Copied" : "Copy"}

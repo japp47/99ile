@@ -93,8 +93,9 @@ export default function PanelArticle() {
       setNote("The browser did not allow reading the clipboard. Click the box below and paste with Ctrl+V.");
     }
   };
-  // Drop the parts gathered on the page (and their marks); the panel waits for a new selection.
+  // Drop the parts gathered on the page (and their marks), or the pasted text, and wait for new ones.
   const startOver = () => {
+    if (!incoming) return setRaw(""); // a pasted article: back to the box
     toExtension({ type: "clear-parts" });
     setInbox(null);
     nav("/panel");
@@ -216,7 +217,7 @@ export default function PanelArticle() {
                 Select more to add it to this passage, or make the set now.
               </p>
             ))}
-          {incoming?.selection && (
+          {(incoming?.selection || !incoming) && (
             <button
               type="button"
               onClick={startOver}

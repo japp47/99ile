@@ -40,10 +40,10 @@ import { countFirst, countSet } from "../../lib/usage";
 import { fmtSecs, LETTERS } from "../../practice/record";
 import { isDi, LR_TYPE, lrVersion, type LrDiagram, type LrSet, type LrTable } from "../../practice/types";
 import NotFound from "../NotFound";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
 import {
   BreakNote,
   Choice,
-  ChoiceGroup,
   ComeBack,
   ElapsedTimer,
   ErrorCause,
@@ -65,6 +65,7 @@ import {
 } from "./common";
 import { Confirm } from "@/components/Confirm";
 import { PaneJump, PaneSwitch, showQuestion, Split } from "./panes";
+import { SideScroll } from "../../components/SideScroll";
 
 /**
  * One logical reasoning set (F23): the story and clues on one side; the scratch pad, then the question, on the other
@@ -116,7 +117,7 @@ const kicker = (set: LrSet, what: string) =>
 
 function DataTable({ t }: { t: LrTable }) {
   return (
-    <div className="overflow-x-auto">
+    <SideScroll label="The table">
       <table className="w-full min-w-max border-separate border-spacing-0 text-left text-base">
         {t.caption && <caption className="pb-2 text-left text-sm text-muted-foreground">{t.caption}</caption>}
         <thead>
@@ -140,7 +141,7 @@ function DataTable({ t }: { t: LrTable }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </SideScroll>
   );
 }
 

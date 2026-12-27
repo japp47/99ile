@@ -33,6 +33,7 @@ import * as DILR_LEARN from "../sections/dilr/learn";
 import { useResources } from "../sections/useResources";
 import { ROTATION } from "../sections/varc/links";
 import NotFound from "./NotFound";
+import { SideScroll } from "../components/SideScroll";
 
 const TR = "border-t align-top"; // taste-skill-ignore: rows of a real table
 
@@ -97,7 +98,7 @@ function Soon({ sec }: { sec: SectionDef }) {
 /** A plain data table: the one place lines are allowed. */
 function Table({ head, rows, num = [] }: { head: string[]; rows: ReactNode[][]; num?: number[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg bg-card">
+    <SideScroll label="The table" className="rounded-lg bg-card">
       <table className="w-full text-left text-base">
         <thead>
           <tr>
@@ -126,7 +127,7 @@ function Table({ head, rows, num = [] }: { head: string[]; rows: ReactNode[][]; 
           ))}
         </tbody>
       </table>
-    </div>
+    </SideScroll>
   );
 }
 
@@ -448,7 +449,7 @@ function Rotation() {
       title="Weekly reading rotation"
       description="Today's row also appears in your timetable. Bharath's Reading List works on any day."
     >
-      <div className="overflow-x-auto rounded-lg bg-card">
+      <SideScroll label="The table" className="rounded-lg bg-card">
         <table className="w-full text-left text-base">
           <thead>
             <tr>
@@ -488,7 +489,7 @@ function Rotation() {
             })}
           </tbody>
         </table>
-      </div>
+      </SideScroll>
     </Block>
   );
 }

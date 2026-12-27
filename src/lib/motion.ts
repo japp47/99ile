@@ -13,19 +13,31 @@ let gsapP: Promise<Gsap> | null = null;
  * list there is never a mistake.
  */
 export const loadGsap = (): Promise<Gsap> =>
-  (gsapP ??= import("gsap").then((m) => {
-    m.gsap.config({ nullTargetWarn: false });
-    return m.gsap;
-  }));
+  (gsapP ??= import("gsap").then(
+    (m) => {
+      m.gsap.config({ nullTargetWarn: false });
+      return m.gsap;
+    },
+    (e: unknown) => {
+      gsapP = null; // offline for a moment: the next animation asks again
+      throw e;
+    },
+  ));
 
 export type ScrollTriggerT = typeof import("gsap/ScrollTrigger").ScrollTrigger;
 let stP: Promise<{ gsap: Gsap; ScrollTrigger: ScrollTriggerT }> | null = null;
 /** GSAP with its ScrollTrigger plugin registered, for the animations scrolling drives (the home page, D42). */
 export const loadScrollTrigger = () =>
-  (stP ??= Promise.all([loadGsap(), import("gsap/ScrollTrigger")]).then(([gsap, m]) => {
-    gsap.registerPlugin(m.ScrollTrigger);
-    return { gsap, ScrollTrigger: m.ScrollTrigger };
-  }));
+  (stP ??= Promise.all([loadGsap(), import("gsap/ScrollTrigger")]).then(
+    ([gsap, m]) => {
+      gsap.registerPlugin(m.ScrollTrigger);
+      return { gsap, ScrollTrigger: m.ScrollTrigger };
+    },
+    (e: unknown) => {
+      stP = null;
+      throw e;
+    },
+  ));
 
 /** The student asked the system for less motion. */
 export const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { DiChart as Chart, DiData } from "../practice/types";
+import { SideScroll } from "./SideScroll";
 
 /**
  * A DI set's chart (F90, docs/design/di-sets.md), drawn from the set's numbers the way a printed exam chart is: gridlines
@@ -39,7 +39,7 @@ export function DiFigure({ chart, data }: { chart: Chart; data: DiData }) {
       ) : (
         <>
           <Legend names={seriesNames(chart, data)} chart={chart} data={data} />
-          <Scroller>
+          <SideScroll label="The chart" hint="chart" className="-mx-1 px-1 pb-1">
             {chart.kind === "line" ? (
               <Lines chart={chart} data={data} />
             ) : chart.kind === "scatter" ? (
@@ -49,37 +49,11 @@ export function DiFigure({ chart, data }: { chart: Chart; data: DiData }) {
             ) : (
               <Bars chart={chart} data={data} />
             )}
-          </Scroller>
+          </SideScroll>
           <SrTable data={data} />
         </>
       )}
     </figure>
-  );
-}
-
-/**
- * A chart keeps its size (text stays 14 px and up) and scrolls sideways in a narrow pane; when it does, a line under
- * it says so, so nobody misses the last bars.
- */
-function Scroller({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const check = () => setWide(el.scrollWidth > el.clientWidth + 1);
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <>
-      <div ref={ref} className="-mx-1 overflow-x-auto px-1 pb-1">
-        {children}
-      </div>
-      {wide && <p className="text-sm text-muted-foreground">Scroll the chart sideways to see all of it.</p>}
-    </>
   );
 }
 
@@ -445,21 +419,9 @@ export function DiTable({
   const dp = data.cols.map((_, j) =>
     places(data.rows.flatMap((r) => (r.cells[j] === null ? [] : [r.cells[j] as number]))),
   );
-  // A table wider than its pane scrolls sideways; like a chart, it then says so, so no column goes unseen.
-  const ref = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const check = () => setWide(el.scrollWidth > el.clientWidth + 1);
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <div ref={ref} className="-mx-1 overflow-x-auto px-1">
+      <SideScroll label="The table" hint="table" className="-mx-1 px-1">
         <table className="w-full min-w-max border-separate border-spacing-0 text-base">
           {data.unit && (
             <caption className="pb-2 text-left text-sm text-muted-foreground">
@@ -513,6 +475,7 @@ export function DiTable({
                         ) : (
                           <span
                             className="inline-block min-w-8 rounded-md bg-muted px-1.5 py-0.5 text-center text-muted-foreground"
+                            role="img"
                             aria-label="missing"
                           >
                             ?
@@ -528,8 +491,7 @@ export function DiTable({
             ))}
           </tbody>
         </table>
-      </div>
-      {wide && <p className="text-sm text-muted-foreground">Scroll the table sideways to see all of it.</p>}
+      </SideScroll>
     </div>
   );
 }

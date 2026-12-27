@@ -110,7 +110,11 @@ export default function SignIn() {
 
         <section aria-labelledby="signin-title" className="flex items-center justify-center px-6 py-10 sm:px-10">
           <div className="flex w-full max-w-sm flex-col gap-6">
-            {ticket ? (
+            {signin === "done" ? (
+              <h1 id="signin-title" className="text-title font-semibold" role="status">
+                Signing you in…
+              </h1>
+            ) : ticket ? (
               <Optional instead={<LoadFailed />}>
                 <SignInStep
                   ticket={ticket}

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -211,7 +211,10 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
   const more = [...waiting, ...MORE];
   const inMore = more.some((m) => pathname.startsWith(m.to));
   const [moreOpen, setMoreOpen] = usePref("navMore", false);
-  const showMore = moreOpen || inMore;
+  // On a page listed under More it is open to show where the student is, until they close it there.
+  const [shutOn, setShutOn] = useState("");
+  const showMore = inMore ? shutOn !== pathname : moreOpen;
+  const moreId = useId(); // the phone menu shows a second copy of this list
   const box = useRef<HTMLElement>(null),
     pill = useRef<HTMLSpanElement>(null);
   usePill(box, pill, [pathname, showMore, track.length]);
@@ -290,9 +293,9 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
       <div className="flex flex-col gap-0.5">
         <button
           type="button"
-          onClick={() => setMoreOpen(!showMore)}
+          onClick={() => (inMore ? setShutOn(showMore ? pathname : "") : setMoreOpen(!moreOpen))}
           aria-expanded={showMore}
-          aria-controls="nav-more"
+          aria-controls={moreId}
           className="flex h-10 items-center justify-between rounded-lg px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           More
@@ -305,7 +308,7 @@ export function SidebarNav({ onPick }: { onPick?: () => void }) {
           />
         </button>
         {showMore && (
-          <div id="nav-more" className="flex flex-col gap-0.5">
+          <div id={moreId} className="flex flex-col gap-0.5">
             {more.map(row)}
           </div>
         )}

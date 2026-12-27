@@ -13,10 +13,10 @@ import { customCr } from "../../practice/crdrill";
 import { crError, crErrorSrc, LETTERS, recordCr, scoreCr } from "../../practice/record";
 import { crRedoKey } from "../../practice/redo";
 import { CR_TYPE, type CrItem, type CrType } from "../../practice/types";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
 import {
   BreakNote,
   Choice,
-  ChoiceGroup,
   ComeBack,
   ElapsedTimer,
   ErrorCause,

@@ -38,7 +38,7 @@ import {
   type TrailStep,
 } from "../../practice/replay";
 import type { Case, GridModel } from "../../practice/solver";
-import { PlayerBar } from "./common";
+import { once, PlayerBar } from "./common";
 import Optional, { LoadFailed } from "@/components/Optional";
 import { andList } from "../../lib/text";
 
@@ -524,13 +524,13 @@ function Steps({
         <div className="flex flex-wrap items-center gap-2">
           {!result ? (
             <>
-              <Button onClick={() => check()}>Check step</Button>
-              <Button variant="ghost" onClick={() => check(true)}>
+              <Button onClick={once(() => check())}>Check step</Button>
+              <Button variant="ghost" onClick={once(() => check(true))}>
                 Show me
               </Button>
             </>
           ) : (
-            <Button onClick={go}>{k === last ? "See how it went" : "Next step"}</Button>
+            <Button onClick={once(go)}>{k === last ? "See how it went" : "Next step"}</Button>
           )}
         </div>
       </Panel>

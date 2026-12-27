@@ -91,12 +91,14 @@ function Hero({ isNew }: { isNew: boolean }) {
     shown.current = road.name;
     const el = year.current;
     if (el && !calm())
-      void loadGsap().then((g) =>
-        g.fromTo(
-          el,
-          { yPercent: 55, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity" },
-        ),
+      loadGsap().then(
+        (g) =>
+          g.fromTo(
+            el,
+            { yPercent: 55, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity" },
+          ),
+        () => {},
       );
   }, [road.name]);
   const box = useRef<HTMLElement>(null);

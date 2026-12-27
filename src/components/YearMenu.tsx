@@ -9,6 +9,7 @@ import { diffDays, shortDate, todayIso } from "../lib/date";
 import { useStore } from "../lib/store";
 import { TextLink } from "./kit";
 import { SWITCH, type SwitchProps } from "./YearSwitch";
+import { ChoiceGroup } from "./ChoiceGroup";
 
 /**
  * The panel behind YearSwitch (D93): three CATs with their days to go; a tap saves. Loaded only when a student first
@@ -53,7 +54,7 @@ export default function YearMenu({ children, label, className, align = "start" }
       </PopoverTrigger>
       <PopoverContent align={align} collisionPadding={12} className="w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl p-2">
         <p className="px-3 pt-2 pb-1 text-base font-semibold">Which CAT are you preparing for?</p>
-        <div role="radiogroup" aria-label="Which CAT are you preparing for?" className="flex flex-col">
+        <ChoiceGroup label="Which CAT are you preparing for?" className="gap-0" arrowsOnlyMove>
           {choices.map((e) => {
             const on = e.year === mine.year;
             return (
@@ -81,7 +82,7 @@ export default function YearMenu({ children, label, className, align = "start" }
               </button>
             );
           })}
-        </div>
+        </ChoiceGroup>
         <p className="px-3 pt-2 pb-2 text-sm text-muted-foreground">
           Your days so far stay as they are.{" "}
           <TextLink to="/you#cat" className="text-sm">

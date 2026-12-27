@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { useGsap } from "../lib/motion";
 import type { LrDiagram } from "../practice/types";
+import { SideScroll } from "./SideScroll";
 
 /**
  * The newer LR pictures (D53, docs/design/lr-visuals.md): a family tree, clock dials, a map of walks, lanes of bars on
@@ -40,7 +41,7 @@ export function TreeFigure({
   const at = g.at ?? [];
   return (
     // Names stay at 14 px and never overlap: on a phone the tree keeps its width and scrolls sideways.
-    <div className="-mx-1 overflow-x-auto px-1">
+    <SideScroll label="The picture" className="-mx-1 px-1">
       <div className="relative mx-auto aspect-[16/10] w-full min-w-[32rem] max-w-[44rem]">
         <div className="absolute inset-x-8 inset-y-9">
           <svg
@@ -132,7 +133,7 @@ export function TreeFigure({
           </ol>
         </div>
       </div>
-    </div>
+    </SideScroll>
   );
 }
 
@@ -327,7 +328,7 @@ export function MapFigure({ g, frame, step }: { g: LrDiagram; frame: Frame; step
   for (let x = Math.ceil(minX / grid) * grid; x <= maxX; x += grid) lines.push([x, 0]);
   for (let y = Math.ceil(minY / grid) * grid; y <= maxY; y += grid) lines.push([y, 1]);
   return (
-    <div className="-mx-1 overflow-x-auto px-1 pt-2 pb-8">
+    <SideScroll label="The picture" className="-mx-1 px-1 pt-2 pb-8">
       <div
         className="relative mx-auto w-full min-w-[22rem] max-w-[40rem]"
         style={{ aspectRatio: `${Math.max(0.75, Math.min(1.6, w / h))}` } as CSSProperties}
@@ -454,7 +455,7 @@ export function MapFigure({ g, frame, step }: { g: LrDiagram; frame: Frame; step
           ))}
         </ol>
       </div>
-    </div>
+    </SideScroll>
   );
 }
 

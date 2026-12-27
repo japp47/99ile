@@ -8,6 +8,7 @@ import type { LrDiagram } from "../practice/types";
 
 import { BarsFigure, ClockFigure, MapFigure, TimelineFigure, TreeFigure } from "./LrFigures";
 import Optional from "@/components/Optional";
+import { SideScroll } from "./SideScroll";
 
 // three.js comes with it, so it loads only for the review of a circular set (D41).
 const LrTable3D = lazy(() => import("./LrTable3D"));
@@ -202,7 +203,7 @@ function Layout({
   }
   if (g.layout === "grid") {
     return (
-      <div className="overflow-x-auto">
+      <SideScroll label="The picture">
         <table className="border-separate border-spacing-1 text-center">
           <thead>
             <tr>
@@ -236,6 +237,7 @@ function Layout({
                     {closed(g, ri, k) ? (
                       <div
                         className="h-12 min-w-9 rounded-md bg-[linear-gradient(to_top_right,transparent_calc(50%-1px),color-mix(in_oklab,var(--muted-foreground)_45%,transparent)_50%,transparent_calc(50%+1px))] sm:min-w-11"
+                        role="img"
                         aria-label="No match"
                       />
                     ) : (
@@ -247,14 +249,14 @@ function Layout({
             ))}
           </tbody>
         </table>
-      </div>
+      </SideScroll>
     );
   }
   if (g.layout === "bracket") {
     // One column per round. The later rounds sit centred against the earlier ones, as on a draw sheet, but with no
     // lines between them: the draw is re-made every round, so a match does not feed a fixed slot.
     return (
-      <div className="overflow-x-auto">
+      <SideScroll label="The picture">
         <div
           className="grid w-full gap-2 [grid-template-columns:var(--cols)] sm:gap-3"
           style={{ "--cols": `repeat(${rows.length}, minmax(4.25rem, 1fr))` } as CSSProperties}
@@ -268,7 +270,7 @@ function Layout({
             </div>
           ))}
         </div>
-      </div>
+      </SideScroll>
     );
   }
   return (
@@ -276,7 +278,7 @@ function Layout({
       {rows.map((r, ri) => (
         <div key={ri} className="flex flex-col gap-1.5">
           {r && <p className="text-sm font-semibold">{r}</p>}
-          <div className="overflow-x-auto">
+          <SideScroll label="The picture">
             {/* stack: a one-row picture becomes a list on a phone, seat 1 on top, so long cards need no sideways scrolling. */}
             <ol
               className={cn(
@@ -290,7 +292,7 @@ function Layout({
                 <li key={k}>{cell(ri, k)}</li>
               ))}
             </ol>
-          </div>
+          </SideScroll>
         </div>
       ))}
     </div>

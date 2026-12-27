@@ -5,6 +5,7 @@ import { catByYear, catChoices, defaultCat, phaseIn, roadFor, type CatExam, type
 import { diffDays, mediumDate, shortDate, todayIso } from "../lib/date";
 import { calm, loadGsap } from "../lib/motion";
 import { useStore } from "../lib/store";
+import { ChoiceGroup } from "./ChoiceGroup";
 
 /**
  * Which CAT you are aiming for (D87, docs/design/your-cat-year.md). Three years as cards; picking one does not change
@@ -37,7 +38,7 @@ export function CatYear() {
           {now.name} is over. Sitting again? Pick your next CAT and the plan starts again from today.
         </p>
       )}
-      <div role="radiogroup" aria-label="The CAT you are aiming for" className="grid grid-cols-3 gap-2 sm:gap-3">
+      <ChoiceGroup label="The CAT you are aiming for" className="grid grid-cols-3 gap-2 sm:gap-3">
         {choices.map((e) => {
           const on = e.year === pick.year,
             left = diffDays(today, e.date);
@@ -69,7 +70,7 @@ export function CatYear() {
             </button>
           );
         })}
-      </div>
+      </ChoiceGroup>
 
       <RoadBar from={changing ? now : null} road={next} today={today} />
 
@@ -115,30 +116,33 @@ function RoadBar({ from, road, today }: { from: Road | null; road: Road; today: 
     const before = last.current;
     last.current = new Map(road.phases.map((p) => [p.id, days(p)]));
     if (!before || calm()) return;
-    void loadGsap().then((gsap) => {
-      el.querySelectorAll<HTMLElement>("[data-col]").forEach((col) => {
-        const id = Number(col.dataset.col),
-          to = Number(col.dataset.len);
-        gsap.fromTo(
-          col,
-          { flexGrow: before.get(id) ?? 0, opacity: before.has(id) ? 1 : 0 },
-          { flexGrow: to, opacity: 1, duration: 0.7, ease: "power3.inOut", overwrite: true },
-        );
-      });
-      const n = el.querySelector<HTMLElement>("[data-left]");
-      if (n) {
-        const v = { x: Number(n.dataset.was) },
-          to = Number(n.dataset.left);
-        gsap.to(v, {
-          x: to,
-          duration: 0.7,
-          ease: "power3.inOut",
-          onUpdate: () => {
-            n.textContent = Math.round(v.x).toLocaleString("en-IN");
-          },
+    loadGsap().then(
+      (gsap) => {
+        el.querySelectorAll<HTMLElement>("[data-col]").forEach((col) => {
+          const id = Number(col.dataset.col),
+            to = Number(col.dataset.len);
+          gsap.fromTo(
+            col,
+            { flexGrow: before.get(id) ?? 0, opacity: before.has(id) ? 1 : 0 },
+            { flexGrow: to, opacity: 1, duration: 0.7, ease: "power3.inOut", overwrite: true },
+          );
         });
-      }
-    });
+        const n = el.querySelector<HTMLElement>("[data-left]");
+        if (n) {
+          const v = { x: Number(n.dataset.was) },
+            to = Number(n.dataset.left);
+          gsap.to(v, {
+            x: to,
+            duration: 0.7,
+            ease: "power3.inOut",
+            onUpdate: () => {
+              n.textContent = Math.round(v.x).toLocaleString("en-IN");
+            },
+          });
+        }
+      },
+      () => {},
+    );
   }, [road]);
 
   const left = diffDays(today, road.exam.date);

@@ -6,6 +6,7 @@ import { useGsap } from "../lib/motion";
 import { usePref } from "../lib/prefs";
 import { LinkButton } from "./kit";
 import { WORLDS, type Board, type World } from "../practice/lrlogic";
+import { SideScroll } from "./SideScroll";
 
 /**
  * The boards of the LR drills (F83 to F85, D47): seats in a row or round a table, and the four cases of a two-part
@@ -207,7 +208,7 @@ export function SeatBoard({
   }
   return (
     <div ref={root} className="flex flex-col gap-2">
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <SideScroll label="The board" className="-mx-1 px-1 pb-1">
         <ol
           role="group"
           aria-label={label}
@@ -223,7 +224,7 @@ export function SeatBoard({
             </li>
           ))}
         </ol>
-      </div>
+      </SideScroll>
       {/* Which way the row faces, drawn once under it. */}
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <ChevronUp className={cn("size-4", board.facing === "toward" && "rotate-180")} aria-hidden />

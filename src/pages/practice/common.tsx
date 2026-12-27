@@ -1,4 +1,4 @@
-import { lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useBlocker, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
@@ -347,58 +347,6 @@ export function Choice({
   );
 }
 
-const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-
-/**
- * The options of one question. Like native radio buttons: Tab lands on the picked option
- * (or the first), and the arrow keys move to the next option and pick it.
- */
-export function ChoiceGroup({
-  label,
-  className,
-  plain,
-  children,
-}: {
-  label: string;
-  className?: string;
-  /** Nothing left to choose: the options stay, no longer as radio buttons. */ plain?: boolean;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const radios = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])];
-  useEffect(() => {
-    const r = radios();
-    const on = Math.max(
-      0,
-      r.findIndex((x) => x.getAttribute("aria-checked") === "true"),
-    );
-    r.forEach((x, i) => {
-      x.tabIndex = i === on ? 0 : -1;
-    });
-  });
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = STEP[e.key];
-    const r = radios(),
-      i = r.indexOf(document.activeElement as HTMLElement);
-    if (!step || i < 0) return;
-    e.preventDefault();
-    const next = r[(i + step + r.length) % r.length];
-    next.focus();
-    next.click();
-  };
-  return (
-    <div
-      ref={ref}
-      role={plain ? "group" : "radiogroup"}
-      aria-label={label}
-      className={cn("flex flex-col gap-2.5", className)}
-      onKeyDown={onKeyDown}
-    >
-      {children}
-    </div>
-  );
-}
-
 /** One answer choice after marking: green for the answer, red for a wrong pick, with the reason in full ink. */
 export function ReviewChoice({
   mark,
@@ -663,6 +611,11 @@ export interface Resume {
   away?: number;
   cleared?: number;
 }
+
+/** Each step puts new buttons where the last ones were, so the second half of a double click must not answer the next step. */
+export const once = (go: () => void) => (e: MouseEvent) => {
+  if (e.detail < 2) go();
+};
 
 /** What happens to a set left half done, said when the student leaves it (D83). */
 export const LeaveNote = ({ kept }: { kept: string }) => (

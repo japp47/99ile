@@ -26,10 +26,10 @@ import {
   type VaKind,
 } from "../../practice/va/build";
 import { paraText, type VaPara } from "../../practice/types";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
 import {
   BreakNote,
   Choice,
-  ChoiceGroup,
   ComeBack,
   ElapsedTimer,
   ErrorCause,

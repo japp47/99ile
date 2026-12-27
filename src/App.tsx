@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -7,6 +7,7 @@ import {
   useLocation,
   useRouteError,
 } from "react-router-dom";
+import { page } from "./lib/pageLoad";
 import { isStaleChunk, reloadOnce, staleUrl } from "./lib/reload";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
@@ -25,58 +26,58 @@ const load = {
   practice: () => import("./pages/practice/Hub"),
   progress: () => import("./pages/Progress"),
 };
-const Errors = lazy(() => import("./pages/Errors"));
-const Exams = lazy(() => import("./pages/Exams"));
-const GuideList = lazy(() => import("./pages/Guides").then((m) => ({ default: m.GuideList })));
-const GuidePage = lazy(() => import("./pages/Guides").then((m) => ({ default: m.GuidePage })));
-const Plan = lazy(() => import("./pages/Plan"));
-const PracticeHub = lazy(load.practice);
-const Library = lazy(() => import("./pages/practice/Library"));
-const RcPlayer = lazy(() => import("./pages/practice/RcPlayer"));
-const ArticleNew = lazy(() => import("./pages/practice/ArticleNew"));
-const ArticlePractice = lazy(() => import("./pages/practice/ArticlePractice"));
-const LrPlayer = lazy(() => import("./pages/practice/LrPlayer"));
-const Redo = lazy(() => import("./pages/practice/Redo"));
-const Sectional = lazy(() => import("./pages/practice/Sectional"));
-const SectionalReview = lazy(() => import("./pages/practice/Sectional").then((m) => ({ default: m.SectionalReview })));
-const SpeedTest = lazy(() => import("./pages/practice/SpeedTest"));
-const VaPlayer = lazy(() => import("./pages/practice/VaPlayer"));
-const Hold = lazy(() => import("./pages/practice/Hold"));
-const HoldPractice = lazy(() => import("./pages/practice/Hold").then((m) => ({ default: m.HoldPractice })));
-const CrPlayer = lazy(() => import("./pages/practice/CrPlayer"));
-const ClueDrill = lazy(() => import("./pages/practice/ClueDrill"));
-const MustCould = lazy(() => import("./pages/practice/MustCould"));
-const FirstMove = lazy(() => import("./pages/practice/FirstMove"));
-const Arena = lazy(() => import("./pages/practice/Arena"));
-const Replay = lazy(() => import("./pages/practice/Replay"));
-const ReplayPlayer = lazy(() => import("./pages/practice/ReplayPlayer"));
-const Progress = lazy(load.progress);
-const Roadmap = lazy(() => import("./pages/Roadmap"));
-const Section = lazy(() => import("./pages/Section"));
-const Settings = lazy(() => import("./pages/Settings"));
-const Stories = lazy(() => import("./pages/Stories"));
-const Today = lazy(load.today);
-const Updates = lazy(() => import("./pages/Updates"));
-const Words = lazy(() => import("./pages/Words"));
-const Journal = lazy(() => import("./pages/Journal"));
-const MockReview = lazy(() => import("./pages/tracker/MockReview"));
-const Review = lazy(() => import("./pages/Review"));
-const History = lazy(() => import("./pages/History"));
-const SignIn = lazy(() => import("./pages/SignIn"));
-const You = lazy(() => import("./pages/You"));
-const Admin = lazy(() => import("./pages/Admin"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
-const Extension = lazy(() => import("./pages/Extension"));
-const Setup = lazy(() => import("./pages/Setup"));
+const Errors = page(() => import("./pages/Errors"));
+const Exams = page(() => import("./pages/Exams"));
+const GuideList = page(() => import("./pages/Guides").then((m) => ({ default: m.GuideList })));
+const GuidePage = page(() => import("./pages/Guides").then((m) => ({ default: m.GuidePage })));
+const Plan = page(() => import("./pages/Plan"));
+const PracticeHub = page(load.practice);
+const Library = page(() => import("./pages/practice/Library"));
+const RcPlayer = page(() => import("./pages/practice/RcPlayer"));
+const ArticleNew = page(() => import("./pages/practice/ArticleNew"));
+const ArticlePractice = page(() => import("./pages/practice/ArticlePractice"));
+const LrPlayer = page(() => import("./pages/practice/LrPlayer"));
+const Redo = page(() => import("./pages/practice/Redo"));
+const Sectional = page(() => import("./pages/practice/Sectional"));
+const SectionalReview = page(() => import("./pages/practice/Sectional").then((m) => ({ default: m.SectionalReview })));
+const SpeedTest = page(() => import("./pages/practice/SpeedTest"));
+const VaPlayer = page(() => import("./pages/practice/VaPlayer"));
+const Hold = page(() => import("./pages/practice/Hold"));
+const HoldPractice = page(() => import("./pages/practice/Hold").then((m) => ({ default: m.HoldPractice })));
+const CrPlayer = page(() => import("./pages/practice/CrPlayer"));
+const ClueDrill = page(() => import("./pages/practice/ClueDrill"));
+const MustCould = page(() => import("./pages/practice/MustCould"));
+const FirstMove = page(() => import("./pages/practice/FirstMove"));
+const Arena = page(() => import("./pages/practice/Arena"));
+const Replay = page(() => import("./pages/practice/Replay"));
+const ReplayPlayer = page(() => import("./pages/practice/ReplayPlayer"));
+const Progress = page(load.progress);
+const Roadmap = page(() => import("./pages/Roadmap"));
+const Section = page(() => import("./pages/Section"));
+const Settings = page(() => import("./pages/Settings"));
+const Stories = page(() => import("./pages/Stories"));
+const Today = page(load.today);
+const Updates = page(() => import("./pages/Updates"));
+const Words = page(() => import("./pages/Words"));
+const Journal = page(() => import("./pages/Journal"));
+const MockReview = page(() => import("./pages/tracker/MockReview"));
+const Review = page(() => import("./pages/Review"));
+const History = page(() => import("./pages/History"));
+const SignIn = page(() => import("./pages/SignIn"));
+const You = page(() => import("./pages/You"));
+const Admin = page(() => import("./pages/Admin"));
+const Privacy = page(() => import("./pages/Privacy"));
+const Contact = page(() => import("./pages/Contact"));
+const Unsubscribe = page(() => import("./pages/Unsubscribe"));
+const Extension = page(() => import("./pages/Extension"));
+const Setup = page(() => import("./pages/Setup"));
 // The extension's side panel (F53, D110): its own slim frame, loaded only there.
-const PanelLayout = lazy(() => import("./pages/panel/PanelLayout"));
-const PanelHome = lazy(() => import("./pages/panel/PanelHome"));
-const PanelArticle = lazy(() => import("./pages/panel/PanelArticle"));
-const PanelWords = lazy(() => import("./pages/panel/PanelWords"));
+const PanelLayout = page(() => import("./pages/panel/PanelLayout"));
+const PanelHome = page(() => import("./pages/panel/PanelHome"));
+const PanelArticle = page(() => import("./pages/panel/PanelArticle"));
+const PanelWords = page(() => import("./pages/panel/PanelWords"));
 // Only in builds with the API on: where a scanned link code lands (B4).
-const LinkPage = API_ENABLED ? lazy(() => import("./pages/Link")) : null;
+const LinkPage = API_ENABLED ? page(() => import("./pages/Link")) : null;
 
 function Title() {
   const { pathname } = useLocation();

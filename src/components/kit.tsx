@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -333,19 +333,19 @@ export function SwitchTabs<T extends string>({
     0,
     options.findIndex((o) => o.id === value),
   );
-  const move = (d: number) => onChange(options[(i + d + options.length) % options.length].id);
+  const move = (e: KeyboardEvent<HTMLElement>, d: number) => {
+    e.preventDefault();
+    const to = (i + d + options.length) % options.length;
+    onChange(options[to].id);
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[to]?.focus();
+  };
   return (
     <div
       role="tablist"
       aria-label={label}
       onKeyDown={(e) => {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          move(1);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          move(-1);
-        }
+        if (e.key === "ArrowRight") move(e, 1);
+        else if (e.key === "ArrowLeft") move(e, -1);
       }}
       className={cn("relative grid w-full rounded-xl bg-secondary p-1 sm:w-fit", className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}

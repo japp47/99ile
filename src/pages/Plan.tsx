@@ -85,6 +85,7 @@ function TimeCard({ sec }: { sec: SectionDef }) {
   };
   const setDow = (g: number, v: string) => {
     if (v === "") {
+      setErr("");
       update((st) => {
         st.settings[sec.id].dow[g] = null;
       });

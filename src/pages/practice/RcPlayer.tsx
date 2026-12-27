@@ -42,10 +42,10 @@ import { startSignIn } from "../../lib/sync/runner";
 import { toExtension, useInPanel } from "../../lib/panel";
 import { findLine, lineVerdict, sentences, type LineRef } from "../../practice/sentences";
 import NotFound from "../NotFound";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
 import {
   BreakNote,
   Choice,
-  ChoiceGroup,
   ComeBack,
   ElapsedTimer,
   ErrorCause,
@@ -879,12 +879,7 @@ function SecondOpinion({
         </p>
       </div>
     );
-  if (st.phase === "failed")
-    return (
-      <p className="text-base text-muted-foreground" role="status">
-        {st.msg}
-      </p>
-    );
+  if (st.phase === "failed") return <NoAnswer msg={st.msg} onRetry={ask} />;
   const { first, ticks } = st as Required<typeof st>;
   const met = first.v.filter((x) => x.ok).length;
   const differ = first.v.filter((x, i) => x.ok !== ticks[i]).length;
@@ -928,6 +923,18 @@ function SecondOpinion({
     </div>
   );
 }
+
+/** The AI did not answer: why, and the way to ask again. */
+const NoAnswer = ({ msg, onRetry }: { msg?: string; onRetry: () => void }) => (
+  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <p className="text-base text-muted-foreground" role="status">
+      {msg}
+    </p>
+    <Button variant="secondary" size="sm" onClick={onRetry}>
+      Try again
+    </Button>
+  </div>
+);
 
 /** One check of a summary with AI, as a round of verdicts, or the message to show instead. */
 async function askVerdicts(
@@ -1059,7 +1066,7 @@ function Revise({
         />
         <span
           className={cn("text-sm", n > SUMMARY_MAX_WORDS ? "font-medium text-warning" : "text-muted-foreground")}
-          aria-live="polite"
+          aria-live={n > SUMMARY_MAX_WORDS ? "polite" : "off"}
         >
           {n} of {SUMMARY_MAX_WORDS} words
         </span>
@@ -1114,12 +1121,7 @@ function SmallestFix({ set, text }: { set: RcSet; text: string }) {
         <p className="text-sm text-muted-foreground">The fewest changes to your words that would meet all four.</p>
       </div>
     );
-  if (f.phase === "failed")
-    return (
-      <p className="text-base text-muted-foreground" role="status">
-        {f.msg}
-      </p>
-    );
+  if (f.phase === "failed") return <NoAnswer msg={f.msg} onRetry={ask} />;
   const fix = f.fix!;
   if (fix.tooFar || !fix.fixed)
     return (

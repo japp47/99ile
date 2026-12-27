@@ -511,6 +511,15 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
       choose(selected);
     }
   };
+  const view = !query.trim()
+    ? tourSeen
+      ? "start"
+      : "tour"
+    : groups.length
+      ? "results"
+      : resourceLoading
+        ? "loading"
+        : "none";
   const finishTour = () => {
     setTourSeen(true);
     input.current?.focus();
@@ -541,8 +550,9 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
               }}
               onKeyDown={onKeyDown}
               role="combobox"
-              aria-expanded="true"
-              aria-controls="search-results"
+              aria-label="Search 99ile"
+              aria-expanded={groups.length > 0}
+              aria-controls={groups.length ? "search-results" : undefined}
               aria-activedescendant={selected ? `search-result-${selected.id}` : undefined}
               aria-autocomplete="list"
               placeholder="Search books, words, notes…"
@@ -571,8 +581,8 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
             </Dialog.Close>
           </div>
 
-          <div id="search-results" className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
-            {!query.trim() && !tourSeen ? (
+          <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+            {view === "tour" && (
               <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-1 py-2 sm:gap-5 sm:px-2">
                 <div
                   role="group"
@@ -614,7 +624,8 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
                   </button>
                 </div>
               </div>
-            ) : !query.trim() ? (
+            )}
+            {view === "start" && (
               <div className="flex flex-col gap-4 px-1 py-2 sm:px-2">
                 <div>
                   <p className="text-base font-semibold sm:text-lg">Search your study space</p>
@@ -649,8 +660,9 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
                   See how search works
                 </button>
               </div>
-            ) : groups.length ? (
-              <div role="listbox" aria-label="Search results">
+            )}
+            {view === "results" && (
+              <div id="search-results" role="listbox" aria-label="Search results">
                 {groups.map((group) => (
                   <section key={group.title} role="group" aria-label={group.title} className="mb-3 last:mb-0">
                     <h2 className="px-3 pb-1 pt-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>
@@ -709,12 +721,14 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
                   </section>
                 ))}
               </div>
-            ) : resourceLoading ? (
+            )}
+            {view === "loading" && (
               <div role="status" className="px-3 py-8 text-center text-sm text-muted-foreground">
                 Searching your resources…
               </div>
-            ) : (
-              <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-5 text-center">
+            )}
+            {view === "none" && (
+              <div role="status" className="flex min-h-36 flex-col items-center justify-center gap-2 px-5 text-center">
                 <SearchX className="size-5 text-muted-foreground" aria-hidden />
                 <p className="text-base font-medium">No results for “{query.trim()}”</p>
                 <p className="text-sm text-muted-foreground">Try a book title, saved word, or page name.</p>

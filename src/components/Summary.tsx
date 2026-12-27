@@ -45,7 +45,7 @@ export function WriteCard({
         />
         <span
           id={countId}
-          aria-live="polite"
+          aria-live={over ? "polite" : "off"} // not at every word
           className={cn("text-sm", over ? "font-medium text-warning" : "text-muted-foreground")}
         >
           {over

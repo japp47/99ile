@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { linkUrl } from "@/lib/sync/codes";
 import { makeLinkCode } from "@/lib/sync/runner";
 import Optional from "@/components/Optional";
+import { CodeText } from "./CodeText";
 
 const LinkQR = lazy(() => import("./LinkQR"));
 
@@ -51,7 +52,11 @@ export default function LinkPanel({ onClose }: { onClose: () => void }) {
           {code && !expired ? (
             <Optional
               loading={
-                <div className="size-48 animate-pulse rounded-md bg-muted sm:size-56" aria-label="Loading QR code" />
+                <div
+                  className="size-48 animate-pulse rounded-md bg-muted sm:size-56"
+                  role="img"
+                  aria-label="Loading QR code"
+                />
               }
               instead={<p className="text-base">The picture did not load. Type the code instead.</p>}
             >
@@ -83,12 +88,13 @@ export default function LinkPanel({ onClose }: { onClose: () => void }) {
           <div className="flex w-full flex-col gap-2">
             <p className="text-base font-medium">Or type this code</p>
             <div className="flex flex-wrap items-center gap-3">
-              <p
-                className="select-all text-2xl font-semibold tracking-wider tabular-nums"
-                aria-label={code ? "Link code " + code.code.split("").join(" ") : undefined}
-              >
-                {code && !expired ? code.code : "—"}
-              </p>
+              {code && !expired ? (
+                <CodeText code={code.code} what="Link code" />
+              ) : (
+                <p className="text-2xl font-semibold" aria-hidden>
+                  —
+                </p>
+              )}
               {code && !expired && (
                 <Button variant="outline" size="sm" className="cursor-pointer" onClick={copy}>
                   Copy code

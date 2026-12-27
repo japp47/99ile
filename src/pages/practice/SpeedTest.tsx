@@ -9,7 +9,8 @@ import type { Content } from "../../practice/content";
 import { speedSetOfDay } from "../../practice/daily";
 import { fmtSecs, LETTERS } from "../../practice/record";
 import { setWords, type RcSet } from "../../practice/types";
-import { Choice, ChoiceGroup, ScoreCard, useLeaveConfirmation } from "./common";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
+import { Choice, ScoreCard, useLeaveConfirmation } from "./common";
 import { Confirm } from "@/components/Confirm";
 
 /** CAT has about 2,000 words of RC; reading them in 10 minutes leaves time for the questions. */

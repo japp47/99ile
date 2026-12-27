@@ -33,9 +33,9 @@ import {
 import { VA_KIND } from "../../practice/va/build";
 import { sectionalStale } from "../../practice/versions";
 import NotFound from "../NotFound";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
 import {
   Choice,
-  ChoiceGroup,
   PaletteCell,
   QuestionNav,
   PlayerBar,
@@ -48,6 +48,7 @@ import { Confirm } from "@/components/Confirm";
 import { PaneJump, PaneSwitch, showQuestion, Split } from "./panes";
 import { Passage, ReviewQuestion } from "./RcPlayer";
 import { ItemInput, ItemReview } from "./VaPlayer";
+import { SideScroll } from "../../components/SideScroll";
 
 const TR = "border-t align-top"; // taste-skill-ignore: rows of a real table
 
@@ -591,7 +592,7 @@ function Review({ c }: { c: Content }) {
           ["Time", fmtSecs(s.secs)],
         ]}
       >
-        <div className="overflow-x-auto">
+        <SideScroll label="The table">
           <table className="w-full min-w-[34rem] text-left text-base">
             <thead className="text-sm text-muted-foreground">
               <tr>
@@ -621,7 +622,7 @@ function Review({ c }: { c: Content }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </SideScroll>
         {slow.length > 0 && (
           <p className="text-base">
             Longest on{" "}

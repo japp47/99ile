@@ -17,6 +17,7 @@ import {
   VARC_QS,
 } from "../../practice/percentile";
 import { andList } from "../../lib/text";
+import { SideScroll } from "../../components/SideScroll";
 
 /** The percentile the student is aiming for in VARC. Progress draws it on the mock chart; Plan shows what it takes. */
 export function TargetPicker() {
@@ -145,7 +146,7 @@ export function Estimator({ last }: { last?: { c: number; w: number } }) {
           Rows are how many questions you attempt, columns how many of those you get right. Each cell shows the
           percentile, from the lowest of the three years, and the marks under it. Green cells reach your target.
         </p>
-        <div className="overflow-x-auto rounded-lg bg-card">
+        <SideScroll label="Percentiles by attempts and accuracy" className="rounded-lg bg-card">
           <table className="w-full min-w-[19rem] text-center text-base">
             <caption className="sr-only">Percentile and marks for each number attempted and share right</caption>
             <thead>
@@ -193,7 +194,7 @@ export function Estimator({ last }: { last?: { c: number; w: number } }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </SideScroll>
         <p className="measure text-sm text-muted-foreground">
           These counts treat every wrong answer as an MCQ that costs 1 mark. A wrong TITA answer costs nothing, so real
           scores can be slightly higher. The IIMs publish no official table. Each year's table here is the average of

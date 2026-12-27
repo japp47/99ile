@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { SectionId } from "../sections/types";
 import { markBlockDone } from "../planner/done";
 import { useStore } from "./store";
@@ -57,6 +57,15 @@ export function FocusProvider({ children }: { children: ReactNode }) {
   const setRun = useCallback((r: FocusRun | null) => {
     writeJson(KEY, r);
     setRunState(r);
+  }, []);
+
+  // Started, paused or finished in another tab: follow it, so the same minutes are not saved twice.
+  useEffect(() => {
+    const other = (e: StorageEvent) => {
+      if (e.key === KEY || e.key === null) setRunState(load());
+    };
+    window.addEventListener("storage", other);
+    return () => window.removeEventListener("storage", other);
   }, []);
 
   const start: Focus["start"] = (r) => setRun({ ...r, acc: 0, since: Date.now(), breaks: 0 });

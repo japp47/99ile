@@ -285,6 +285,7 @@ function GridDemo() {
                     <td key={b}>
                       <div
                         className="size-12 rounded-md bg-[linear-gradient(to_top_right,transparent_calc(50%-1px),color-mix(in_oklab,var(--muted-foreground)_45%,transparent)_50%,transparent_calc(50%+1px))]"
+                        role="img"
                         aria-label="No match"
                       />
                     </td>

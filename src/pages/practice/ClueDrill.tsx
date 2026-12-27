@@ -31,7 +31,7 @@ import {
   type World,
 } from "../../practice/lrlogic";
 import { fmtSecs } from "../../practice/record";
-import { PaletteCell, PlayerBar, ScoreCard } from "./common";
+import { PaletteCell, PlayerBar, ScoreCard, once } from "./common";
 
 /** The clue translator (F83): eight clues, about three minutes, each read onto a board. */
 export default function ClueDrill() {
@@ -201,11 +201,11 @@ function Run({ d, kind, back, again }: { d: LrDrills; kind?: ClueKind; back: str
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           {!checked ? (
-            <Button onClick={check} disabled={!picked.length}>
+            <Button onClick={once(check)} disabled={!picked.length}>
               Check
             </Button>
           ) : (
-            <Button onClick={next}>{open >= 0 ? "Next clue" : "See how you did"}</Button>
+            <Button onClick={once(next)}>{open >= 0 ? "Next clue" : "See how you did"}</Button>
           )}
           {!checked && open >= 0 && (
             <Button

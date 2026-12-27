@@ -28,10 +28,21 @@ import {
   type ArticleOrigin,
 } from "../../practice/articleText";
 import { words } from "../../practice/types";
+import { readDraft, writeDraft } from "../../lib/draft";
+import { RC_CATALOG } from "../../practice/catalog.gen";
 
 /** Limits before anything is read: a 10 MB file, and 200,000 characters of text (a long article is about 10,000). */
 const MAX_FILE = 10 * 1048576,
   MAX_CHARS = 200_000;
+
+const DRAFT = "article-new";
+interface Kept {
+  raw: string;
+  title: string;
+  site: string;
+  link: string;
+  origin: { kind: ArticleOrigin; file?: string };
+}
 
 /**
  * Practise an article (F34, D104, D107; docs/design/article-to-rc.md): paste or upload an article, see whether it is
@@ -41,13 +52,15 @@ const MAX_FILE = 10 * 1048576,
 export default function ArticleNew() {
   const ai = useAi();
   const { state } = useStore();
-  const [raw, setRaw] = useState("");
-  const [title, setTitle] = useState("");
-  const [site, setSite] = useState("");
-  const [link, setLink] = useState("");
+  // Signing in with Google leaves the site: what was pasted is kept and is here again on the way back.
+  const [kept] = useState(() => readDraft<Kept>(DRAFT));
+  const [raw, setRaw] = useState(kept?.raw ?? "");
+  const [title, setTitle] = useState(kept?.title ?? "");
+  const [site, setSite] = useState(kept?.site ?? "");
+  const [link, setLink] = useState(kept?.link ?? "");
   const [note, setNote] = useState("");
   const [range, setRange] = useState<[number, number] | null>(null);
-  const [origin, setOrigin] = useState<{ kind: ArticleOrigin; file?: string }>({ kind: "paste" });
+  const [origin, setOrigin] = useState<{ kind: ArticleOrigin; file?: string }>(kept?.origin ?? { kind: "paste" });
   // Progress lives in lib/articleJobs.ts: the watcher in the site's frame finishes the set on any page (F34).
   const shared = useJobState();
   const [starting, setStarting] = useState<{ msg?: string } | null>(null);
@@ -149,6 +162,7 @@ export default function ArticleNew() {
       ...(origin.file ? { file: origin.file } : {}),
     };
     setStarting(null);
+    writeDraft(DRAFT, null);
     setPending(p);
   };
 
@@ -319,7 +333,10 @@ export default function ArticleNew() {
                 <p className="text-base">
                   <button
                     type="button"
-                    onClick={() => startSignIn("/practice/article")}
+                    onClick={() => {
+                      writeDraft(DRAFT, { raw, title, site, link, origin } satisfies Kept);
+                      startSignIn("/practice/article");
+                    }}
                     className="font-medium text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary"
                   >
                     Sign in with Google
@@ -337,7 +354,7 @@ export default function ArticleNew() {
                   <Link to="/practice/library" className="font-medium text-primary underline underline-offset-4">
                     RC library
                   </Link>{" "}
-                  has 55 sets.
+                  has {RC_CATALOG.length} sets.
                 </p>
               )}
             </div>

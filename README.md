@@ -147,7 +147,7 @@ The live list is on the [roadmap page](https://99ile.in/roadmap).
 1. **No sign-up to start.** Everything works as a guest, offline, on one device. Sync, sign-in and AI are additions, never a gate to practice.
 2. **Code counts, AI explains.** Scores, schedules, answer checks and recommendations come from tested code. AI is used only where the answer differs for each student (your summary, your article), its output is checked against a schema, and practice never waits for it.
 3. **Original content, checked by tests.** Every answer key is tested before it ships; DILR answers are computed by a solver, and new DI sets are solved by two independent checkers. Real CAT papers are linked, never copied.
-4. **Fast on a cheap phone on 4G.** The first download has a budget (main script 155 KB gzipped, about 131 KB today) that CI enforces, and a plain frame paints before any script runs.
+4. **Fast on a cheap phone on 4G.** The first download has a budget (main script 155 KB gzipped, about 143 KB today) that CI enforces, and a plain frame paints before any script runs.
 5. **Free to run.** Every service is on a free plan.
 
 ### Tech stack
@@ -157,7 +157,8 @@ The live list is on the [roadmap page](https://99ile.in/roadmap).
 | Website | React 19, TypeScript, Vite, React Router, Tailwind CSS 4, shadcn/ui (Radix), self-hosted fonts |
 | Offline | A small service worker written at build time; a web app manifest |
 | Data on the device | localStorage, with versioned saves merged between tabs |
-| Tests | Vitest, about 1,600 tests: planner, practice content and answer keys, solvers, sync, merging, the first download |
+| Tests | Vitest, about 1,860 tests: planner, practice content and answer keys, solvers, sync, merging, every page, the first download |
+| Code checks | TypeScript strict, ESLint (types, hooks, accessibility), Prettier |
 | API | Go 1.27, standard library HTTP router, pgx, goose migrations |
 | Database | PostgreSQL 17 on Supabase (Singapore) |
 | Hosting | Cloudflare Pages (site and the `/api` proxy), Render (API, Singapore) |
@@ -240,6 +241,8 @@ AI is used for jobs tied to your own work, never as a general chatbot: summary f
 npm install
 npm run dev        # the site on http://localhost:5173
 npm test           # all tests
+npm run lint       # ESLint; npm run format fixes the layout of the code
+npm run typecheck  # the site, the extension and the scripts
 npm run build      # production build in dist/
 npm run size       # the first-download budget
 ```
@@ -291,8 +294,9 @@ docs/             plan, feature specs, architecture, analysis and design notes
 - **An update:** add it at the top of `src/data/updates.ts`; use `status: "official"` only once the exam body has published it.
 
 ### Checks and deploy
-- **CI** runs on every pull request and push to `main`: typecheck, all tests, a production build, the content catalog check, the size budget, and for the API: vet, formatting, race-checked tests against a real Postgres, and the Docker image.
-- **The site** is built and published by Cloudflare Pages on every push to `main`, with a preview link for every pull request. Built files have hashed names; the browser checks them with Cloudflare on each visit and the service worker keeps them for repeat visits. The service worker never stores or serves a page in place of a code file, and a page that fails to load a file after a deploy reloads once to get the new version.
+- **How the code is written:** [docs/code-standards.md](docs/code-standards.md).
+- **CI** runs on every pull request and push to `main`: formatting, lint, typecheck, all tests, a production build, the content catalog check, the size budget, and for the API: vet, formatting, race-checked tests against a real Postgres, and the Docker image.
+- **The site** is built and published by Cloudflare Pages on every push to `main`, with a preview link for every pull request. Built files have hashed names; the browser checks them with Cloudflare on each visit and the service worker keeps them for repeat visits, fetching only what changed. The service worker never stores or serves a page in place of a code file, and a page that fails to load a file after a deploy reloads once to get the new version.
 - **The API** deploys after CI passes, and only when `server/` changed: migrations run first, then Render deploys that exact commit, and the workflow waits until the new version answers.
 
 ---

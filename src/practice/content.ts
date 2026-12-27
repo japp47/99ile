@@ -175,7 +175,9 @@ export type ContentState = { content: Content; failed: false } | { content: null
 export function useContent(need: Need = "all"): ContentState & { retry: () => void } {
   const key = keyOf(need);
   const [state, setState] = useState<{ key: string; c: Content | null }>(() => ({ key, c: peekContent(need) }));
-  const [failed, setFailed] = useState(false);
+  // Kept with its need: a new need does not start from the last one's failure.
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const failed = failedKey === key;
   const [attempt, setAttempt] = useState(0);
   // A new need (another set, say) starts from what is already loaded for it.
   const c = state.key === key ? state.c : peekContent(need);
@@ -187,7 +189,7 @@ export function useContent(need: Need = "all"): ContentState & { retry: () => vo
         if (live) setState({ key, c: x });
       },
       () => {
-        if (live) setFailed(true);
+        if (live) setFailedKey(key);
       },
     );
     return () => {
@@ -197,7 +199,7 @@ export function useContent(need: Need = "all"): ContentState & { retry: () => vo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, c, attempt]);
   const retry = useCallback(() => {
-    setFailed(false);
+    setFailedKey(null);
     setAttempt((n) => n + 1);
   }, []);
   return c ? { content: c, failed: false, retry } : { content: null, failed, retry };

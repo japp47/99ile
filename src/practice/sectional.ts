@@ -1,3 +1,4 @@
+import { within } from "../lib/draft";
 import type { AppState } from "../lib/state";
 import { RC_CATALOG, VA_CATALOG } from "./catalog.gen";
 import type { Content } from "./content";
@@ -126,6 +127,7 @@ export function recordSectional(
   c: Content,
   now: number,
 ): void {
+  if (st.sectionals.some((s) => s.id === id)) return; // handed in already, in another tab perhaps
   const rows = scorePaper(qs, a, c);
   const correct = rows.filter((r) => r.ok).length;
   const penalised = rows.filter((r) => r.pts < 0).length;
@@ -210,7 +212,7 @@ export function loadDraft(): Draft | null {
     return n &&
       [d.a, d.t, d.marked, d.seen].every((x) => Array.isArray(x) && x.length === n) &&
       typeof d.startedAt === "number"
-      ? d
+      ? { ...d, cur: within(d.cur, n) }
       : null;
   } catch {
     return null;

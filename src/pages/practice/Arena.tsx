@@ -84,6 +84,7 @@ function loadDraft(): Draft | null {
     return d &&
       Array.isArray(d.sets) &&
       d.sets.length === ARENA_SETS &&
+      d.sets.every((id) => META.has(id)) && // a set taken out of the library since
       typeof d.startedAt === "number" &&
       Array.isArray(d.visits)
       ? d
@@ -341,7 +342,8 @@ function Round({ start, c, ended, onAside }: { start: Draft; c: Content; ended: 
     const set = was && sets.find((s) => s.id === was.set);
     if (!was || !set) return p;
     const qt = [...(p.qt?.[was.set] ?? Array<number>(set.questions.length).fill(0))];
-    qt[was.q] = (qt[was.q] ?? 0) + (now - was.at) / 1000;
+    const end = Math.min(now, p.startedAt + ARENA_SECS * 1000); // not the hours a laptop slept
+    qt[was.q] = (qt[was.q] ?? 0) + Math.max(0, end - was.at) / 1000;
     return { ...p, qt: { ...p.qt, [was.set]: qt } };
   };
   useEffect(() => {
@@ -392,6 +394,7 @@ function Round({ start, c, ended, onAside }: { start: Draft; c: Content; ended: 
       ...(d.replay ? { replay: true as const } : {}),
     };
     update((st) => {
+      if (st.arenaRounds.some((r) => r.id === round.id)) return; // handed in already, in another tab perhaps
       sets.forEach((s) => {
         const w = d.work[s.id];
         if (attempts[s.id])

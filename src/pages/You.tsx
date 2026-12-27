@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ShieldCheck, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import type { Account } from "../lib/sync/client";
 import { activityDays, computeStreak } from "../practice/streak";
 import { studySoFar } from "../practice/history";
 import { TargetPicker } from "./tracker/Target";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 // The sync card moved here from Settings (D35). Loaded only in builds with the API on, as before.
 const SyncCard = API_ENABLED ? lazy(() => import("../components/SyncCard")) : null;
@@ -231,9 +232,9 @@ export default function You() {
       </div>
 
       {SyncCard ? (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <SyncCard />
-        </Suspense>
+        </Optional>
       ) : (
         <Section title="Your data">
           <p className="text-base">

@@ -277,8 +277,12 @@ export default function PanelArticle() {
               your phone too.
             </p>
           </>
-        ) : (
-          <p className="text-base text-muted-foreground">Article sets are not switched on yet.</p>
+        ) : ai === "waiting" ? null : (
+          <p className="text-base text-muted-foreground" role="status">
+            {ai === "failed"
+              ? "The 99ile server did not answer. Check your connection, then click back into this panel to try again."
+              : "Article sets are not switched on yet."}
+          </p>
         )}
         {incoming && (
           <p className="text-sm text-muted-foreground">

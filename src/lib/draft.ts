@@ -40,6 +40,9 @@ function readAll(): Drafts {
   }
 }
 
+/** A saved place in a list of `n`, brought back inside it: a draft is only text, and may be damaged or old. */
+export const within = (cur: unknown, n: number) => Math.min(Math.max(Math.trunc(Number(cur)) || 0, 0), n - 1);
+
 export function readDraft<T>(key: string): T | null {
   return (readAll()[key]?.v as T | undefined) ?? null;
 }

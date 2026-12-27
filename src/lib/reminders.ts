@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { API_ENABLED } from "./api";
 import {
   browserZone,
@@ -67,11 +67,14 @@ export function useReminderPrefs(enabled = true) {
     };
   }, [enabled, syncOn, noteWeekly]);
 
+  const asked = useRef(0);
   const save = useCallback(
     async (next: ReminderPrefs) => {
+      const mine = ++asked.current;
       setPrefs(next);
       setMsg(null);
       const r = await saveReminders({ ...next, timeZone: browserZone() });
+      if (mine !== asked.current) return r.ok; // a later choice is on its way: this reply is old
       if (r.ok) {
         setPrefs(r.data);
         noteWeekly(r.data.weekly);

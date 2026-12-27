@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { lazy, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { catByYear, defaultCat } from "../data/exam";
 import { useStore } from "../lib/store";
+import Optional from "@/components/Optional";
 
 /**
  * The CAT year where a student meets it (D93, docs/design/your-cat-year.md): the year shown on Home and Today opens
@@ -44,8 +45,8 @@ export function YearSwitch(props: SwitchProps) {
   );
   if (!used) return button;
   return (
-    <Suspense fallback={button}>
+    <Optional loading={button} instead={button}>
       <YearMenu {...props} />
-    </Suspense>
+    </Optional>
   );
 }

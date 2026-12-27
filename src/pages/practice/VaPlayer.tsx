@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { todayIso, uid } from "../../lib/date";
-import { readDraft, writeDraft } from "../../lib/draft";
+import { readDraft, within, writeDraft } from "../../lib/draft";
 import type { VaAttempt } from "../../lib/state";
 import { useStore } from "../../lib/store";
 import { ContentGate } from "../../components/Content";
@@ -61,7 +61,7 @@ export default function VaPlayer() {
 function VaPage({ paras }: { paras: VaPara[] }) {
   const [sp] = useSearchParams();
   const { state } = useStore();
-  const today = todayIso();
+  const [today] = useState(todayIso); // the day it was opened: a drill finished after midnight is still that day's
   const type = sp.get("type") as VaKind | "mix" | null;
   const mode = type ? "custom" : "daily";
   const reviewId = sp.get("review");
@@ -86,7 +86,9 @@ function VaPage({ paras }: { paras: VaPara[] }) {
     mode === "daily" && !reviewId ? state.vaAttempts.find((a) => a.mode === "daily" && a.d === today) : undefined;
   const initial = reviewId ?? doneToday?.id ?? null;
   const draftKey = "va:" + (mode === "daily" ? today : sp.toString());
-  return <Drill key={initial ?? "new"} items={items} mode={mode} initialAttempt={initial} draftKey={draftKey} />;
+  return (
+    <Drill key={initial ?? "new"} items={items} mode={mode} day={today} initialAttempt={initial} draftKey={draftKey} />
+  );
 }
 
 interface VaDraft {
@@ -101,11 +103,13 @@ interface VaDraft {
 function Drill({
   items,
   mode,
+  day,
   initialAttempt,
   draftKey,
 }: {
   items: VaItem[];
   mode: "daily" | "custom";
+  day: string;
   initialAttempt: string | null;
   draftKey: string;
 }) {
@@ -121,7 +125,7 @@ function Drill({
   return attempt ? (
     <DrillReview items={items} attempt={attempt} onRetake={retake} />
   ) : (
-    <DrillAttempt items={items} mode={mode} draftKey={draftKey} onDone={finish} />
+    <DrillAttempt items={items} mode={mode} day={day} draftKey={draftKey} onDone={finish} />
   );
 }
 
@@ -129,6 +133,7 @@ function Drill({
 function DrillAttempt(props: {
   items: VaItem[];
   mode: "daily" | "custom";
+  day: string;
   draftKey: string;
   onDone: (id: string) => void;
 }) {
@@ -147,12 +152,14 @@ function DrillAttempt(props: {
 function DrillSolve({
   items,
   mode,
+  day,
   draftKey,
   onDone,
   resume,
 }: {
   items: VaItem[];
   mode: "daily" | "custom";
+  day: string;
   draftKey: string;
   onDone: (id: string) => void;
   resume: Resume;
@@ -166,7 +173,7 @@ function DrillSolve({
   const [resumed, setResumed] = useState(!!saved);
   const [away, setAway] = useState(saved ? (resume.away ?? 0) : 0);
   const [answers, setAnswers] = useState<string[]>(saved?.answers ?? items.map(() => ""));
-  const [cur, setCur] = useState(saved?.cur ?? 0);
+  const [cur, setCur] = useState(() => within(saved?.cur, items.length));
   const [unsure, setUnsure] = useState<boolean[]>(
     saved?.unsure?.length === items.length ? saved.unsure : items.map(() => false),
   );
@@ -218,11 +225,12 @@ function DrillSolve({
 
   const item = items[cur];
   const setAnswer = (v: string) => setAnswers((a) => a.map((x, i) => (i === cur ? v : x)));
-  const submit = () => {
-    const id = uid();
+  const submit = (atMost = Infinity) => {
+    const id = uid(),
+      secs = Math.min((Date.now() - startAt) / 1000, atMost);
     submitted.current = true;
     writeDraft(draftKey, null);
-    update((st) => recordVa(st, id, items, answers, (Date.now() - startAt) / 1000, mode, todayIso(), unsure, away));
+    update((st) => recordVa(st, id, items, answers, secs, mode, mode === "daily" ? day : todayIso(), unsure, away));
     countFeature("va:run");
     countFirst(state, "va");
     setConfirming(false);
@@ -422,7 +430,7 @@ function Sentence({
   const cls = cn(
     "grid w-full grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-3 rounded-lg bg-card px-4 py-3.5 text-left text-reading ring-1 ring-inset ring-transparent",
     onClick && "transition-colors hover:ring-primary/60",
-    state === "used" && "opacity-45",
+    state === "used" && "bg-card/50 text-muted-foreground",
     state === "sel" && "bg-accent ring-2 ring-primary",
     state === "odd" && "bg-danger-soft",
   );

@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { mediumDate, todayIso, uid } from "../../lib/date";
-import { readDraft, writeDraft } from "../../lib/draft";
+import { readDraft, within, writeDraft } from "../../lib/draft";
 import { useFocus } from "../../lib/focus";
 import { setPage } from "../../lib/meta";
 import { rcName } from "../../lib/titles";
@@ -427,7 +427,7 @@ function Solve({ set, onDone, resume }: { set: RcSet; onDone: (id: string) => vo
   const [ans, setAns] = useState<(number | null)[]>(saved?.ans ?? Array(n).fill(null));
   const [marked, setMarked] = useState<boolean[]>(saved?.marked ?? Array(n).fill(false));
   const [unsure, setUnsure] = useState<boolean[]>(saved?.unsure?.length === n ? saved.unsure : Array(n).fill(false));
-  const [cur, setCur] = useState(saved?.cur ?? 0);
+  const [cur, setCur] = useState(() => within(saved?.cur, n));
   // Prove it (F103): the line marked for each question, and whether the passage is taking a tap now.
   const [lines, setLines] = useState<(LineRef | null)[]>(
     saved?.lines?.length === n ? saved.lines : Array(n).fill(null),
@@ -497,9 +497,9 @@ function Solve({ set, onDone, resume }: { set: RcSet; onDone: (id: string) => vo
     if (firstAt.current === null) firstAt.current = Date.now();
     setAns((a) => a.map((x, i) => (i === cur ? opt : x)));
   };
-  const submit = () => {
+  const submit = (atMost = Infinity) => {
     const today = todayIso();
-    const secs = (Date.now() - startAt) / 1000;
+    const secs = Math.min((Date.now() - startAt) / 1000, atMost);
     const first = firstAt.current ? (firstAt.current - startAt) / 1000 : secs;
     const mode = rcOfDay(today).id === set.id ? "daily" : "library";
     const id = uid();
@@ -951,7 +951,7 @@ function SecondOpinion({
     ticks?: boolean[];
     flagged?: boolean;
   }>({ phase: "idle" });
-  if (ai === "none") return null;
+  if (ai === "none" || ai === "waiting" || ai === "failed") return null;
   if (ai === "signin") return <SignInForAi>for a second opinion on your ticks from AI</SignInForAi>;
   const ask = async () => {
     setSt({ phase: "busy" });

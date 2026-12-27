@@ -302,8 +302,12 @@ export function WaysLeft({
         )}
       </div>
       <p className="text-title font-extrabold" aria-live="polite">
-        <span ref={num}>{ways(cur.count, cur.capped)}</span>
-        <span className="sr-only"> {cur.count === 1 ? "way" : "ways"} left</span>
+        <span ref={num} aria-hidden>
+          {ways(cur.count, cur.capped)}
+        </span>
+        <span className="sr-only">
+          {ways(cur.count, cur.capped)} {cur.count === 1 ? "way" : "ways"} left
+        </span>
       </p>
       <ol className="flex flex-col gap-1.5" aria-label="Ways left after each step">
         {trail.map((t, i) => (

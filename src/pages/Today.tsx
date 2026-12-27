@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ChevronLeft, ChevronRight, PenLine, Timer as TimerIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,7 @@ import { why } from "../planner/fit";
 import { activityDays } from "../practice/streak";
 import type { SectionDef } from "../sections/types";
 import { useResources } from "../sections/useResources";
+import Optional from "@/components/Optional";
 
 /**
  * Today (D55, docs/design/today-v2.md): the day as a path. A ring shows how much of today is done, with the week
@@ -1102,7 +1103,10 @@ const practisedToday = (st: AppState, today: string) =>
 
 export default function Today() {
   const today = useToday();
-  const [d, setD] = useState(today);
+  // The day shown: today, also once the date changes with the page left open, unless the student picked another.
+  const [picked, setPicked] = useState<string | null>(null);
+  const d = picked ?? today;
+  const setD = (day: string) => setPicked(day === today ? null : day);
   const { state } = useStore();
   const root = useRef<HTMLDivElement>(null);
   const isToday = d === today,
@@ -1209,9 +1213,9 @@ export default function Today() {
         {/* The sign-in nudge waits until after the plan, so it never stands between the student and the work. */}
         {isToday && <SyncPrompt />}
         {isToday && API_ENABLED && practisedToday(state, today) && (
-          <Suspense fallback={null}>
+          <Optional>
             <ReminderOffer place="today" />
-          </Suspense>
+          </Optional>
         )}
         <div data-rise>
           <SetupCard d={d} />

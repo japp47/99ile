@@ -657,7 +657,8 @@ function Grid({ w, set, site }: { w: Wiz; set: (p: Partial<Wiz>) => void; site?:
         e.altKey ||
         /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) ||
         t.isContentEditable ||
-        !q
+        !q ||
+        document.querySelector("[role=alertdialog],[role=dialog]") // a question is open on top
       )
         return;
       // Inside a group of choices the arrows move between the choices, as the group expects.
@@ -793,7 +794,6 @@ function Grid({ w, set, site }: { w: Wiz; set: (p: Partial<Wiz>) => void; site?:
             id="mock-review-question"
             ref={card}
             className="scroll-mt-4 flex flex-col gap-6 rounded-2xl bg-card p-5 sm:p-7"
-            aria-live="polite"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
@@ -1710,6 +1710,12 @@ function Wizard({ src }: { src: Source }) {
     nav("/progress/mock-review/" + id, { replace: true });
   };
 
+  const savedOnce = useRef(false);
+  const saveOnce = () => {
+    if (savedOnce.current) return; // a second press would log the mock again under new ids
+    savedOnce.current = true;
+    save();
+  };
   const stepName = STEPS[w.step];
   const last = at === steps.length - 1;
   const unmarked = parts.reduce((n, pt) => n + gridResult(pt.qs).unmarked, 0);
@@ -1790,7 +1796,16 @@ function Wizard({ src }: { src: Source }) {
           ) : (
             <span />
           )}
-          {last ? <Button onClick={save}>Save the analysis</Button> : <Button onClick={() => go(1)}>Continue</Button>}
+          {/* Two buttons, not one that changes: the second tap of a double tap on Continue must not save. */}
+          {last ? (
+            <Button key="save" onClick={(e) => e.detail < 2 && saveOnce()}>
+              Save the analysis
+            </Button>
+          ) : (
+            <Button key="next" onClick={(e) => e.detail < 2 && go(1)}>
+              Continue
+            </Button>
+          )}
         </div>
       </div>
     </Page>
@@ -1821,12 +1836,13 @@ function Saved({ id }: { id: string }) {
       }
     });
   const remove = () => {
+    // Leaves first: with the review gone, this page says "Page not found" until the next one has loaded.
+    void nav("/progress", { replace: true });
     update((st) => {
       st.mockReviews = st.mockReviews.filter((x) => x.id !== r.id);
       st.practice = st.practice.filter((p) => !p.id.startsWith(r.id + ":"));
       st.recs = st.recs.filter((x) => x.src !== r.id);
     });
-    nav("/progress", { replace: true });
   };
   return (
     <Page>

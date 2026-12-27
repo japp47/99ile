@@ -16,11 +16,11 @@ import { RemindersCard } from "../components/Reminders";
 import { usePref } from "../lib/prefs";
 import { useInstall, type IosBrowser } from "../lib/pwa";
 import { useStore } from "../lib/store";
-import { blankState, normalize } from "../lib/state";
+import { blankState, normalize, type AppState } from "../lib/state";
 import { Confirm } from "./practice/common";
 import { API_ENABLED } from "../lib/api";
 import { loadLedger, saveLedger, timeOf } from "../lib/sync/ledger";
-import { mergeBackup } from "../lib/sync/records";
+import { mergeBackup, toRecords, untouchedKeys } from "../lib/sync/records";
 import { deleteAll, disable } from "../lib/sync/runner";
 
 /**
@@ -42,14 +42,19 @@ export default function Settings() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [ask, setAsk] = useState<"restore" | "wipe" | null>(null);
   const [everywhere, setEverywhere] = useState(false);
-  const pending = useRef<unknown>(null);
+  const [pending, setPending] = useState<AppState | null>(null);
 
   const importData = async (f: File) => {
     try {
       const raw = JSON.parse(await f.text());
       if (!raw || typeof raw !== "object" || !("settings" in raw || "days" in raw || "mocks" in raw))
         throw new Error("not a backup");
-      pending.current = raw;
+      const st = normalize(raw); // here, where a damaged file is caught, not while the page draws
+      if (untouchedKeys(st).size === toRecords(st).length) {
+        setMsg({ ok: false, text: "That backup is empty, so there is nothing to restore." });
+        return;
+      }
+      setPending(st);
       setAsk("restore");
     } catch {
       setMsg({ ok: false, text: "That file is not a 99ile backup." });
@@ -109,13 +114,13 @@ export default function Settings() {
           action="Add to my progress"
           cancel="Cancel"
           onAction={() => {
-            const raw = pending.current;
-            transform((prev) => mergeBackup(prev, raw, timeOf(loadLedger())));
+            if (pending) transform((prev) => mergeBackup(prev, pending, timeOf(loadLedger())));
             setMsg({ ok: true, text: "Backup added. Nothing was removed, and it syncs to your other devices." });
             setAsk(null);
           }}
         >
-          Sync is on, so the backup is added to what you have instead of replacing it. Nothing is removed on any device.
+          It holds {(pending && holds(pending)) || "your settings and ticks"}. Sync is on, so it is added to what you
+          have instead of replacing it. Nothing is removed on any device.
         </Confirm>
       ) : (
         <Confirm
@@ -125,12 +130,13 @@ export default function Settings() {
           action="Replace my data"
           cancel="Cancel"
           onAction={() => {
-            replace(normalize(pending.current));
+            if (pending) replace(pending);
             setMsg({ ok: true, text: "Backup restored." });
             setAsk(null);
           }}
         >
-          Everything in this browser is replaced with the backup.
+          It holds {(pending && holds(pending)) || "your settings and ticks"}. Everything in this browser is replaced
+          with it.
         </Confirm>
       )}
       <Confirm

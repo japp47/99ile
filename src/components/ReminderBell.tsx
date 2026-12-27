@@ -1,8 +1,9 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_ENABLED } from "../lib/api";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const ReminderPanel = lazy(() => import("./ReminderPanel"));
 
@@ -42,9 +43,9 @@ export default function ReminderBell({ className }: { className?: string }) {
         <Bell className="size-5" aria-hidden />
       </button>
       {loaded && (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <ReminderPanel open={open} onOpenChange={setOpen} anchor={ref} />
-        </Suspense>
+        </Optional>
       )}
     </>
   );

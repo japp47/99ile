@@ -24,7 +24,7 @@ import { dow, todayIso } from "../lib/date";
 import { usePref } from "../lib/prefs";
 import { LR_CATALOG, RC_CATALOG } from "../practice/catalog.gen";
 import { useStore } from "../lib/store";
-import { SECTION_BY_ID } from "../sections";
+import { SECTIONS } from "../sections";
 import type { Category, SectionDef, SectionId } from "../sections/types";
 import { TYPE_GUIDES } from "../sections/varc/guides";
 import * as VARC_LEARN from "../sections/varc/learn";
@@ -670,16 +670,18 @@ function Live({ sec, page }: { sec: SectionDef; page: PageData }) {
   const focus = sp.get("guide"),
     askedTab = sp.get("tab");
   const [part, setPart] = usePref<Part>("dilrPart", "lr");
+  const [q, setQ] = usePref("q:" + sec.id, "");
   useEffect(() => {
+    // A link to a guide or a tab shows it: a search left in the box would hide it.
+    if (focus || askedTab) setQ("");
     // A guide opens in its own half: the DI pictures in the DI half, every other set type in the LR half.
     if (focus) {
       setVtab("learn");
       setPart(isDi(focus as LrType) ? "di" : "lr");
     } else if (askedTab && page.tabs.some((t) => t.id === askedTab)) setVtab(askedTab);
-  }, [focus, askedTab, setVtab, setPart, page.tabs]);
+  }, [focus, askedTab, setVtab, setPart, setQ, page.tabs]);
   const [pri, setPri] = usePref<"all" | "must">("pri", "all");
   const [hideDone, setHideDone] = usePref("hideDone", false);
-  const [q, setQ] = usePref("q:" + sec.id, "");
   const res = useResources(sec);
   const all = res?.resources ?? [],
     cats = res?.categories ?? [];
@@ -879,8 +881,8 @@ function Live({ sec, page }: { sec: SectionDef; page: PageData }) {
 
 export default function Section() {
   const { id } = useParams();
-  const sec = SECTION_BY_ID[id as SectionId];
+  const sec = SECTIONS.find((s) => s.id === id);
   if (!sec) return <NotFound />;
   const page = PAGES[sec.id];
-  return sec.status !== "soon" && page ? <Live sec={sec} page={page} /> : <Soon sec={sec} />;
+  return sec.status !== "soon" && page ? <Live key={sec.id} sec={sec} page={page} /> : <Soon sec={sec} />;
 }

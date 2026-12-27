@@ -326,6 +326,11 @@ export default function ArticleNew() {
                   </button>{" "}
                   to make a set from your article.
                 </p>
+              ) : ai === "waiting" ? null : ai === "failed" ? (
+                <p className="text-base text-muted-foreground" role="status">
+                  The 99ile server did not answer, so a set cannot be made right now. Check your connection and open
+                  this page again.
+                </p>
               ) : (
                 <p className="text-base text-muted-foreground">
                   Article sets are not switched on yet. Meanwhile, the{" "}

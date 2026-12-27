@@ -28,6 +28,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { Empty, LinkButton, Page, PageHeader, Stat } from "../components/kit";
 import { addDays, DOW, MON, parseIso, todayIso } from "../lib/date";
+import { calm } from "../lib/motion";
 import { useStore } from "../lib/store";
 import {
   filterDays,
@@ -83,6 +84,8 @@ export default function History() {
   const [sp, setSp] = useSearchParams();
   const kind = (HISTORY_KINDS as string[]).includes(sp.get("k") ?? "") ? (sp.get("k") as HistoryKind) : undefined;
   const q = sp.get("q") ?? "";
+  // The address follows the field, never the other way: it changes a moment later, which dropped letters typed quickly.
+  const [text, setText] = useState(q);
   const jump = sp.get("d");
   const [shown, setShown] = useState(PAGE_DAYS);
 
@@ -108,7 +111,8 @@ export default function History() {
       return;
     }
     const t = setTimeout(
-      () => document.getElementById(dayId(jump!))?.scrollIntoView({ block: "start", behavior: "smooth" }),
+      () =>
+        document.getElementById(dayId(jump!))?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }),
       80,
     );
     return () => clearTimeout(t);
@@ -177,8 +181,11 @@ export default function History() {
             />
             <Input
               type="search"
-              value={q}
-              onChange={(e) => set("q", e.target.value || undefined)}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                set("q", e.target.value || undefined);
+              }}
               placeholder="Find a passage"
               className="h-11 pl-10 text-base"
             />
@@ -188,7 +195,13 @@ export default function History() {
         {days.length === 0 ? (
           <Empty
             action={
-              <Button variant="outline" onClick={() => setSp(new URLSearchParams(), { replace: true })}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setText("");
+                  setSp(new URLSearchParams(), { replace: true });
+                }}
+              >
                 <X data-icon="inline-start" />
                 Clear filters
               </Button>
@@ -397,7 +410,7 @@ function Overview({ strip, weeks }: { strip: ReactNode; weeks: ReactNode }) {
   const go = (i: number) => {
     const el = track.current;
     if (!el) return;
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const smooth = !calm();
     el.scrollTo({ left: i * el.clientWidth, behavior: smooth ? "smooth" : "auto" });
   };
   const onScroll = () => {

@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { todayIso, uid } from "../../lib/date";
-import { readDraft, writeDraft } from "../../lib/draft";
+import { readDraft, within, writeDraft } from "../../lib/draft";
 import type { CrAttempt } from "../../lib/state";
 import { useStore } from "../../lib/store";
 import { ContentGate } from "../../components/Content";
@@ -134,7 +134,7 @@ function DrillSolve({
   const [resumed, setResumed] = useState(!!saved);
   const [away, setAway] = useState(saved ? (resume.away ?? 0) : 0);
   const [answers, setAnswers] = useState<(number | null)[]>(saved?.answers ?? items.map(() => null));
-  const [cur, setCur] = useState(saved?.cur ?? 0);
+  const [cur, setCur] = useState(() => within(saved?.cur, items.length));
   const [unsure, setUnsure] = useState<boolean[]>(
     saved?.unsure?.length === items.length ? saved.unsure : items.map(() => false),
   );
@@ -180,11 +180,12 @@ function DrillSolve({
 
   const item = items[cur];
   const setPick = (v: number | null) => setAnswers((a) => a.map((x, i) => (i === cur ? v : x)));
-  const submit = () => {
-    const id = uid();
+  const submit = (atMost = Infinity) => {
+    const id = uid(),
+      secs = Math.min((Date.now() - startAt) / 1000, atMost);
     submitted.current = true;
     writeDraft(draftKey, null);
-    update((st) => recordCr(st, id, items, answers, (Date.now() - startAt) / 1000, todayIso(), unsure, away));
+    update((st) => recordCr(st, id, items, answers, secs, todayIso(), unsure, away));
     countFeature("cr:run");
     countFirst(state, "cr");
     setConfirming(false);

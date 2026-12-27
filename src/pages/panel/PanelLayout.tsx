@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, type MouseEvent } from "react";
+import Optional from "@/components/Optional";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import { ExternalLink, SunMoon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -95,16 +96,16 @@ export default function PanelLayout() {
             <Outlet />
           </Suspense>
         </main>
-        <Suspense fallback={null}>
+        <Optional>
           <Background />
-        </Suspense>
-        <Suspense fallback={null}>
+        </Optional>
+        <Optional>
           <Toaster />
-        </Suspense>
+        </Optional>
         {API_ENABLED && making && (
-          <Suspense fallback={null}>
+          <Optional>
             <ArticleWatcher />
-          </Suspense>
+          </Optional>
         )}
       </div>
     </PanelContext.Provider>

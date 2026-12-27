@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -39,6 +39,36 @@ import { Card, Row } from "./SettingRows";
 
 const CHANNEL = { push: "a notification", email: "email" } as const;
 const WEEK = 7 * 864e5;
+
+/**
+ * A time of day, saved once it is finished. Saving on every key rounded a half-typed time to the quarter hour and put
+ * it back in the field, so 7:45 could not be typed.
+ */
+function ClockInput({
+  at,
+  onSave,
+  ...props
+}: { at: number; onSave: (minutes: number) => void } & Omit<ComponentProps<typeof Input>, "value" | "onChange">) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const finish = () => {
+    const m = typed === null ? null : fromClock(typed);
+    setTyped(null);
+    if (m !== null && m !== at) onSave(m);
+  };
+  return (
+    <Input
+      {...props}
+      type="time"
+      step={900}
+      value={typed ?? toClock(at)}
+      onChange={(e) => setTyped(e.target.value)}
+      onBlur={finish}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") finish();
+      }}
+    />
+  );
+}
 
 export function RemindersCard() {
   const r = useReminderPrefs();
@@ -163,17 +193,12 @@ export function RemindersCard() {
                     labelled fields that read as a form pasted into the card. */}
                 <CollapsibleContent className="flex flex-col gap-5 pb-1">
                   <Row title="Time" hint="Reminders arrive within about 15 minutes of it.">
-                    <Input
+                    <ClockInput
                       ref={time}
-                      type="time"
-                      step={900}
                       className="w-36"
                       aria-label="Reminder time"
-                      value={toClock(prefs.at)}
-                      onChange={(e) => {
-                        const m = fromClock(e.target.value);
-                        if (m != null) void r.save({ ...prefs, at: m });
-                      }}
+                      at={prefs.at}
+                      onSave={(at) => void r.save({ ...prefs, at })}
                     />
                   </Row>
                   <Row
@@ -218,28 +243,18 @@ export function RemindersCard() {
                   <Row title="Quiet hours" hint="Nothing arrives between these times.">
                     {/* A native time input is wider than it looks, so the pair shares the row and shrinks instead of wrapping. */}
                     <div className="flex w-full max-w-sm items-center gap-2">
-                      <Input
-                        type="time"
-                        step={900}
+                      <ClockInput
                         className="min-w-0 flex-1 sm:w-36 sm:flex-none"
                         aria-label="Quiet from"
-                        value={toClock(prefs.quietFrom)}
-                        onChange={(e) => {
-                          const m = fromClock(e.target.value);
-                          if (m != null) void r.save({ ...prefs, quietFrom: m });
-                        }}
+                        at={prefs.quietFrom}
+                        onSave={(quietFrom) => void r.save({ ...prefs, quietFrom })}
                       />
                       <span className="text-base text-muted-foreground">to</span>
-                      <Input
-                        type="time"
-                        step={900}
+                      <ClockInput
                         className="min-w-0 flex-1 sm:w-36 sm:flex-none"
                         aria-label="Quiet until"
-                        value={toClock(prefs.quietTo)}
-                        onChange={(e) => {
-                          const m = fromClock(e.target.value);
-                          if (m != null) void r.save({ ...prefs, quietTo: m });
-                        }}
+                        at={prefs.quietTo}
+                        onSave={(quietTo) => void r.save({ ...prefs, quietTo })}
                       />
                     </div>
                   </Row>

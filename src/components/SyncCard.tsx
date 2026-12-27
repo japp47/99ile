@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/kit";
@@ -19,6 +19,7 @@ import { botToken } from "@/lib/turnstile";
 import { Confirm } from "@/pages/practice/common";
 import { ago } from "./sync/ago";
 import TurnOff from "./sync/TurnOff";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const JoinForm = lazy(() => import("./sync/JoinForm"));
 const LinkPanel = lazy(() => import("./sync/LinkPanel"));
@@ -147,12 +148,12 @@ export default function SyncCard({ onChange }: { onChange?: () => void }) {
         </>
       }
     >
-      <Suspense fallback={null}>
+      <Optional instead={<LoadFailed />}>
         {recovery && <RecoveryPanel code={recovery} onDone={() => setRecovery("")} />}
-      </Suspense>
+      </Optional>
       <Box>
         {ticket && (
-          <Suspense fallback={null}>
+          <Optional instead={<LoadFailed />}>
             <SignInStep
               ticket={ticket}
               onDone={(text) => {
@@ -162,7 +163,7 @@ export default function SyncCard({ onChange }: { onChange?: () => void }) {
                 if (text.startsWith("Signed in as")) setSignedIn(true);
               }}
             />
-          </Suspense>
+          </Optional>
         )}
         {!on && !ticket && view !== "join" && (
           <>
@@ -194,7 +195,7 @@ export default function SyncCard({ onChange }: { onChange?: () => void }) {
           </>
         )}
         {!on && view === "join" && (
-          <Suspense fallback={null}>
+          <Optional instead={<LoadFailed />}>
             <JoinForm
               onDone={() => {
                 setView("none");
@@ -206,7 +207,7 @@ export default function SyncCard({ onChange }: { onChange?: () => void }) {
                 Cancel
               </Button>
             </div>
-          </Suspense>
+          </Optional>
         )}
         {on && (
           <>
@@ -249,14 +250,14 @@ export default function SyncCard({ onChange }: { onChange?: () => void }) {
               )}
             </div>
             {view === "link" && (
-              <Suspense fallback={null}>
+              <Optional instead={<LoadFailed />}>
                 <LinkPanel
                   onClose={() => {
                     setView("none");
                     setRefresh((n) => n + 1);
                   }}
                 />
-              </Suspense>
+              </Optional>
             )}
           </>
         )}
@@ -267,17 +268,17 @@ export default function SyncCard({ onChange }: { onChange?: () => void }) {
           </p>
         )}
         {signedIn && (
-          <Suspense fallback={null}>
+          <Optional>
             <EmailOffer />
-          </Suspense>
+          </Optional>
         )}
       </Box>
       {on && (
         <Box>
           <Sub>Your devices</Sub>
-          <Suspense fallback={null}>
+          <Optional>
             <DeviceList refresh={refresh} />
-          </Suspense>
+          </Optional>
           <div className="flex flex-wrap gap-3 pt-2">
             <Button variant="outline" onClick={download}>
               Download what the server has

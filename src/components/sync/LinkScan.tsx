@@ -42,30 +42,45 @@ async function detector(): Promise<Detect> {
 export default function LinkScan({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  // Read when a code is found, so a new function from the parent does not restart the camera.
+  const found = useRef(onCode);
+  useEffect(() => {
+    found.current = onCode;
+  });
   const [note, setNote] = useState("Point the camera at the code on your other device.");
 
   useEffect(() => {
     let stream: MediaStream | null = null,
       stop = false,
       timer: ReturnType<typeof setTimeout> | undefined;
-    (async () => {
+    void (async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
       } catch {
         setNote("The camera is not available or not allowed. Type the code instead.");
         return;
       }
-      if (stop || !video.current) return;
+      // Allowed only after the student had closed this: the camera must not stay on.
+      if (stop || !video.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       video.current.srcObject = stream;
       await video.current.play().catch(() => {});
-      const detect = await detector();
+      let detect: Detect;
+      try {
+        detect = await detector();
+      } catch {
+        setNote("The code reader did not load. Type the code instead.");
+        return;
+      }
       const tick = async () => {
         if (stop || !video.current || !canvas.current) return;
         const text = await detect(video.current, canvas.current).catch(() => null);
         const code = text ? parseLink(text, location.origin, import.meta.env.BASE_URL) : null;
         if (code) {
           stop = true;
-          onCode(code);
+          found.current(code);
           return;
         }
         if (text) setNote("That QR is not a 99ile link code. Scan the code shown in 99ile on your other device.");
@@ -78,7 +93,7 @@ export default function LinkScan({ onCode, onClose }: { onCode: (code: string) =
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [onCode]);
+  }, []);
 
   return (
     <div className="flex flex-col gap-3">

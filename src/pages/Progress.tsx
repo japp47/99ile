@@ -11,6 +11,7 @@ import { useStore } from "../lib/store";
 import { SECTIONS, sectionByLabel } from "../sections";
 import { arenaTrend } from "../practice/arena";
 import { isArticleSet, withArticles } from "../practice/articleSet";
+import { ContentFailed } from "../components/Content";
 import { useContent } from "../practice/content";
 import { readiness, tracked, trend } from "../practice/recs";
 import {
@@ -304,7 +305,8 @@ function MapWithDiSets() {
     () => [...new Set(state.lrAttempts.filter((a) => isDiSet(a.set)).map((a) => a.set))],
     [state.lrAttempts],
   );
-  const { content } = useContent({ lr: ids });
+  const { content, failed, retry } = useContent({ lr: ids });
+  if (failed) return <ContentFailed retry={retry} />;
   return <SkillMap sec="DILR" rcById={null} lrById={content ? content.lrById : null} />;
 }
 
@@ -315,7 +317,8 @@ function MapWithPassages() {
     () => [...new Set(state.rcAttempts.map((a) => a.set).filter((id) => !isArticleSet(id)))],
     [state.rcAttempts],
   );
-  const { content } = useContent({ rc: ids });
+  const { content, failed, retry } = useContent({ rc: ids });
+  if (failed) return <ContentFailed retry={retry} />;
   return <SkillMap sec="VARC" rcById={content ? withArticles(content.rcById, state.articles) : null} />;
 }
 

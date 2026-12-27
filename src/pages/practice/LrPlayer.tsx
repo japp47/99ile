@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { mediumDate, todayIso, uid } from "../../lib/date";
-import { readDraft, writeDraft } from "../../lib/draft";
+import { readDraft, within, writeDraft } from "../../lib/draft";
 import { setPage } from "../../lib/meta";
 import { lrName } from "../../lib/titles";
 import { usePref } from "../../lib/prefs";
@@ -433,7 +433,7 @@ function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => vo
       unsure: saved.unsure?.length === n ? saved.unsure : w.unsure,
       scratch: saved.scratch ?? w.scratch,
       notes: saved.notes ?? "",
-      cur: saved.cur ?? 0,
+      cur: within(saved.cur, n),
     };
   });
   const [pane, setPane] = useState<"p" | "q">("p");
@@ -478,13 +478,16 @@ function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => vo
     };
   }, [draftKey]);
 
-  const submit = () => {
+  const submit = (atMost = Infinity) => {
     const id = uid();
     submitted.current = true;
     writeDraft(draftKey, null);
     tickQ();
+    const secs = Math.min((Date.now() - startAt) / 1000, atMost);
+    // Hours a laptop slept with the set open were added to the question on screen: taken off again.
+    const over = qs.current.reduce((a, b) => a + b, 0) - secs;
+    if (over > 0) qs.current[work.cur] = Math.max(0, qs.current[work.cur] - over);
     const extra = { qs: [...qs.current], calc, away: saved ? (resume.away ?? 0) : 0 };
-    const secs = (Date.now() - startAt) / 1000;
     update((st) =>
       recordLr(
         st,

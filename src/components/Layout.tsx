@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +11,7 @@ import { usePref } from "../lib/prefs";
 import { useStore } from "../lib/store";
 import FocusBar from "./FocusBar";
 import InstallButton from "./InstallButton";
+import Optional, { LoadFailed } from "./Optional";
 import { IconChart, IconHome, IconPen, IconToday } from "./Icons";
 import ReminderBell, { ReminderLink } from "./ReminderBell";
 
@@ -81,6 +82,15 @@ const TABS = [
   { to: "/progress", label: "Progress", Icon: IconChart },
 ];
 
+/** The id an address's #part names. A malformed one (#%) names nothing rather than breaking the page. */
+function anchorOf(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return hash.slice(1);
+  }
+}
+
 const SEARCH_HISTORY_KEY = "__99ileSearchPalette";
 
 export default function Layout() {
@@ -134,8 +144,20 @@ export default function Layout() {
     // A new page opens at its top at once: the page's smooth scrolling is for anchors, and applied here it made every
     // navigation visibly glide up from wherever the last page was left.
     if (loc.hash) {
-      requestAnimationFrame(() => document.getElementById(decodeURIComponent(loc.hash.slice(1)))?.scrollIntoView());
+      const id = anchorOf(loc.hash);
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
     } else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [loc.pathname, loc.hash]);
+  // After a move to another page the keyboard and a screen reader start at the new page, not where the old link was
+  // (or nowhere, when it is gone). Not on arrival, and not when the new page put the focus somewhere itself.
+  const main = useRef<HTMLElement>(null),
+    shownPath = useRef(loc.pathname);
+  useEffect(() => {
+    if (shownPath.current === loc.pathname) return;
+    shownPath.current = loc.pathname;
+    const el = document.activeElement;
+    if (!loc.hash && !(el && el !== main.current && main.current?.contains(el)))
+      main.current?.focus({ preventScroll: true });
   }, [loc.pathname, loc.hash]);
   // Fetch the menu when the browser is idle, so the first tap opens it at once. The toast code mounts then too:
   // toasts only ever follow an action, so nothing needs it while the page is loading.
@@ -179,9 +201,9 @@ export default function Layout() {
         open={open}
         onLoadPanel={loadAllPages}
         panel={
-          <Suspense fallback={null}>
+          <Optional instead={<LoadFailed />}>
             <AllPages onClose={() => setOpen(false)} />
-          </Suspense>
+          </Optional>
         }
         onOpenChange={setOpen}
         onLoadMenu={loadMenu}
@@ -260,12 +282,18 @@ export default function Layout() {
       >
         <main
           id="main"
-          className={cn("min-w-0 flex-1 pt-6 pb-8 lg:pt-12 lg:pb-8", landing && "lg:pt-8", run && "pb-44 lg:pb-36")}
+          ref={main}
+          tabIndex={-1}
+          className={cn(
+            "min-w-0 flex-1 outline-none pt-6 pb-8 lg:pt-12 lg:pb-8",
+            landing && "lg:pt-8",
+            run && "pb-44 lg:pb-36",
+          )}
         >
           {problem && (
-            <Suspense fallback={null}>
+            <Optional instead={<LoadFailed />}>
               <SaveNotice problem={problem} />
-            </Suspense>
+            </Optional>
           )}
           <Suspense fallback={<PageSkeleton />}>
             <Outlet />
@@ -276,24 +304,24 @@ export default function Layout() {
 
       <FocusBar />
       {idle && (
-        <Suspense fallback={null}>
+        <Optional>
           <Background />
-        </Suspense>
+        </Optional>
       )}
       {idle && (
-        <Suspense fallback={null}>
+        <Optional>
           <Toaster />
-        </Suspense>
+        </Optional>
       )}
       {API_ENABLED && making && (
-        <Suspense fallback={null}>
+        <Optional>
           <ArticleWatcher />
-        </Suspense>
+        </Optional>
       )}
       {idle && API_ENABLED && weeklyReview && (
-        <Suspense fallback={null}>
+        <Optional>
           <WeekMailer />
-        </Suspense>
+        </Optional>
       )}
 
       <nav aria-label="Quick" className={BOTTOM_BAR}>
@@ -325,7 +353,7 @@ export default function Layout() {
       </nav>
 
       {menuUsed && (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <MenuSheet open={open} onOpenChange={setOpen} title={<Brand />}>
             {/* The account row, with the reminders bell beside it: the phone header has no room for a sixth button (D97). */}
             <div className="flex items-center gap-2">
@@ -336,12 +364,12 @@ export default function Layout() {
             </div>
             <SidebarNav onPick={() => setOpen(false)} />
           </MenuSheet>
-        </Suspense>
+        </Optional>
       )}
       {searchUsed && (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} onNavigate={navigateFromSearch} />
-        </Suspense>
+        </Optional>
       )}
     </div>
   );

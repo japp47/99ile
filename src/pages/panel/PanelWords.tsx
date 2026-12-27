@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Field } from "../../components/kit";
 import { useAiStatus, wordMeaning } from "../../lib/ai";
 import { shortDate, todayIso, uid } from "../../lib/date";
-import { useInbox } from "../../lib/panel";
+import { useInbox, type WordIn } from "../../lib/panel";
 import { useStore } from "../../lib/store";
 
 const LINK = "font-medium text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary";
@@ -43,18 +43,7 @@ function inSentence(sentence: string, word: string): ReactNode {
  */
 export default function PanelWords() {
   const inbox = useInbox();
-  const ai = useAiStatus(true);
-  const { state, update } = useStore();
   const item = inbox?.type === "word" ? inbox : null;
-  const [meaning, setMeaning] = useState("");
-  const [saved, setSaved] = useState(false);
-  const [help, setHelp] = useState<{ busy?: boolean; text?: string; error?: string } | null>(null);
-  useEffect(() => {
-    setMeaning("");
-    setSaved(false);
-    setHelp(null);
-  }, [item]);
-
   if (!item) {
     return (
       <div className="flex flex-col gap-2">
@@ -66,6 +55,16 @@ export default function PanelWords() {
     );
   }
 
+  // A card of its own for each word: an answer that arrives late for the last word goes with its card, never under this one.
+  return <WordCard key={item.word + "\n" + item.sentence} item={item} />;
+}
+
+function WordCard({ item }: { item: WordIn }) {
+  const ai = useAiStatus(true);
+  const { state, update } = useStore();
+  const [meaning, setMeaning] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [help, setHelp] = useState<{ busy?: boolean; text?: string; error?: string } | null>(null);
   const w = item.word.toLowerCase();
   const had = state.vocab.find((v) => v.w.toLowerCase() === w);
   const from = item.site || item.title;

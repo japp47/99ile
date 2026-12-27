@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Box, Check, Pause, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { usePref } from "../lib/prefs";
 import type { LrDiagram } from "../practice/types";
 
 import { BarsFigure, ClockFigure, MapFigure, TimelineFigure, TreeFigure } from "./LrFigures";
+import Optional from "@/components/Optional";
 
 // three.js comes with it, so it loads only for the review of a circular set (D41).
 const LrTable3D = lazy(() => import("./LrTable3D"));
@@ -642,17 +643,17 @@ export function LrWalkthrough({ steps, g }: { steps: string[]; g?: LrDiagram }) 
         <h2 id="lr-walk" className="text-heading font-semibold">
           How it is solved
         </h2>
-        <span className="text-sm text-muted-foreground" aria-live="polite">
+        <span className="text-sm text-muted-foreground">
           Step {i + 1} of {steps.length}
         </span>
       </div>
-      <p data-step className="measure min-h-[4.5rem] text-base">
+      <p data-step className="measure min-h-[4.5rem] text-base" aria-live="polite">
         {steps[i]}
       </p>
       {g &&
         frame &&
         (ring && !flat && !no3d ? (
-          <Suspense fallback={flatPicture}>
+          <Optional loading={flatPicture} instead={flatPicture}>
             <LrTable3D
               n={g.seats.length}
               cells={frame[0]}
@@ -662,7 +663,7 @@ export function LrWalkthrough({ steps, g }: { steps: string[]; g?: LrDiagram }) 
                 <Tag key={JSON.stringify(frame[0][k])} label={g.seats[k]} c={frame[0][k]} fresh={fresh[k]} />
               )}
             />
-          </Suspense>
+          </Optional>
         ) : (
           flatPicture
         ))}

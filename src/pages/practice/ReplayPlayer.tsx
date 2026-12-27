@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Clapperboard, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,7 @@ import {
 } from "../../practice/replay";
 import type { Case, GridModel } from "../../practice/solver";
 import { PlayerBar } from "./common";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 /** One DILR Replay set (F57): watch the worked steps, do them one at a time, or solve alone (D66). */
 export default function ReplayPlayer() {
@@ -100,9 +101,9 @@ function ClipButton({
         <Clapperboard aria-hidden /> Make a clip
       </Button>
       {used && (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <ReplayClip p={p} m={m} groups={groups} trail={trail} open={open} onOpenChange={setOpen} />
-        </Suspense>
+        </Optional>
       )}
     </>
   );
@@ -125,7 +126,9 @@ function Player({ p, all, back }: { p: ReplayPuzzle; all: ReplayPuzzle[]; back: 
   const runs = state.lrDrills.filter((r) => r.kind === "replay");
   // Help fades over sets (D66): step by step for the first two, then alone. Watch is always one tap away.
   const asked = sp.get("mode") as ReplayMode | null;
-  const mode: ReplayMode = asked && MODES.includes(asked) ? asked : runs.length < 2 ? "steps" : "solve";
+  // Settled on arrival: finishing this set adds a run, which must not change the mode and wipe the last step.
+  const [usual] = useState<ReplayMode>(() => (runs.length < 2 ? "steps" : "solve"));
+  const mode: ReplayMode = asked && MODES.includes(asked) ? asked : usual;
   const setMode = (m: ReplayMode) =>
     setSp(
       (s) => {

@@ -859,7 +859,7 @@ export function normalize(raw: unknown): AppState {
     };
     (["set", "att", "from", "title", "url", "revised"] as const).forEach((k) => {
       const v = x[k];
-      if (typeof v === "string" && v) e[k] = v;
+      if (typeof v === "string" && v && (k !== "url" || /^https?:\/\//i.test(v))) e[k] = v;
     });
     if (Array.isArray(x.ai) && x.ai.length === 4) e.ai = x.ai.map((v: unknown) => v === true);
     return e;
@@ -933,7 +933,7 @@ export function normalize(raw: unknown): AppState {
       status: x.status === "done" || x.status === "dismissed" ? x.status : "open",
     };
     if (typeof x.src === "string" && x.src) r.src = x.src;
-    if (typeof x.to === "string" && x.to.startsWith("/")) r.to = x.to;
+    if (typeof x.to === "string" && /^\/(?![/\\])/.test(x.to)) r.to = x.to; // a page of this site: "//x" is another one
     const cn = (o: unknown) => (isObj(o) ? { c: num(o.c), n: num(o.n) } : undefined);
     if (cn(x.before)) r.before = cn(x.before);
     if (isObj(x.after) && isIsoDate(x.after.d)) r.after = { ...cn(x.after)!, d: x.after.d };
@@ -982,7 +982,24 @@ export function normalize(raw: unknown): AppState {
   // Saves from before the redo queue have none; it is built from their attempts once the content loads.
   b.redoSeeded = Array.isArray(raw.redo) && raw.redoSeeded !== false;
   b.lrRedoSeeded = raw.lrRedoSeeded === true || b.lrAttempts.length === 0;
+  dropRepeats(b);
   return Object.assign(b, unknownFields(raw));
+}
+
+/**
+ * Until 27 Dec 2026 a sectional whose time ran out while its page was closed was handed in again at every visit, each
+ * time with the same ids. The first is the real one; the copies of it, of its rows and of its mock result go.
+ */
+function dropRepeats(st: AppState) {
+  const ids = new Set(st.sectionals.map((s) => s.id));
+  if (ids.size === st.sectionals.length) return;
+  const first = <T extends { id: string }>(rows: T[], fromSectional: (x: T) => boolean) => {
+    const seen = new Set<string>();
+    return rows.filter((x) => !fromSectional(x) || (!seen.has(x.id) && !!seen.add(x.id)));
+  };
+  st.sectionals = first(st.sectionals, () => true);
+  st.mocks = first(st.mocks, (x) => x.k === "Sectional" && ids.has(x.id.slice(0, -1)));
+  st.practice = first(st.practice, (x) => x.src === "VARC sectional");
 }
 
 export const STORAGE_KEY = "cat-prep-hub-v3";

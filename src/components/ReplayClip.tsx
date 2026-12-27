@@ -72,20 +72,18 @@ export default function ReplayClip({
   useEffect(() => {
     reset();
   }, [ending, theme]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(
-    () => () => {
-      stop.current?.abort();
-      if (phase.at === "made") URL.revokeObjectURL(phase.url);
-    },
-    [],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+  // The finished video's address holds its memory until it is given back.
+  const madeUrl = useRef<string | null>(null);
+  const letGo = () => {
+    stop.current?.abort();
+    if (madeUrl.current) URL.revokeObjectURL(madeUrl.current);
+    madeUrl.current = null;
+  };
+  useEffect(() => letGo, []);
 
   function reset() {
-    stop.current?.abort();
-    setPhase((ph) => {
-      if (ph.at === "made") URL.revokeObjectURL(ph.url);
-      return { at: "ready" };
-    });
+    letGo();
+    setPhase({ at: "ready" });
   }
 
   async function make() {
@@ -95,7 +93,7 @@ export default function ReplayClip({
     canvas.height = H;
     const ctx = canvas.getContext("2d")!;
     const paint = clipPainter(ctx, input);
-    stop.current = new AbortController();
+    const ctl = (stop.current = new AbortController());
     setPhase({ at: "making", done: 0 });
     try {
       const made = await makeVideo(way, {
@@ -103,10 +101,14 @@ export default function ReplayClip({
         paint,
         frames: timing.frames,
         fps: FPS,
-        signal: stop.current.signal,
-        onProgress: (done) => setPhase({ at: "making", done }),
+        signal: ctl.signal,
+        onProgress: (done) => {
+          if (!ctl.signal.aborted) setPhase({ at: "making", done });
+        },
       });
-      setPhase({ at: "made", made, url: URL.createObjectURL(made.blob) });
+      if (ctl.signal.aborted) return;
+      const url = (madeUrl.current = URL.createObjectURL(made.blob));
+      setPhase({ at: "made", made, url });
       countFeature("clip:made");
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
@@ -205,7 +207,7 @@ export default function ReplayClip({
             {phase.at === "making" && (
               <>
                 <Progress value={Math.round(phase.done * 100)} aria-label="Making the video" />
-                <p className="text-base text-muted-foreground">
+                <p className="text-base text-muted-foreground" aria-live="off">
                   Making the video, {Math.round(phase.done * 100)}%.
                   {way?.by === "recorder" ? " This browser records it as it plays, so keep this tab open." : ""}
                 </p>

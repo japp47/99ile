@@ -40,6 +40,8 @@ function useOnScreen(ref: React.RefObject<HTMLElement | null>): boolean {
   return on;
 }
 
+/** A demo runs this many times and rests on its last frame: nothing on a page moves for ever (WCAG 2.2.2). */
+const PASSES = 2;
 /** How long the first frame of a demo is held, so it is read before it moves. The rest of the loop is slower. */
 const LEAD_MS = 1500;
 
@@ -47,7 +49,8 @@ const LEAD_MS = 1500;
  * Steps through `n` frames while on screen: the first step comes after a short lead-in, then one every `ms`. An
  * interval alone held the opening frame for a full `ms`, so a demo looked frozen for over two seconds after it was
  * scrolled to. Shows the last frame under reduced motion. Also hands back whether the tile has ever been reached,
- * which is what a demo's one-off arrival animation hangs on.
+ * which is what a demo's one-off arrival animation hangs on. Not announced to a screen reader: it is a picture that
+ * moves by itself, and a live region would talk over the page.
  */
 function useLoop(ref: React.RefObject<HTMLElement | null>, n: number, ms: number): [number, boolean] {
   const seen = useOnScreen(ref);
@@ -59,12 +62,15 @@ function useLoop(ref: React.RefObject<HTMLElement | null>, n: number, ms: number
   }, [seen]);
   // Only the first appearance gets the lead-in; coming back to a loop already under way just carries on.
   const started = useRef(false);
+  const steps = useRef(0);
   useEffect(() => {
-    if (!seen || calm()) return;
+    const over = () => steps.current >= PASSES * n - 1;
+    if (!seen || calm() || over()) return;
     let t = window.setTimeout(
       function tick() {
         setI((x) => (x + 1) % n);
-        t = window.setTimeout(tick, ms);
+        steps.current++;
+        if (!over()) t = window.setTimeout(tick, ms);
       },
       started.current ? ms : LEAD_MS,
     );
@@ -255,9 +261,7 @@ function GridDemo() {
   );
   return (
     <div ref={box} className="flex flex-col gap-5">
-      <p className="min-h-[3.5rem] text-base" aria-live="polite">
-        {GRID_STEPS[step].text}
-      </p>
+      <p className="min-h-[3.5rem] text-base">{GRID_STEPS[step].text}</p>
       <table className="w-fit border-separate border-spacing-1.5 text-center">
         <thead>
           <tr>
@@ -364,7 +368,7 @@ function RedoDemo() {
   );
   return (
     <div ref={box} className="flex flex-col gap-8">
-      <p data-say className="min-h-[3.5rem] text-base" aria-live="polite">
+      <p data-say className="min-h-[3.5rem] text-base">
         {REDO[step].text}
       </p>
       <ol className="relative grid grid-cols-4">

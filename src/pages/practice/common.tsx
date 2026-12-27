@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useBlocker, useSearchParams } from "react-router-dom";
 import {
   AlertDialog,
@@ -27,6 +27,7 @@ import { diffDays, iso, mediumDate, todayIso } from "../../lib/date";
 import { addAway, comeBack, dropCleared, peekCleared, readDraftAt, writeDraft } from "../../lib/draft";
 import KeepHint from "../../components/KeepHint";
 import { useInPanel } from "../../lib/panel";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 /** Seconds since the component mounted, ticking once a second while `running`. */
 export function useElapsed(running: boolean, startAt: number) {
@@ -58,8 +59,19 @@ export function timeUpState(
   return { stopAt, warn: secs >= stopAt - GRACE_SECS, left: Math.max(0, stopAt - secs), over: secs >= stopAt };
 }
 
-/** The time-up bar for a practice set; it calls onSubmit once when time runs out. */
-export function TimeUp({ startAt, target, onSubmit }: { startAt: number; target: number; onSubmit: () => void }) {
+/**
+ * The time-up bar for a practice set; it calls onSubmit once when time runs out, with the most seconds the set may
+ * count: after a laptop slept with it open, the clock reads hours.
+ */
+export function TimeUp({
+  startAt,
+  target,
+  onSubmit,
+}: {
+  startAt: number;
+  target: number;
+  onSubmit: (atMost?: number) => void;
+}) {
   const secs = useElapsed(true, startAt);
   // A set reopened past its target was already past the first warning: only the hard stop applies.
   const [kept, setKept] = useState(() => (Date.now() - startAt) / 1000 > target);
@@ -68,16 +80,17 @@ export function TimeUp({ startAt, target, onSubmit }: { startAt: number; target:
   useEffect(() => {
     if (t.over && !fired.current) {
       fired.current = true;
-      onSubmit();
+      onSubmit(t.stopAt);
     }
   });
   if (!t.warn || t.over) return null;
   return (
-    <div
-      role="alert"
-      className="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-col gap-3 rounded-xl bg-foreground p-4 text-background shadow-lg sm:flex-row sm:items-center sm:justify-between lg:bottom-6"
-    >
-      <p className="text-base">
+    <div className="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-col gap-3 rounded-xl bg-foreground p-4 text-background shadow-lg sm:flex-row sm:items-center sm:justify-between lg:bottom-6">
+      {/* Said once: the seconds counting down inside an alert would interrupt a screen reader every second. */}
+      <p role="alert" className="sr-only">
+        {kept ? "This set has been open for long. " : "Time is up. "}It is submitted in one minute.
+      </p>
+      <p className="text-base" aria-hidden>
         {kept ? (
           <>
             This set has been open for {fmtSecs(secs)}. It will be submitted in{" "}
@@ -255,9 +268,9 @@ export function ReportLink({ what, item }: { what: string; item: string }) {
   }
   if (open)
     return (
-      <Suspense fallback={null}>
+      <Optional instead={<LoadFailed />}>
         <ReportForm what={what} item={item} onClose={() => setOpen(false)} />
-      </Suspense>
+      </Optional>
     );
   return (
     <button
@@ -589,9 +602,9 @@ export function ScoreCard({
       </div>
       {children}
       {API_ENABLED && (
-        <Suspense fallback={null}>
+        <Optional>
           <ReminderOffer />
-        </Suspense>
+        </Optional>
       )}
       <KeepHint />
     </div>
@@ -630,7 +643,7 @@ export function Confirm({
         <AlertDialogFooter>
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
           <AlertDialogAction
-            onClick={onAction}
+            onClick={() => onAction()}
             className={cn(danger && "bg-danger text-white hover:bg-danger/90", actionClassName)}
           >
             {action}

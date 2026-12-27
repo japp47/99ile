@@ -1,9 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, useMemo, useState } from "react";
 import { Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { todayIso } from "../lib/date";
 import { useStore } from "../lib/store";
 import { activityDays, computeStreak } from "../practice/streak";
+import Optional from "@/components/Optional";
 
 // Its own file, because Home shows it: importing it from practice/common.tsx pulled that whole file
 // (dialogs, timers, score cards) into the first download.
@@ -54,10 +55,10 @@ export function StreakBadge() {
       </button>
     );
   return (
-    <Suspense fallback={<span className={cls}>{face}</span>}>
+    <Optional loading={<span className={cls}>{face}</span>} instead={<span className={cls}>{face}</span>}>
       <StreakNote note={note} className={cls} defaultOpen>
         {face}
       </StreakNote>
-    </Suspense>
+    </Optional>
   );
 }

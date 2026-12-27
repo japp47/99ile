@@ -103,7 +103,9 @@ export default function SiteHeader({
       if (event.key === "Escape") onOpenChange(false);
     };
     const outside = (event: MouseEvent) => {
-      if (!root.current?.contains(event.target as Node)) onOpenChange(false);
+      const at = event.target as Element;
+      if (at.closest?.("[role=dialog]")) return; // the phone's menu, which is not inside this header
+      if (!root.current?.contains(at)) onOpenChange(false);
     };
     window.addEventListener("keydown", key);
     window.addEventListener("mousedown", outside);

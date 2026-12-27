@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { todayIso } from "../../lib/date";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -6,7 +7,8 @@ import { Empty, LinkButton, Meta, Section, Stat, TextLink } from "../../componen
 import { useStore } from "../../lib/store";
 import { sectionByLabel } from "../../sections";
 import { CR_CATALOG, RC_CATALOG } from "../../practice/catalog.gen";
-import { withArticles } from "../../practice/articleSet";
+import { isArticleSet, withArticles } from "../../practice/articleSet";
+import { ContentFailed } from "../../components/Content";
 import { useContent } from "../../practice/content";
 import { HABIT_WINDOW, summaryHabits } from "../../practice/summary";
 import { filterHref, typeMatches } from "../../practice/errorfilter";
@@ -118,7 +120,13 @@ function RcKinds() {
 /** Split from RcKinds so the passages are fetched only when there are attempts to read against them. */
 function RcKindsLoaded() {
   const { state } = useStore();
-  const { content } = useContent();
+  // Only the sets tried, not the whole library. Article sets are the student's own and come from the store.
+  const ids = useMemo(
+    () => [...new Set(state.rcAttempts.map((a) => a.set).filter((id) => !isArticleSet(id)))],
+    [state.rcAttempts],
+  );
+  const { content, failed, retry } = useContent({ rc: ids });
+  if (failed) return <ContentFailed retry={retry} />;
   if (!content)
     return (
       <div className="flex flex-col gap-3" role="status">

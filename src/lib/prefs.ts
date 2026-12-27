@@ -4,7 +4,12 @@ const EVENT = "cat-prep-pref";
 const read = <T>(full: string, initial: T): T => {
   try {
     const raw = localStorage.getItem(full);
-    return raw == null ? initial : (JSON.parse(raw) as T);
+    if (raw == null) return initial;
+    const v = JSON.parse(raw) as unknown;
+    if (initial === null) return v as T; // null stands for "not chosen yet": nothing to compare the value with
+    // A value of another type (an older version's, or damaged) would break the screen that reads it.
+    if (v === null || typeof v !== typeof initial || Array.isArray(v) !== Array.isArray(initial)) return initial;
+    return typeof v === "object" && !Array.isArray(v) ? { ...initial, ...v } : (v as T);
   } catch {
     return initial;
   }

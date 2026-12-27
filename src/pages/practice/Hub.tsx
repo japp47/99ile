@@ -56,7 +56,7 @@ const nextLr = (lr: Parameters<typeof nextLrSet>[0]) => nextLrSet(lr) ?? nextDiS
 /** "in January 2027" as a label of its own. */
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-const isSection = (x: string | undefined): x is SectionId => !!x && x in SECTION_BY_ID;
+const isSection = (x: string | undefined): x is SectionId => SECTIONS.some((s) => s.id === x);
 
 export default function PracticeHub() {
   const { sec } = useParams();

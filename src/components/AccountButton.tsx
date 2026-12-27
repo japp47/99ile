@@ -1,8 +1,9 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, useRef, useState } from "react";
 import { UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_ENABLED, SIGNIN_ENABLED } from "../lib/api";
 import { useSyncStatus } from "./SyncNav";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const AccountMenu = lazy(() => import("./AccountMenu"));
 
@@ -70,9 +71,9 @@ export default function AccountButton({ className, withLabel }: { className?: st
         {withLabel && !s.account && (on ? "Sync" : "Sign in")}
       </button>
       {loaded && (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <AccountMenu open={open} onOpenChange={setOpen} anchor={ref} />
-        </Suspense>
+        </Optional>
       )}
     </>
   );

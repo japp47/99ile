@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { lazy, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { addDays, todayIso } from "../lib/date";
@@ -8,6 +8,7 @@ import { LR_CATALOG, RC_CATALOG } from "../practice/catalog.gen";
 import { DayRing, MAIN, minutes, MORE, SECTION_ITEMS, TRACK, useWaiting, type Item } from "./Sidebar";
 import { SiteNavLink } from "./SiteHeader";
 import type { Sec, Tower } from "./SectionTowers";
+import Optional from "@/components/Optional";
 
 /**
  * The landing page's "All pages" panel, version 2 (D69, docs/design/all-pages.md): the three sections as towers of
@@ -185,7 +186,10 @@ export default function AllPages({ onClose }: { onClose: () => void }) {
               {flat ? (
                 <FlatTowers towers={t.towers} hot={hot} />
               ) : (
-                <Suspense fallback={<FlatTowers towers={t.towers} hot={hot} />}>
+                <Optional
+                  loading={<FlatTowers towers={t.towers} hot={hot} />}
+                  instead={<FlatTowers towers={t.towers} hot={hot} />}
+                >
                   <SectionTowers
                     towers={t.towers}
                     hot={hot}
@@ -196,7 +200,7 @@ export default function AllPages({ onClose }: { onClose: () => void }) {
                       navigate("/" + s);
                     }}
                   />
-                </Suspense>
+                </Optional>
               )}
             </div>
             <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Sections">

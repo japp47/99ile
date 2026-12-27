@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -22,8 +22,16 @@ export default function Words() {
   const due = dueWords(state.vocab);
   const card = due.find((v) => v.id !== last) ?? due[0];
 
+  // Not on arrival: only once the student is going through the cards.
+  const going = useRef(false);
+  const focusNext = (el: HTMLButtonElement | null) => {
+    if (el && going.current) el.focus();
+    going.current = false;
+  };
+
   const answer = (knew: boolean) => {
     if (!card) return;
+    going.current = true;
     const t = todayIso();
     update((st) => {
       const w = st.vocab.find((x) => x.id === card.id);
@@ -85,14 +93,23 @@ export default function Words() {
                 <p className="measure text-lg">{card.m}</p>
                 {card.s && <Meta>Seen in {card.s}</Meta>}
                 <div className="flex flex-wrap justify-center gap-3">
-                  <Button variant="secondary" onClick={() => answer(false)}>
+                  {/* The button pressed is gone, so the focus moves on by itself: a deck is gone through by keyboard. */}
+                  <Button ref={focusNext} variant="secondary" onClick={() => answer(false)}>
                     Again
                   </Button>
                   <Button onClick={() => answer(true)}>I knew it</Button>
                 </div>
               </>
             ) : (
-              <Button onClick={() => setShown(true)}>Show meaning</Button>
+              <Button
+                ref={focusNext}
+                onClick={() => {
+                  going.current = true;
+                  setShown(true);
+                }}
+              >
+                Show meaning
+              </Button>
             )}
           </>
         )}

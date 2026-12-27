@@ -11,7 +11,7 @@ function addMinutes(time: string, m: number): string {
 }
 
 /** Folds long lines and escapes text as RFC 5545 requires. */
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 const fold = (line: string) => (line.length > 73 ? line.match(/.{1,73}/g)!.join("\r\n ") : line);
 /** Now in UTC, as DTSTAMP must be: "20261017T170512Z". */
 const utcNow = () => new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");

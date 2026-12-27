@@ -65,7 +65,14 @@ export default function Sectional() {
 }
 
 function SectionalRoute({ c }: { c: Content }) {
-  const [draft, setDraft] = useState<Draft | null>(() => loadDraft());
+  const { state } = useStore();
+  const [draft, setDraft] = useState<Draft | null>(() => {
+    const d = loadDraft();
+    // Handed in already: a draft left behind (before 27 Dec 2026) sent the student back to it at every visit.
+    if (!d || !state.sectionals.some((s) => s.id === d.id)) return d;
+    saveDraft(null);
+    return null;
+  });
   return draft ? (
     <Exam
       key={draft.id}
@@ -184,8 +191,9 @@ function Exam({ start, c, onQuit }: { start: Draft; c: Content; onQuit: () => vo
 
   /** Adds the time since the last call to the question on screen. */
   const spent = () => {
-    const t = Date.now(),
-      dt = (t - enteredAt.current) / 1000;
+    // Not past 0:00: a laptop that slept with the section open adds no hours to the question on screen.
+    const t = Math.min(Date.now(), start.startedAt + SECTIONAL_SECS * 1000),
+      dt = Math.max(0, (t - enteredAt.current) / 1000);
     enteredAt.current = t;
     return dt;
   };
@@ -214,7 +222,7 @@ function Exam({ start, c, onQuit }: { start: Draft; c: Content; onQuit: () => vo
   };
 
   useEffect(() => {
-    saveDraft(d);
+    if (!done.current) saveDraft(d);
   }, [d]);
   useEffect(() => {
     const flush = setInterval(() => {

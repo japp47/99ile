@@ -36,5 +36,5 @@ export function parseLink(text: string, origin: string, base = "/"): string | nu
     return null;
   }
   if (u.origin !== origin || u.pathname !== base + "link") return null;
-  return normalizeCode(decodeURIComponent(u.hash.slice(1)), LINK_LEN) || null;
+  return normalizeCode(u.hash.slice(1), LINK_LEN) || null; // a code has nothing to decode, and "%" would throw
 }

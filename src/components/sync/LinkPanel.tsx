@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { linkUrl } from "@/lib/sync/codes";
 import { makeLinkCode } from "@/lib/sync/runner";
+import Optional from "@/components/Optional";
 
 const LinkQR = lazy(() => import("./LinkQR"));
 
@@ -48,16 +49,17 @@ export default function LinkPanel({ onClose }: { onClose: () => void }) {
       <div className="grid gap-4 rounded-xl bg-muted p-4 sm:grid-cols-2 sm:items-center sm:gap-6 sm:p-6">
         <div className="flex min-h-60 flex-col items-center justify-center gap-3 rounded-lg bg-card p-4">
           {code && !expired ? (
-            <Suspense
-              fallback={
+            <Optional
+              loading={
                 <div className="size-48 animate-pulse rounded-md bg-muted sm:size-56" aria-label="Loading QR code" />
               }
+              instead={<p className="text-base">The picture did not load. Type the code instead.</p>}
             >
               <LinkQR
                 url={linkUrl(location.origin, import.meta.env.BASE_URL, code.code.replace("-", ""))}
                 label={"QR code for link code " + code.code}
               />
-            </Suspense>
+            </Optional>
           ) : (
             <div className="flex min-h-48 items-center justify-center text-center text-base text-muted-foreground sm:min-h-56">
               {expired ? "This code has expired." : error ? "QR code unavailable." : "Getting a secure link code…"}

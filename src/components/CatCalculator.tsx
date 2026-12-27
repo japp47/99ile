@@ -167,6 +167,7 @@ export function CatCalculator({ onClose, onLog }: { onClose: () => void; onLog: 
       aria-label="Calculator"
       tabIndex={-1}
       onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.target as HTMLElement).closest("button")) return; // presses the key in focus
         const k = /^\d$/.test(e.key) ? e.key : FROM_KEY[e.key];
         if (e.key === "Escape" && c.show === "0" && c.acc === null) {
           onClose();

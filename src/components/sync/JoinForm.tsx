@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/kit";
@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { formatCode, LINK_LEN, normalizeCode, RECOVERY_LEN } from "@/lib/sync/codes";
 import { joinWith } from "@/lib/sync/runner";
 import { cn } from "@/lib/utils";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const LinkScan = lazy(() => import("./LinkScan"));
 
@@ -55,7 +56,7 @@ export default function JoinForm({
 
   if (scan) {
     return (
-      <Suspense fallback={<p className="text-base">Opening the camera…</p>}>
+      <Optional loading={<p className="text-base">Opening the camera…</p>} instead={<LoadFailed />}>
         <LinkScan
           onClose={() => setScan(false)}
           onCode={(c) => {
@@ -64,7 +65,7 @@ export default function JoinForm({
             void submit(c);
           }}
         />
-      </Suspense>
+      </Optional>
     );
   }
 

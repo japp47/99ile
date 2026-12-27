@@ -54,9 +54,9 @@ export default function DeviceList({ refresh }: { refresh: number }) {
         onAction={async () => {
           if (ask) {
             const r = await removeOne(ask.id);
-            if (!r.ok) setError(r.message);
+            setAsk(null);
+            if (!r.ok) return setError(r.message); // loading the list again would clear the message
           }
-          setAsk(null);
           void load();
         }}
       >

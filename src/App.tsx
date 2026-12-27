@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -108,10 +108,12 @@ function usePreload() {
   useEffect(() => {
     const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (net?.saveData || /2g/.test(net?.effectiveType ?? "")) return;
+    // One that does not arrive is asked for again when the student opens it.
+    const ahead = (page: () => Promise<unknown>) => void page().catch(() => undefined);
     return whenIdle(() => {
-      load.today();
-      load.practice();
-      load.progress();
+      ahead(load.today);
+      ahead(load.practice);
+      ahead(load.progress);
     }, 4000);
   }, []);
 }
@@ -141,24 +143,48 @@ function App() {
   );
 }
 
+const TROUBLE = {
+  offline: {
+    title: "You are offline",
+    text: "This page is not on your device yet. Your progress is safe here. Connect, then reload to open it.",
+  },
+  stale: {
+    title: "99ile was just updated",
+    text: "This page is from the version before. Reload to open the new one; your progress is safe on this device.",
+  },
+  broken: {
+    title: "Something went wrong",
+    text: "This page could not open. Your progress is safe on this device. Reload, or go back to the home page.",
+  },
+};
+
 /**
  * When a page fails to render. A code file that failed to load means a deploy happened while the tab was open: reload
  * once and the new version opens (lib/reload.ts). Anything else gets a plain page with a way out, never the router's
  * "Unexpected Application Error". Plain markup and inline-light classes: it must work even when other files do not load.
+ * `inside` the layout, the menu stays, so one broken page never takes the rest of the site with it.
  */
-function RouteError() {
+function RouteError({ inside = false }: { inside?: boolean }) {
   const err = useRouteError();
-  const stale = isStaleChunk(err);
-  const reloading = stale && reloadOnce(Date.now(), staleUrl(err));
+  const missing = isStaleChunk(err);
+  const offline = missing && !navigator.onLine;
+  const [reloading, setReloading] = useState(missing && !offline);
+  useEffect(() => {
+    if (missing && !offline && !reloadOnce(Date.now(), staleUrl(err))) setReloading(false);
+  }, [missing, offline, err]);
   if (reloading) return <p className="p-6 text-base text-muted-foreground">Loading the new version of 99ile…</p>;
+  const { title, text } = TROUBLE[offline ? "offline" : missing ? "stale" : "broken"];
+  const Box = inside ? "div" : "main";
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 px-6 py-10">
-      <h1 className="text-title font-bold">{stale ? "99ile was just updated" : "Something went wrong"}</h1>
-      <p className="text-base text-foreground/85">
-        {stale
-          ? "This page is from the version before. Reload to open the new one; your progress is safe on this device."
-          : "This page could not open. Your progress is safe on this device. Reload, or go back to the home page."}
-      </p>
+    <Box
+      className={
+        inside
+          ? "mx-auto flex max-w-xl flex-col gap-4 py-10"
+          : "mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 px-6 py-10"
+      }
+    >
+      <h1 className="text-title font-bold">{title}</h1>
+      <p className="text-base text-foreground/85">{text}</p>
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
@@ -175,7 +201,7 @@ function RouteError() {
           Home
         </a>
       </div>
-    </main>
+    </Box>
   );
 }
 
@@ -196,57 +222,59 @@ export const router = createBrowserRouter(
         <Route path="words" element={<PanelWords />} />
       </Route>
       <Route element={<Layout />}>
-        <Route index element={<Home />} />
-        <Route path="today" element={<Today />} />
-        <Route path="plan" element={<Plan />} />
-        <Route path="practice" element={<PracticeHub />} />
-        <Route path=":sec/practice" element={<PracticeHub />} />
-        <Route path="practice/library" element={<Library />} />
-        <Route path="practice/rc/:id" element={<RcPlayer />} />
-        <Route path="practice/article" element={<ArticleNew />} />
-        <Route path="practice/article/:id" element={<ArticlePractice />} />
-        <Route path="practice/lr/:id" element={<LrPlayer />} />
-        <Route path="practice/va" element={<VaPlayer />} />
-        <Route path="practice/cr" element={<CrPlayer />} />
-        <Route path="practice/clues" element={<ClueDrill />} />
-        <Route path="practice/must-could" element={<MustCould />} />
-        <Route path="practice/first-move" element={<FirstMove />} />
-        <Route path="practice/arena" element={<Arena />} />
-        <Route path="practice/replay" element={<Replay />} />
-        <Route path="practice/replay/:id" element={<ReplayPlayer />} />
-        <Route path="hold" element={<Hold />} />
-        <Route path="practice/hold" element={<HoldPractice />} />
-        <Route path="practice/speed" element={<SpeedTest />} />
-        <Route path="practice/redo" element={<Redo />} />
-        <Route path="practice/sectional" element={<Sectional />} />
-        <Route path="practice/sectional/:id" element={<SectionalReview />} />
-        <Route path="progress" element={<Progress />} />
-        <Route path="progress/mock-review" element={<MockReview />} />
-        <Route path="progress/mock-review/:id" element={<MockReview />} />
-        <Route path="review" element={<Review />} />
-        <Route path="review/:monday" element={<Review />} />
-        <Route path="history" element={<History />} />
-        <Route path="signin" element={<SignIn />} />
-        <Route path="you" element={<You />} />
-        <Route path="admin" element={<Admin />} />
-        <Route path="errors" element={<Errors />} />
-        <Route path="words" element={<Words />} />
-        <Route path="journal" element={<Journal />} />
-        <Route path="updates" element={<Updates />} />
-        <Route path="exams" element={<Exams />} />
-        <Route path="guides" element={<GuideList />} />
-        <Route path="guides/:id" element={<GuidePage />} />
-        <Route path="stories" element={<Stories />} />
-        <Route path="roadmap" element={<Roadmap />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="contact" element={<Contact />} />
-        <Route path="privacy" element={<Privacy />} />
-        <Route path="unsubscribe" element={<Unsubscribe />} />
-        <Route path="extension" element={<Extension />} />
-        <Route path="setup" element={<Setup />} />
-        {LinkPage && <Route path="link" element={<LinkPage />} />}
-        <Route path=":id" element={<Section />} />
-        <Route path="*" element={<NotFound />} />
+        <Route errorElement={<RouteError inside />}>
+          <Route index element={<Home />} />
+          <Route path="today" element={<Today />} />
+          <Route path="plan" element={<Plan />} />
+          <Route path="practice" element={<PracticeHub />} />
+          <Route path=":sec/practice" element={<PracticeHub />} />
+          <Route path="practice/library" element={<Library />} />
+          <Route path="practice/rc/:id" element={<RcPlayer />} />
+          <Route path="practice/article" element={<ArticleNew />} />
+          <Route path="practice/article/:id" element={<ArticlePractice />} />
+          <Route path="practice/lr/:id" element={<LrPlayer />} />
+          <Route path="practice/va" element={<VaPlayer />} />
+          <Route path="practice/cr" element={<CrPlayer />} />
+          <Route path="practice/clues" element={<ClueDrill />} />
+          <Route path="practice/must-could" element={<MustCould />} />
+          <Route path="practice/first-move" element={<FirstMove />} />
+          <Route path="practice/arena" element={<Arena />} />
+          <Route path="practice/replay" element={<Replay />} />
+          <Route path="practice/replay/:id" element={<ReplayPlayer />} />
+          <Route path="hold" element={<Hold />} />
+          <Route path="practice/hold" element={<HoldPractice />} />
+          <Route path="practice/speed" element={<SpeedTest />} />
+          <Route path="practice/redo" element={<Redo />} />
+          <Route path="practice/sectional" element={<Sectional />} />
+          <Route path="practice/sectional/:id" element={<SectionalReview />} />
+          <Route path="progress" element={<Progress />} />
+          <Route path="progress/mock-review" element={<MockReview />} />
+          <Route path="progress/mock-review/:id" element={<MockReview />} />
+          <Route path="review" element={<Review />} />
+          <Route path="review/:monday" element={<Review />} />
+          <Route path="history" element={<History />} />
+          <Route path="signin" element={<SignIn />} />
+          <Route path="you" element={<You />} />
+          <Route path="admin" element={<Admin />} />
+          <Route path="errors" element={<Errors />} />
+          <Route path="words" element={<Words />} />
+          <Route path="journal" element={<Journal />} />
+          <Route path="updates" element={<Updates />} />
+          <Route path="exams" element={<Exams />} />
+          <Route path="guides" element={<GuideList />} />
+          <Route path="guides/:id" element={<GuidePage />} />
+          <Route path="stories" element={<Stories />} />
+          <Route path="roadmap" element={<Roadmap />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="unsubscribe" element={<Unsubscribe />} />
+          <Route path="extension" element={<Extension />} />
+          <Route path="setup" element={<Setup />} />
+          {LinkPage && <Route path="link" element={<LinkPage />} />}
+          <Route path=":id" element={<Section />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Route>
     </Route>,
   ),

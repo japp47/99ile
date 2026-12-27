@@ -28,8 +28,9 @@ export const lrRedoKey = (set: string, qi: number) => `lr:${set}:${qi}`;
 /** Whether a key still points at a question in the library. Uses the catalog, so it works before the content loads. */
 export function redoKeyExists(key: string): boolean {
   const [kind, id, n] = key.split(":");
-  if (kind === "rc") return Number(n) < (rcQuestions.get(id) ?? 0);
-  if (kind === "lr") return Number(n) < (lrQuestions.get(id) ?? 0);
+  const inSet = (questions = 0) => /^\d+$/.test(n ?? "") && Number(n) < questions;
+  if (kind === "rc") return inSet(rcQuestions.get(id));
+  if (kind === "lr") return inSet(lrQuestions.get(id));
   if (kind === "cr") return crIds.has(id);
   return kind in VA_KIND && vaIds.has(id);
 }

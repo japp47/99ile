@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { useSyncStatus } from "../components/SyncNav";
 import { SIGNIN_ENABLED } from "../lib/api";
 import { refreshAccount, startSignIn } from "../lib/sync/runner";
 import { safeBack, SIGNIN_WORDS } from "../lib/sync/words";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const SignInStep = lazy(() => import("../components/sync/SignInStep"));
 
@@ -110,7 +111,7 @@ export default function SignIn() {
         <section aria-labelledby="signin-title" className="flex items-center justify-center px-6 py-10 sm:px-10">
           <div className="flex w-full max-w-sm flex-col gap-6">
             {ticket ? (
-              <Suspense fallback={null}>
+              <Optional instead={<LoadFailed />}>
                 <SignInStep
                   ticket={ticket}
                   onDone={(text) => {
@@ -119,7 +120,7 @@ export default function SignIn() {
                     else setNote(text);
                   }}
                 />
-              </Suspense>
+              </Optional>
             ) : account ? (
               <>
                 <div className="flex flex-col gap-2">

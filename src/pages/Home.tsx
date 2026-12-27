@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
+import { lazy, useLayoutEffect, useRef, useState } from "react";
 import SyncPrompt from "../components/SyncPrompt";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ import { activityDays, hasOwnPlan } from "../practice/streak";
 import { opensIn, SECTION_BY_ID, SECTIONS } from "../sections";
 import { curveColumns, Z99 } from "./home/curve";
 import { Head } from "./home/Head";
+import Optional from "@/components/Optional";
 
 // The 3D field brings three.js, and everything below the hero loads after it: neither is in the first download (D41, D42).
 const PercentileField = lazy(() => import("./home/PercentileField"));
@@ -159,9 +160,9 @@ function Hero({ isNew }: { isNew: boolean }) {
               )}
             />
             {want3d && (
-              <Suspense fallback={null}>
+              <Optional>
                 <PercentileField track={box} onReady={() => setLive(true)} onFail={() => setLive(false)} />
-              </Suspense>
+              </Optional>
             )}
           </div>
           {/* On a phone the legend follows the hero, below the first screen. */}
@@ -286,19 +287,19 @@ export default function Home() {
   const todayFirst = hasOwnPlan(state);
   const total = CAT_PATTERN.reduce((a, s) => ({ q: a.q + s.questions, m: a.m + s.minutes }), { q: 0, m: 0 });
   const today = (
-    <Suspense fallback={<div className="min-h-[32rem]" />}>
+    <Optional loading={<div className="min-h-[32rem]" />}>
       <TodayLine />
-    </Suspense>
+    </Optional>
   );
   const year = (
-    <Suspense fallback={<div className="min-h-[28rem]" />}>
+    <Optional loading={<div className="min-h-[28rem]" />}>
       <Road />
-    </Suspense>
+    </Optional>
   );
   const show = (
-    <Suspense fallback={<div className="min-h-[48rem]" />}>
+    <Optional loading={<div className="min-h-[48rem]" />}>
       <Showcase />
-    </Suspense>
+    </Optional>
   );
 
   return (
@@ -320,19 +321,19 @@ export default function Home() {
           {year}
         </>
       )}
-      <Suspense fallback={<div className="min-h-[20rem]" />}>
+      <Optional loading={<div className="min-h-[20rem]" />}>
         <Numbers />
-      </Suspense>
+      </Optional>
       <SectionOverview />
-      <Suspense fallback={null}>
+      <Optional>
         <ExtensionBand />
-      </Suspense>
+      </Optional>
       {!todayFirst && today}
 
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16">
-        <Suspense fallback={<div className="min-h-[24rem]" />}>
+        <Optional loading={<div className="min-h-[24rem]" />}>
           <LatestUpdates />
-        </Suspense>
+        </Optional>
         <Section title="The exam" action={<ArrowLink to="/exams">Pattern and marking</ArrowLink>}>
           <div className="flex flex-col gap-1 rounded-lg bg-card p-2">
             {CAT_PATTERN.map((s) => (
@@ -363,21 +364,21 @@ export default function Home() {
         </Section>
       </div>
 
-      <Suspense fallback={<div className="min-h-[30rem]" />}>
+      <Optional loading={<div className="min-h-[30rem]" />}>
         <Statement />
-      </Suspense>
+      </Optional>
       <p className="-mt-12 w-full max-w-none text-sm leading-relaxed text-muted-foreground lg:-mt-24">
         Resources checked on {CHECKED_ON}.{" "}
         {road.exam.confirmed ? "" : `The ${road.name} date is an estimate until the conducting IIM announces it. `}Score
         benchmarks come from coaching institutes. Not affiliated with the IIMs or any coaching institute. Avoid pirated
         book PDFs; the papers and free mocks listed here are legitimately free.
       </p>
-      <Suspense fallback={<div className="min-h-[40rem]" />}>
+      <Optional loading={<div className="min-h-[40rem]" />}>
         <Closing
           to={isNew && !state.about.setup ? "/setup" : "/today"}
           label={isNew && !state.about.setup ? "Make my plan" : "Open today’s plan"}
         />
-      </Suspense>
+      </Optional>
     </Page>
   );
 }

@@ -14,6 +14,8 @@ export interface AiStatus {
   signedIn: boolean;
   articlesLeft?: number;
   words?: boolean;
+  /** No answer yet, or none came: neither says whether AI is on. */
+  unknown?: "waiting" | "failed";
 }
 const OFF: AiStatus = { on: false, signedIn: false };
 
@@ -29,32 +31,35 @@ export function aiStatus(): Promise<AiStatus> {
   if (status?.who !== who)
     status = {
       who,
-      p: api<AiStatus>("/ai").then((r) =>
-        r.ok
-          ? {
-              on: r.data.on === true,
-              signedIn: r.data.signedIn === true,
-              words: r.data.words === true,
-              ...(typeof r.data.articlesLeft === "number" ? { articlesLeft: r.data.articlesLeft } : {}),
-            }
-          : OFF,
-      ),
+      p: api<AiStatus>("/ai").then((r) => {
+        if (!r.ok) {
+          status = null; // not kept: the next screen that needs it asks again
+          return { ...OFF, unknown: "failed" };
+        }
+        return {
+          on: r.data.on === true,
+          signedIn: r.data.signedIn === true,
+          words: r.data.words === true,
+          ...(typeof r.data.articlesLeft === "number" ? { articlesLeft: r.data.articlesLeft } : {}),
+        };
+      }),
     };
   return status.p;
 }
 
 /**
  * What a screen offers: "ask" when the student can ask, "signin" when AI is on but they need to sign in first (and
- * sign-in exists on this site), else "none".
+ * sign-in exists on this site), "waiting" and "failed" while the server has not said, else "none".
  */
-export function useAi(recheck = false): "ask" | "signin" | "none" {
+export function useAi(recheck = false): "ask" | "signin" | "none" | "waiting" | "failed" {
   const s = useAiStatus(recheck);
+  if (s.unknown) return s.unknown;
   return !s.on ? "none" : s.signedIn ? "ask" : SIGNIN_ENABLED ? "signin" : "none";
 }
 
 /** The whole status, with the article sets left today. recheck: look again when the window gets focus. */
 export function useAiStatus(recheck = false): AiStatus {
-  const [s, setS] = useState<AiStatus>(OFF);
+  const [s, setS] = useState<AiStatus>(API_ENABLED ? { ...OFF, unknown: "waiting" } : OFF);
   useEffect(() => {
     let live = true;
     const load = () =>

@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, useState } from "react";
 import { Download } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useInstall } from "../lib/pwa";
+import Optional, { LoadFailed } from "@/components/Optional";
 
 const InstallGuide = lazy(() => import("./InstallGuide"));
 
@@ -53,9 +54,9 @@ export default function InstallButton({
         <Download className="size-5" aria-hidden />
       </button>
       {loaded && (
-        <Suspense fallback={null}>
+        <Optional instead={<LoadFailed />}>
           <InstallGuide open={guide} onOpenChange={setGuide} />
-        </Suspense>
+        </Optional>
       )}
     </>
   );

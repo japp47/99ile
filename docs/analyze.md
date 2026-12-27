@@ -2,7 +2,7 @@
 
 Checks that the spec (`docs/feature.md`), the plan (`docs/plan.md`, `docs/architecture.md`) and the code agree, before the next step is built.
 Redo this check at the start of each step; add findings at the top of section 3 with the date.
-Last updated 27 Dec 2026 (Hold or Switch, the home page's bar and hero: A218 to A221, D127 to D132; before it the same day, the live-site audit and fixes: A207 to A217, D122 to D126). Before that, 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built); 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
+Last updated 27 Dec 2026 (Hold or Switch redesigned and put in the menu: A222, D133, D134; Hold or Switch, the home page's bar and hero: A218 to A221, D127 to D132; before it the same day, the live-site audit and fixes: A207 to A217, D122 to D126). Before that, 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built); 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
 
 ---
 
@@ -84,6 +84,7 @@ Thinking practice (Arcade, Manager Lab, DILR and Quant ideas), community, and re
 | A218 | The landing bar had the page's own colour, the headline was squeezed into four short lines and the hill sat low with its yellow tail cut off by the screen's edge (owner: "header does not look segregated, some space looks too empty") | The first screen looked unfinished, and the 99th percentile, the point of the picture, was half missing | The bar takes the sidebar's tone with a hairline and groups its links left and its tools right; the headline runs in two lines; the hill is taller, stands at the foot of its box and fits whole at every width (`SiteHeader.tsx`, `Home.tsx`, `PercentileField.tsx`) |
 | A219 | A row the server refused as an unknown kind was marked refused and never sent again | After a release that adds a kind, everything done before the server was updated would never sync | Such rows wait for the next round (`sync/client.ts`, a test in `client.test.ts`) |
 | A220 | A browser still on an old version drops pulled rows of a kind it does not know, and its place in the list moves on | A second device that updates late can miss the first few records of a new kind. Small: the app updates itself on the next visit | Open; note it before the next new kind |
+| A222 | Nothing in the menu or the landing bar led to the game, and the page itself had no way between the daily question and practice | Even the owner could not find it | A menu row, a landing link and a switch at the top of both pages (`Sidebar.tsx`, `SiteHeader.tsx`, `Hold.tsx`) |
 | A221 | The first drafts of the cases could be told apart by wording alone 61% of the time (fair ones opened with "Look at…" and used "if" three times as often) | A regular player would learn the style and not the argument | 24 cases reworded; now 52%, and a test fails above 60% (`hold.content.test.ts`) |
 
 **D127.** No score calculator or response-sheet tool for CAT 2026 (owner, 27 Dec 2026: "drop the calculator"). It reverses D121, the one exception to D120, which now has none.
@@ -97,6 +98,10 @@ Thinking practice (Arcade, Manager Lab, DILR and Quant ideas), community, and re
 **D131.** The daily question uses the 30 critical reasoning questions, short enough for a phone and the same for everyone; practice uses 30 RC questions that one paragraph settles. No live AI: the cases are the same for every student, so they are content, written once, read by a person and checked by tests. Hold or Switch takes the daily game slot first; F61's Rebuild the Table and Round Table with Clue Smith follow it.
 
 **D132.** The page behind the hero is white in light and the page's own colour in dark, never a tint (owner, 27 Dec 2026, after seeing a pale blue band).
+
+**D133.** (27 Dec 2026, owner: "the design needs to be fixed, it looks odd") The round is one list from start to finish on one white sheet: four options come down to the last two, and the other one makes its argument inside its own tile. The ink panel is gone. "Your pattern" sits under the sheet from the first question.
+
+**D134.** (Same day, owner: "how to go to the hold page, from where?") The game has its own row in the menu, with "Play" until today's question is done, and a place in the landing bar where there is room (1400 px and more). The page says "argument", "trick" and "no trick" instead of "case", "cheat" and "plays fair".
 
 **Still open:** ten students read the cases blind before the page is promoted (`docs/content/hold-cases.md`); the count to watch is how many right answers are talked away.
 

@@ -107,6 +107,17 @@ export function holdTally(runs: HoldRun[]): { kept: Rate; left: Rate; found: Rat
   return t;
 }
 
+/** The two numbers mean something once there are this many first tries behind them. */
+export const HOLD_ENOUGH = 5;
+
+/** One thing to do about the pattern: about the side that is going worse, and only once it has gone wrong twice. */
+export function holdAdvice({ kept, left }: { kept: Rate; left: Rate }): string {
+  const gaveUp = kept.of - kept.n, clung = left.of - left.n;
+  if (gaveUp >= 2 && gaveUp >= clung) return "You are talked out of right answers. Before you switch, find the words in the text that prove the other option.";
+  if (clung >= 2) return "You hold on to wrong answers. When you cannot find a trick in the argument, that is the reason to switch.";
+  return "You mostly hold when you should and move when you should. Keep looking for the trick before you decide.";
+}
+
 /** The first daily question's date: "Hold or Switch 1". Everyone gets the same question on the same date. */
 export const HOLD_EPOCH = "2026-12-27";
 export const holdNumber = (d: string) => Math.max(1, diffDays(HOLD_EPOCH, d) + 1);
@@ -125,10 +136,10 @@ export function practiceOrder(cases: HoldCase[], runs: HoldRun[], avoid?: string
     .sort((a, b) => a.rank - b.rank || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i)).map((x) => x.c);
 }
 
-/** "held, found the cheat, +3": what happened, with nothing about the question. */
+/** "held, found the trick, +3": what happened, with nothing about the question. */
 export function holdLine(r: HoldRun): string {
   const what: Record<Outcome, string> = {
-    kept: r.found ? "held, found the cheat" : "held, missed the cheat",
+    kept: r.found ? "held, found the trick" : "held, missed the trick",
     lost: "got talked out of a right answer",
     rescued: "switched, and was right to",
     stuck: "held on to a wrong answer",

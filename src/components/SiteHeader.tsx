@@ -11,7 +11,7 @@ import InstallButton from "./InstallButton";
 import ThemeToggle from "./ThemeToggle";
 
 /** match: other addresses where this item is the current page (Practice is current on /varc/practice too). */
-export interface SiteNavItem { to: string; label: string; soon?: boolean; end?: boolean; match?: RegExp }
+export interface SiteNavItem { to: string; label: string; soon?: boolean; /** Only where the bar has room for it. */ wide?: boolean; end?: boolean; match?: RegExp }
 /** Practice and every section's practice page (D39), and the players under /practice. */
 export const PRACTICE_PATH = /^\/((varc|dilr|quant)\/)?practice(\/|$)/;
 
@@ -40,6 +40,7 @@ const LANDING_LINKS: SiteNavItem[] = [
   { to: "/dilr", label: "DILR" },
   { to: "/quant", label: "Quant", soon: true },
   { to: "/practice", label: "Practice" },
+  { to: "/hold", label: "Hold or Switch", wide: true },
 ];
 /**
  * The landing page is the one wide screen with no sidebar, so Today could only be reached through All pages or
@@ -71,7 +72,7 @@ export default function SiteHeader({ landing, panel, onLoadPanel, open, onOpenCh
         {/* Where to go sits with the name; the tools and the account keep to the other end. */}
         <nav aria-label="Main" className="flex shrink-0 items-center xl:gap-1">
           {(planned ? [TODAY_LINK, ...LANDING_LINKS] : LANDING_LINKS).map((item) => (
-            <Link key={item.to} to={item.to} className={linkClass}>
+            <Link key={item.to} to={item.to} className={cn(linkClass, item.wide && "max-[1400px]:hidden")}>
               {item.label}{item.soon && <span className="ml-1.5 text-sm font-normal text-muted-foreground">Soon</span>}
             </Link>
           ))}

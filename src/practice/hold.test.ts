@@ -3,7 +3,7 @@ import crCases from "../../content/hold/cr.json";
 import { blankState, normalize, type HoldRun } from "../lib/state";
 import { addDays } from "../lib/date";
 import {
-  caseAgainst, caseWords, cheatRange, hits, HOLD_EPOCH, holdLine, holdNumber, holdOfDay, holdShare, holdTally, holdVersion, outcomeOf, practiceOrder, rcRef,
+  caseAgainst, caseWords, cheatRange, hits, HOLD_EPOCH, holdAdvice, holdLine, holdNumber, holdOfDay, holdShare, holdTally, holdVersion, outcomeOf, practiceOrder, rcRef,
   type HoldCase, type HoldQuestion,
 } from "./hold";
 import { historyDays } from "./history";
@@ -31,7 +31,7 @@ describe("Hold or Switch", () => {
 
   it("names what happened, and what it was worth, without a word about the question", () => {
     expect([run({}), run({ ok: false }), run({ was: false }), run({ was: false, ok: false })].map(outcomeOf)).toEqual(["kept", "lost", "rescued", "stuck"]);
-    expect(holdLine(run({ found: true }))).toBe("held, found the cheat, +3");
+    expect(holdLine(run({ found: true }))).toBe("held, found the trick, +3");
     expect(holdLine(run({ ok: false }))).toBe("got talked out of a right answer, −1");
     expect(holdShare(run({ was: false }), 12)).toBe("Hold or Switch 12: switched, and was right to, +3");
   });
@@ -41,6 +41,13 @@ describe("Hold or Switch", () => {
     expect(t).toEqual({ kept: { n: 1, of: 2 }, left: { n: 1, of: 2 }, found: { n: 1, of: 1 } });
   });
 
+  it("speaks about the side that is going worse, once it has gone wrong twice", () => {
+    const say = (k: number, kof: number, l: number, lof: number) => holdAdvice({ kept: { n: k, of: kof }, left: { n: l, of: lof } });
+    expect(say(1, 3, 1, 2)).toMatch(/^You are talked out/);
+    expect(say(3, 3, 0, 2)).toMatch(/^You hold on to wrong/);
+    expect(say(1, 4, 0, 2)).toMatch(/^You are talked out/);
+    expect(say(3, 4, 1, 2)).toMatch(/^You mostly hold/);
+  });
   it("numbers the days from the first one", () => {
     expect([HOLD_EPOCH, addDays(HOLD_EPOCH, 1), addDays(HOLD_EPOCH, 11)].map(holdNumber)).toEqual([1, 2, 12]);
   });
@@ -79,6 +86,6 @@ describe("Hold or Switch", () => {
     expect([...activityDays(st)]).toEqual(["2026-12-28"]);
     const item = historyDays(st).flatMap((d) => d.items).find((i) => i.id === "hold-h1");
     expect(item).toMatchObject({ icon: "hold", href: "/hold?run=h1" });
-    expect(item!.detail).toBe("Held, found the cheat, +3");
+    expect(item!.detail).toBe("Held, found the trick, +3");
   });
 });

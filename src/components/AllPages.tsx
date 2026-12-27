@@ -22,6 +22,7 @@ const ABOUT: Record<string, string> = {
   "/": "Where to start, and the days left",
   "/today": "Your plan for the day",
   "/practice": "Sets and drills for every section",
+  "/hold": "One question a day that argues back",
   "/progress": "Where you stand, skill by skill",
   "/plan": "Your timetable and phases",
 };

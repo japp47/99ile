@@ -2,7 +2,7 @@
 
 Branch-by-branch work for the features in `docs/feature.md`, in the order of `docs/plan.md`.
 Each entry is small enough for one pull request. The owner commits and pushes; each entry gives the branch and the commit message.
-Last updated 27 Dec 2026 (4n-4, Hold or Switch; 4n-3, the live-site fixes). Before that, 2 Dec 2026 (4n-1, after CAT 2026) and 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
+Last updated 27 Dec 2026 (4n-5, Hold or Switch redesigned; 4n-4, Hold or Switch; 4n-3, the live-site fixes). Before that, 2 Dec 2026 (4n-1, after CAT 2026) and 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
 
 **Every branch, before it is called done:**
 - `npm run typecheck`, `npm test`, `npm run build`, `npm run size` (and `npm run catalog` after content changes).
@@ -375,6 +375,14 @@ Full entries are written here when a step comes within two steps of being built:
 
 ### 4a. Logical reasoning first (D37)
 **4a.1 LR set format and content, built 24 Oct 2026** on `feat/lr-sets`: `LrSet` and `LR_TYPE` in `practice/types.ts`; `content/lr/<type>.json` (one file per type) joined in `practice/lr/index.ts`; `loadLrFile` in `bank.ts`; `Need.lr` and `Content.lrSets` in `content.ts`; `LR_CATALOG` and `LR_FILE` from `npm run catalog`; `titaMatches` and `lrRight` in `practice/lrcheck.ts`. Tests: every set's shape and answers (`content.test.ts`), file and catalog agreement, the import guard, typed-answer matching. One original example set (`arr-round-table`).
+
+### 4n-5. Hold or Switch redesigned, and in the menu (feature F113; D133, D134), built 27 Dec 2026
+`feat/hold-or-switch` (same branch as 4n-4) · `feat: redesign Hold or Switch around the last two options and put it in the menu`
+Why: the owner could not find the page and said the design looked odd.
+Data: none. The line a student sends now says "trick" for "cheat".
+Files: `src/pages/practice/Hold.tsx`, `src/practice/hold.ts` (`HOLD_ENOUGH`, `holdAdvice`), `src/pages/practice/common.tsx` (`ChoiceGroup plain`), `Sidebar.tsx`, `SiteHeader.tsx`, `AllPages.tsx`, `Layout.tsx`, `Icons.tsx`, `Today.tsx`, `VarcPractice.tsx`, `History.tsx`, `pages.ts`, `roadmap.ts`, `scripts/og.html`, `public/og/hold.png`.
+Tests: `hold.test.ts` (the advice, the new words); the search test covers the menu row.
+Done when: the checks pass; every step fits at 390, 820, 1366×768 and 1470, in both themes, with animations on and off; Hold and Switch are in view as soon as the argument is.
 
 ### 4n-4. Hold or Switch, and the home page's bar and hero (features F113, F42; D127 to D132), built 27 Dec 2026
 `feat/hold-or-switch` · `feat: add Hold or Switch, a daily question that argues against your answer`

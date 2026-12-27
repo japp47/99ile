@@ -5,6 +5,7 @@ export const IconBook = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"
 export const IconChart = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>;
 export const IconMenu = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
 export const IconPen = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg>;
+export const IconSwitch = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4" /><path d="M20 16H5M9 12l-4 4 4 4" /></svg>;
 export const IconClock = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
 export const IconRedo = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M20 12a8 8 0 11-2.4-5.7" /><path d="M20 4v5h-5" /></svg>;
 export const IconMistake = () => <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17.5v.01" /></svg>;

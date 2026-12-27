@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { API_ENABLED } from "@/lib/api";
 import { downloadBackup, downloadFile } from "@/lib/backup";
@@ -36,8 +37,19 @@ export default function SaveNotice({ problem }: { problem: SaveProblem }) {
   const [got, setGot] = useState(false);
   const syncOn = API_ENABLED && loadLedger().on;
   const damaged = problem === "unreadable";
+  // It appears at the top while the student is usually further down, on the thing that did not save: so it also calls.
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!box.current || box.current.getBoundingClientRect().bottom > 0) return;
+    const id = toast(TITLE[problem], {
+      duration: Infinity,
+      action: { label: "What to do", onClick: () => box.current?.scrollIntoView({ block: "center" }) },
+    });
+    return () => void toast.dismiss(id);
+  }, [problem]);
   return (
     <section
+      ref={box}
       role="alert"
       aria-labelledby="save-notice"
       className="mx-auto mb-8 flex w-full max-w-[1120px] flex-col gap-4 rounded-2xl bg-warning-soft p-5 sm:px-7 sm:py-6"

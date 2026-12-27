@@ -321,51 +321,44 @@ function SearchTourArt({ step }: { step: number }) {
   );
 }
 
+/** The books, videos and sites of every section, which search loads when it is first opened. */
+type Books =
+  | { status: "loading" | "failed" }
+  | {
+      status: "ready";
+      sections: { sectionId: string; resources: Resource[]; categories: { id: string; n: string }[] }[];
+    };
+
 export default function SearchPalette({ open, onOpenChange, onNavigate }: SearchPaletteProps) {
   const { state } = useStore();
   const [tourSeen, setTourSeen] = usePref("search-tour-seen", false);
   const [query, setQuery] = useState("");
-  const [resourceData, setResourceData] = useState<
-    { sectionId: string; resources: Resource[]; categories: { id: string; n: string }[] }[]
-  >([]);
-  const [resourceLoading, setResourceLoading] = useState(false);
-  const [resourceLoaded, setResourceLoaded] = useState(false);
-  const [resourceError, setResourceError] = useState(false);
-  const [reloadCount, setReloadCount] = useState(0);
+  // One value, so the three can never disagree: as separate flags, "loading" could stay on for good.
+  const [books, setBooks] = useState<Books>({ status: "loading" });
+  const [tries, setTries] = useState(0);
   const [active, setActive] = useState(0);
   const [tourStep, setTourStep] = useState(0);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (resourceLoaded) return;
     let live = true;
-    setResourceLoading(true);
     Promise.all(
       SECTIONS.filter((section) => section.resources).map(async (section) => {
-        const data = await loadResources(section);
-        return { sectionId: section.id, resources: data.resources, categories: data.categories };
+        const { resources, categories } = await loadResources(section);
+        return { sectionId: section.id, resources, categories };
       }),
-    )
-      .then((data) => {
-        if (live) {
-          setResourceData(data);
-          setResourceError(false);
-          setResourceLoaded(true);
-        }
-      })
-      .catch(() => {
-        if (live) {
-          setResourceError(true);
-          setResourceLoaded(true);
-        }
-      })
-      .finally(() => {
-        if (live) setResourceLoading(false);
-      });
+    ).then(
+      (sections) => {
+        if (live) setBooks({ status: "ready", sections });
+      },
+      () => {
+        if (live) setBooks({ status: "failed" });
+      },
+    );
     return () => {
       live = false;
     };
-  }, [resourceLoaded, reloadCount]);
+  }, [tries]);
 
   useEffect(() => {
     if (open) {
@@ -387,7 +380,9 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
   const groups = useMemo<SearchGroup[]>(() => {
     const q = query.trim().toLocaleLowerCase();
     if (!q) return [];
-    const allResources = resourceData.flatMap((set) => set.resources.map((resource) => ({ set, resource })));
+    const allResources = (books.status === "ready" ? books.sections : []).flatMap((set) =>
+      set.resources.map((resource) => ({ set, resource })),
+    );
     const isBook = ({ set, resource }: (typeof allResources)[number]) => {
       const category = set.categories.find((item) => item.id === resource.c)?.n ?? "";
       return resource.c === "books" || /\bbooks?\b/i.test(`${resource.t} ${category}`);
@@ -476,7 +471,7 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
       ...make("Error log", mistakes, { label: "Open your error log", href: "/errors" }),
       ...make("Pages", pages),
     ];
-  }, [query, resourceData, state.errors, state.summaries, state.vocab, practiceItems]);
+  }, [query, books, state.errors, state.summaries, state.vocab, practiceItems]);
 
   const flatResults = groups.flatMap((group) => group.results);
   const selected = flatResults[active];
@@ -517,7 +512,7 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
       : "tour"
     : groups.length
       ? "results"
-      : resourceLoading
+      : books.status === "loading"
         ? "loading"
         : "none";
   const finishTour = () => {
@@ -734,12 +729,12 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
                 <p className="text-sm text-muted-foreground">Try a book title, saved word, or page name.</p>
               </div>
             )}
-            {resourceLoading && query.trim() && (
+            {books.status === "loading" && view === "results" && (
               <p role="status" className="px-3 py-3 text-sm text-muted-foreground">
                 Loading books and study resources…
               </p>
             )}
-            {resourceError && (
+            {books.status === "failed" && (
               <div
                 role="alert"
                 className="mt-3 flex flex-col gap-2 rounded-xl bg-warning-soft p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between"
@@ -748,9 +743,8 @@ export default function SearchPalette({ open, onOpenChange, onNavigate }: Search
                 <button
                   type="button"
                   onClick={() => {
-                    setResourceError(false);
-                    setResourceLoaded(false);
-                    setReloadCount((count) => count + 1);
+                    setBooks({ status: "loading" });
+                    setTries((n) => n + 1);
                   }}
                   className="min-h-10 shrink-0 self-start font-semibold underline underline-offset-2 sm:self-auto"
                 >
